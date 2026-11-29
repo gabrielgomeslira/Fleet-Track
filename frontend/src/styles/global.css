@@ -265,6 +265,7 @@ body {
 
 .table-card td strong {
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .table-card tr:last-child td {
