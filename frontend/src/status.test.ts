@@ -39,10 +39,16 @@ describe('Fonte única de status e StatusBadge (T-79 / DS §4.1, H-21, H-22)', (
       },
     )
 
-    it('status "parado" utiliza type="gray" e classe "ft-tag--parado" (C6 / DS §4.1)', () => {
-      const config = getStatusConfig('parado')
-      expect(config.tagType).toBe('gray')
-      expect(config.className).toBe('ft-tag--parado')
+    it('status recebem o tom do chip ORRERY: info, warning, danger, success ou neutral (ADR-0021)', () => {
+      expect(getStatusConfig('em_rota').tone).toBe('info')
+      expect(getStatusConfig('em_transito').tone).toBe('info')
+      expect(getStatusConfig('parado').tone).toBe('warning')
+      expect(getStatusConfig('manutencao').tone).toBe('danger')
+      expect(getStatusConfig('cancelado').tone).toBe('danger')
+      expect(getStatusConfig('entregue').tone).toBe('success')
+      expect(getStatusConfig('pendente').tone).toBe('neutral')
+      expect(getStatusConfig('desconhecido').tone).toBe('neutral')
+      expect(getStatusConfig(null).tone).toBe('neutral')
     })
 
     it('status de veículos mapeiam cores semânticas para gráfico e mapa (DS §4.1)', () => {
@@ -103,14 +109,15 @@ describe('Fonte única de status e StatusBadge (T-79 / DS §4.1, H-21, H-22)', (
       expect(svg).not.toBeNull()
     })
 
-    it('renderiza o badge com a classe customizada e ícone para "parado"', () => {
+    it('renderiza o badge com o chip âmbar e ícone para "parado"', () => {
       const { container } = render(React.createElement(StatusBadge, { status: 'parado' }))
       expect(screen.getByText('Parado')).toBeDefined()
 
       const tag = container.querySelector('.cds--tag')
       expect(tag).not.toBeNull()
       expect(tag?.classList.contains('cds--tag--gray')).toBe(true)
-      expect(tag?.classList.contains('ft-tag--parado')).toBe(true)
+      expect(tag?.classList.contains('ft-chip')).toBe(true)
+      expect(tag?.classList.contains('ft-chip--warning')).toBe(true)
 
       const svg = container.querySelector('svg')
       expect(svg).not.toBeNull()
@@ -136,30 +143,31 @@ describe('Fonte única de status e StatusBadge (T-79 / DS §4.1, H-21, H-22)', (
       expect(content).toMatch(/@use\s+['"]@carbon\/styles\/scss\/components\/tag['"]/)
     })
 
-    it('overrides.scss define raio 0 para .cds--tag (DS §6) e regras para .ft-tag--parado', () => {
+    it('overrides.scss desenha os chips em pílula com fundo e texto por tom (ADR-0021)', () => {
       const overridesPath = path.resolve(rootDir, 'src/styles/overrides.scss')
       const content = fs.readFileSync(overridesPath, 'utf-8')
 
-      expect(content).toMatch(/\.cds--tag\s*\{[^}]*border-radius:\s*0;/)
-      expect(content).toContain('.ft-tag--parado')
-      expect(content).toContain('var(--ft-tag-yellow-bg)')
-      expect(content).toContain('var(--ft-tag-yellow-text)')
-      expect(content).toContain('var(--ft-tag-yellow-border)')
+      expect(content).toMatch(
+        /\.cds--tag\.ft-chip\s*\{[^}]*border-radius:\s*var\(--ft-radius-pill\);/,
+      )
+      expect(content).toContain('$ft-chip-tons: info, warning, danger, success, neutral;')
+      expect(content).toContain('var(--ft-chip-#{$tom}-bg)')
+      expect(content).toContain('var(--ft-chip-#{$tom}-text)')
     })
 
-    it('ft-tokens.scss define variáveis yellow e markers nos dois temas', () => {
+    it('ft-tokens.scss define os chips de status e os marcadores nos dois temas', () => {
       const ftTokensPath = path.resolve(rootDir, 'src/styles/ft-tokens.scss')
       const content = fs.readFileSync(ftTokensPath, 'utf-8')
 
-      // g100
-      expect(content).toContain('--ft-tag-yellow-bg: #483c00')
-      expect(content).toContain('--ft-tag-yellow-text: #f1c21b')
-      expect(content).toContain('--ft-tag-yellow-border: #8a6d00')
+      // escuro
+      expect(content).toContain('--ft-chip-warning-bg: #3a2c12')
+      expect(content).toContain('--ft-chip-warning-text: #f0c27a')
+      expect(content).toContain('--ft-map-marker-stopped: #e0a23a')
 
-      // g10
-      expect(content).toContain('--ft-tag-yellow-bg: #fcf4d6')
-      expect(content).toContain('--ft-tag-yellow-text: #684e00')
-      expect(content).toContain('--ft-tag-yellow-border: #f1c21b')
+      // claro
+      expect(content).toContain('--ft-chip-warning-bg: #fbf0df')
+      expect(content).toContain('--ft-chip-warning-text: #8a5200')
+      expect(content).toContain('--ft-map-marker-stopped: #b46a00')
     })
 
     it('compilação do Sass emite tokens do Tag nos temas escuro e claro (recolore com a tela aberta)', () => {
@@ -174,8 +182,8 @@ describe('Fonte única de status e StatusBadge (T-79 / DS §4.1, H-21, H-22)', (
       expect(css).toContain('--cds-tag-background-cyan')
       expect(css).toContain('--cds-tag-color-cyan')
 
-      // Raio 0 emitido
-      expect(css).toMatch(/\.cds--tag\s*\{[^}]*border-radius:\s*0/)
+      // Chip em pílula emitido (ADR-0021)
+      expect(css).toMatch(/\.cds--tag\.ft-chip\s*\{[^}]*border-radius:\s*var\(--ft-radius-pill\)/)
     })
   })
 })

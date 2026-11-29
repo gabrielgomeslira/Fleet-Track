@@ -1,5 +1,6 @@
 import { Marker } from 'maplibre-gl'
 import type { Vehicle } from '../../types'
+import { FONTE_SANS } from '../../theme/fontes'
 
 export interface MarcadorVeiculoOpcoes {
   veiculo: Vehicle
@@ -23,9 +24,9 @@ export function gerarAriaLabelMarcador(v: Vehicle): string {
 
 /**
  * Cria a forma geométrica vetorial SVG para o marcador de acordo com a semântica de status:
- * - Em rota: Triângulo regular (▲) com preenchimento Cyan e contorno estruturante (R-COR)
- * - Parado: Quadrado regular (■) com a letra 'P' em tipografia SemiBold e preenchimento Yellow
- * - Manutenção: Losango (◆) a 45° com exclamação '!' e preenchimento Red
+ * - Em rota: Triângulo regular (▲) com preenchimento Signal e contorno estruturante (R-COR)
+ * - Parado: Quadrado regular (■) com a letra 'P' em tipografia Bold e preenchimento âmbar
+ * - Manutenção: Losango (◆) a 45° com exclamação '!' e preenchimento vermelho
  */
 export function criarIconeFormaMarcador(status: string): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -39,8 +40,8 @@ export function criarIconeFormaMarcador(status: string): SVGSVGElement {
     // Triângulo ▲ (Cyan)
     const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
     polygon.setAttribute('points', '12,2 22,21 2,21')
-    polygon.setAttribute('fill', 'var(--ft-map-marker-enroute, #33b1ff)')
-    polygon.setAttribute('stroke', 'var(--ft-map-road-casing, #262626)')
+    polygon.setAttribute('fill', 'var(--ft-map-marker-enroute, #7d8bff)')
+    polygon.setAttribute('stroke', 'var(--ft-map-marker-stroke, #0a1020)')
     polygon.setAttribute('stroke-width', '2')
     polygon.setAttribute('stroke-linejoin', 'round')
     svg.appendChild(polygon)
@@ -51,9 +52,9 @@ export function criarIconeFormaMarcador(status: string): SVGSVGElement {
     rect.setAttribute('y', '2')
     rect.setAttribute('width', '20')
     rect.setAttribute('height', '20')
-    rect.setAttribute('rx', '0')
-    rect.setAttribute('fill', 'var(--ft-map-marker-stopped, #f1c21b)')
-    rect.setAttribute('stroke', '#000000')
+    rect.setAttribute('rx', '4')
+    rect.setAttribute('fill', 'var(--ft-map-marker-stopped, #e0a23a)')
+    rect.setAttribute('stroke', 'var(--ft-map-marker-stroke, #0a1020)')
     rect.setAttribute('stroke-width', '2')
     svg.appendChild(rect)
 
@@ -61,18 +62,18 @@ export function criarIconeFormaMarcador(status: string): SVGSVGElement {
     text.setAttribute('x', '12')
     text.setAttribute('y', '16')
     text.setAttribute('text-anchor', 'middle')
-    text.setAttribute('font-family', "'IBM Plex Sans', sans-serif")
-    text.setAttribute('font-weight', '600')
+    text.setAttribute('font-family', FONTE_SANS)
+    text.setAttribute('font-weight', '700')
     text.setAttribute('font-size', '13')
-    text.setAttribute('fill', '#161616')
+    text.setAttribute('fill', 'var(--ft-map-marker-on-stopped, #0a1020)')
     text.textContent = 'P'
     svg.appendChild(text)
   } else {
     // Losango ◆ com "!" (Red)
     const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
     polygon.setAttribute('points', '12,2 22,12 12,22 2,12')
-    polygon.setAttribute('fill', 'var(--ft-map-marker-maintenance, #da1e28)')
-    polygon.setAttribute('stroke', '#ffffff')
+    polygon.setAttribute('fill', 'var(--ft-map-marker-maintenance, #f0646f)')
+    polygon.setAttribute('stroke', 'var(--ft-map-marker-stroke, #0a1020)')
     polygon.setAttribute('stroke-width', '2')
     polygon.setAttribute('stroke-linejoin', 'round')
     svg.appendChild(polygon)
@@ -81,10 +82,10 @@ export function criarIconeFormaMarcador(status: string): SVGSVGElement {
     text.setAttribute('x', '12')
     text.setAttribute('y', '17')
     text.setAttribute('text-anchor', 'middle')
-    text.setAttribute('font-family', "'IBM Plex Sans', sans-serif")
+    text.setAttribute('font-family', FONTE_SANS)
     text.setAttribute('font-weight', '700')
     text.setAttribute('font-size', '13')
-    text.setAttribute('fill', '#ffffff')
+    text.setAttribute('fill', 'var(--ft-map-marker-on-maintenance, #0a1020)')
     text.textContent = '!'
     svg.appendChild(text)
   }

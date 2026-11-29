@@ -16,6 +16,7 @@ import { hojeLocal, periodoDoDia, resumoTrajeto } from './mapa/trajeto'
 import StatusBadge from './StatusBadge'
 import { useThemeTokens } from '../theme/useThemeTokens'
 import ChartTooltip from './charts/ChartTooltip'
+import { FONTE_SANS } from '../theme/fontes'
 
 const RouteMap = lazy(() => import('./RouteMap'))
 
@@ -205,14 +206,14 @@ export default function TelemetryPage({ vehicles }: Props) {
             <h3>Velocidade (km/h)</h3>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke={tokens.borderSubtle01} />
+                <CartesianGrid vertical={false} stroke={tokens.chartGrid} />
                 <XAxis
                   dataKey="time"
                   stroke={tokens.borderSubtle01}
                   tick={{
                     fill: tokens.textSecondary,
                     fontSize: 11,
-                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontFamily: FONTE_SANS,
                   }}
                 />
                 <YAxis
@@ -220,7 +221,7 @@ export default function TelemetryPage({ vehicles }: Props) {
                   tick={{
                     fill: tokens.textSecondary,
                     fontSize: 11,
-                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontFamily: FONTE_SANS,
                   }}
                 />
                 <Tooltip content={<ChartTooltip unit="km/h" />} />
@@ -240,14 +241,14 @@ export default function TelemetryPage({ vehicles }: Props) {
             <h3>Combustível (%)</h3>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke={tokens.borderSubtle01} />
+                <CartesianGrid vertical={false} stroke={tokens.chartGrid} />
                 <XAxis
                   dataKey="time"
                   stroke={tokens.borderSubtle01}
                   tick={{
                     fill: tokens.textSecondary,
                     fontSize: 11,
-                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontFamily: FONTE_SANS,
                   }}
                 />
                 <YAxis
@@ -255,7 +256,7 @@ export default function TelemetryPage({ vehicles }: Props) {
                   tick={{
                     fill: tokens.textSecondary,
                     fontSize: 11,
-                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontFamily: FONTE_SANS,
                   }}
                   domain={[0, 100]}
                 />

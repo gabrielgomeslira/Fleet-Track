@@ -25,6 +25,8 @@ export type CarbonTagType =
   | 'warm-gray'
   | 'high-contrast'
 
+export type StatusTone = 'info' | 'warning' | 'danger' | 'success' | 'neutral'
+
 export interface StatusConfig {
   label: string
   tagType: CarbonTagType
@@ -34,6 +36,8 @@ export interface StatusConfig {
     'aria-hidden'?: boolean
     style?: CSSProperties
   }>
+  /** Tom do chip ORRERY (ADR-0021): info = sistema trabalhando, warning = alguém precisa agir */
+  tone: StatusTone
   className?: string
   chartColor?: string
   mapMarkerColor?: string
@@ -43,6 +47,7 @@ export const STATUS_CONFIG: Record<string, StatusConfig> = {
   em_rota: {
     label: 'Em Rota',
     tagType: 'cyan',
+    tone: 'info',
     icon: Movement,
     chartColor: 'var(--ft-chart-enroute)',
     mapMarkerColor: 'var(--ft-map-marker-enroute)',
@@ -50,7 +55,7 @@ export const STATUS_CONFIG: Record<string, StatusConfig> = {
   parado: {
     label: 'Parado',
     tagType: 'gray',
-    className: 'ft-tag--parado',
+    tone: 'warning',
     icon: PauseOutline,
     chartColor: 'var(--ft-chart-stopped)',
     mapMarkerColor: 'var(--ft-map-marker-stopped)',
@@ -58,6 +63,7 @@ export const STATUS_CONFIG: Record<string, StatusConfig> = {
   manutencao: {
     label: 'Manutenção',
     tagType: 'red',
+    tone: 'danger',
     icon: Tools,
     chartColor: 'var(--ft-chart-maintenance)',
     mapMarkerColor: 'var(--ft-map-marker-maintenance)',
@@ -65,36 +71,43 @@ export const STATUS_CONFIG: Record<string, StatusConfig> = {
   pendente: {
     label: 'Pendente',
     tagType: 'purple',
+    tone: 'neutral',
     icon: Time,
   },
   em_transito: {
     label: 'Em Trânsito',
     tagType: 'cyan',
+    tone: 'info',
     icon: DeliveryTruck,
   },
   entregue: {
     label: 'Entregue',
     tagType: 'green',
+    tone: 'success',
     icon: CheckmarkOutline,
   },
   cancelado: {
     label: 'Cancelado',
     tagType: 'red',
+    tone: 'danger',
     icon: CloseOutline,
   },
   ativa: {
     label: 'Ativa',
     tagType: 'green',
+    tone: 'success',
     icon: CheckmarkFilled,
   },
   revogada: {
     label: 'Revogada',
     tagType: 'red',
+    tone: 'danger',
     icon: MisuseOutline,
   },
   'cadastro:escrever': {
     label: 'Dado Pessoal',
     tagType: 'magenta',
+    tone: 'warning',
     icon: WarningAlt,
   },
 }
@@ -108,6 +121,7 @@ export function getStatusConfig(status?: string | null): StatusConfig {
     return {
       label: 'Sem status',
       tagType: 'gray',
+      tone: 'neutral',
       icon: WarningAlt,
     }
   }
@@ -120,6 +134,7 @@ export function getStatusConfig(status?: string | null): StatusConfig {
   return {
     label: status,
     tagType: 'gray',
+    tone: 'neutral',
     icon: WarningAlt,
   }
 }

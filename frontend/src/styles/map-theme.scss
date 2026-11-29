@@ -1,19 +1,21 @@
 @use 'maplibre-gl/dist/maplibre-gl.css';
 
-/* FleetMap container com raio zero (ADR-0015 / DS 3.3 §7) */
+/* Mapa na identidade ORRERY (ADR-0016, ADR-0021): card arredondado, controles em pílula,
+   popup com sombra suave. Cores vêm dos tokens --ft-map-* e --cds-* de cada tema. */
 .fleet-map {
-  background: var(--cds-layer-01, #262626);
-  border: 1px solid var(--cds-border-subtle-01, #393939);
-  border-radius: 0;
-  padding: 16px;
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--ft-radius-lg);
+  box-shadow: var(--ft-shadow-card);
+  padding: 20px 24px;
   margin-bottom: 24px;
   position: relative;
 
   h3 {
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 600;
-    margin-bottom: 12px;
-    color: var(--cds-text-primary, #f4f4f4);
+    margin-bottom: 16px;
+    color: var(--cds-text-primary);
   }
 }
 
@@ -22,14 +24,14 @@
   width: 100%;
   height: 420px;
   min-height: 420px;
-  border-radius: 0;
+  border-radius: var(--ft-radius-md);
   overflow: hidden;
-  border: 1px solid var(--cds-border-subtle-01, #393939);
-  background-color: var(--ft-map-land, #161616);
+  border: 1px solid var(--cds-border-subtle-01);
+  background-color: var(--ft-map-land);
 }
 
 .maplibregl-map {
-  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--ft-font-sans);
 }
 
 /* Oculta atribuição nativa em HTML para utilizar o componente React CreditoMapa seguro */
@@ -37,16 +39,17 @@
   display: none !important;
 }
 
-/* Controles de zoom e navegação com raio zero e tokens Carbon */
+/* Controles de zoom e navegação */
 .maplibregl-ctrl-group {
-  border-radius: 0 !important;
-  background: var(--cds-layer-01, #262626) !important;
-  border: 1px solid var(--cds-border-subtle-01, #393939) !important;
-  box-shadow: none !important;
+  border-radius: var(--ft-radius-md) !important;
+  overflow: hidden;
+  background: var(--cds-layer-01) !important;
+  border: 1px solid var(--cds-border-subtle-01) !important;
+  box-shadow: var(--ft-shadow-pop) !important;
 
   button {
     border-radius: 0 !important;
-    border-bottom: 1px solid var(--cds-border-subtle-01, #393939) !important;
+    border-bottom: 1px solid var(--cds-border-subtle-01) !important;
     width: 32px !important;
     height: 32px !important;
 
@@ -55,22 +58,17 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--cds-focus, #007d79) !important;
-      outline-offset: 2px !important;
+      outline: 2px solid var(--cds-focus) !important;
+      outline-offset: -2px !important;
     }
   }
 }
 
-[data-theme='light'] .maplibregl-ctrl-group {
-  background: #ffffff !important;
-  border-color: var(--cds-border-subtle-01, #e0e0e0) !important;
-
-  button {
-    border-bottom-color: var(--cds-border-subtle-01, #e0e0e0) !important;
-  }
+[data-theme='dark'] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(1.1);
 }
 
-/* Marcadores acessíveis (elementos <button> com anel de foco duplo afastado) */
+/* Marcadores acessíveis (elementos <button> com anel de foco afastado) */
 .ft-map-marker {
   position: absolute;
   padding: 0;
@@ -80,79 +78,57 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0;
+  border-radius: var(--ft-radius-sm);
   touch-action: manipulation;
+  filter: drop-shadow(0 1px 2px rgba(10, 16, 32, 0.35));
 
   &:focus-visible {
-    outline: 2px solid var(--cds-focus, #007d79) !important;
+    outline: 2px solid var(--cds-focus) !important;
     outline-offset: 2px !important;
     z-index: 100 !important;
   }
 }
 
-/* Popup veicular com tokens Carbon e raio zero */
+/* Popup veicular */
 .ft-map-popup {
   z-index: 1000;
 
   .maplibregl-popup-content {
-    background: var(--cds-layer-01, #262626);
-    color: var(--cds-text-primary, #f4f4f4);
-    border: 1px solid var(--cds-border-subtle-01, #393939);
-    border-radius: 0 !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    padding: 12px 14px;
-    font-size: 0.85rem;
-    line-height: 1.4;
+    background: var(--cds-layer-01);
+    color: var(--cds-text-primary);
+    border: 1px solid var(--cds-border-subtle-01);
+    border-radius: var(--ft-radius-md) !important;
+    box-shadow: var(--ft-shadow-pop);
+    padding: 14px 16px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
     min-width: 220px;
   }
 
   .maplibregl-popup-tip {
-    border-top-color: var(--cds-layer-01, #262626);
-    border-bottom-color: var(--cds-layer-01, #262626);
-    border-left-color: var(--cds-layer-01, #262626);
-    border-right-color: var(--cds-layer-01, #262626);
+    border-top-color: var(--cds-layer-01);
+    border-bottom-color: var(--cds-layer-01);
+    border-left-color: var(--cds-layer-01);
+    border-right-color: var(--cds-layer-01);
   }
 
   .maplibregl-popup-close-button {
-    color: var(--cds-text-primary, #f4f4f4);
+    color: var(--cds-text-secondary);
     font-size: 16px;
     padding: 2px 6px;
-    top: 4px;
-    right: 4px;
-    border-radius: 0;
+    top: 6px;
+    right: 6px;
+    border-radius: var(--ft-radius-sm);
     cursor: pointer;
 
     &:hover {
-      background-color: var(--cds-layer-02, #393939);
+      background-color: var(--cds-layer-02);
+      color: var(--cds-text-primary);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--cds-focus, #007d79);
+      outline: 2px solid var(--cds-focus);
       outline-offset: 2px;
-    }
-  }
-}
-
-[data-theme='light'] .ft-map-popup {
-  .maplibregl-popup-content {
-    background: #ffffff;
-    color: var(--cds-text-primary, #161616);
-    border-color: var(--cds-border-subtle-01, #e0e0e0);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-
-  .maplibregl-popup-tip {
-    border-top-color: #ffffff;
-    border-bottom-color: #ffffff;
-    border-left-color: #ffffff;
-    border-right-color: #ffffff;
-  }
-
-  .maplibregl-popup-close-button {
-    color: var(--cds-text-primary, #161616);
-
-    &:hover {
-      background-color: var(--cds-layer-02, #f4f4f4);
     }
   }
 }
@@ -163,13 +139,13 @@
   gap: 4px;
 
   .ft-map-popup-header {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--cds-text-primary, #f4f4f4);
+    color: var(--cds-text-primary);
   }
 
   .ft-map-popup-plate {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--ft-font-mono);
     font-weight: 700;
   }
 
@@ -178,50 +154,39 @@
   }
 
   .ft-map-popup-model {
-    color: var(--cds-text-secondary, #c6c6c6);
+    color: var(--cds-text-secondary);
     font-size: 0.8rem;
   }
 
   .ft-map-popup-metrics {
     font-weight: 500;
     margin-top: 2px;
+    font-variant-numeric: tabular-nums;
   }
 
   .ft-map-popup-updated,
   .ft-map-popup-route {
     font-size: 0.75rem;
-    color: var(--cds-text-secondary, #c6c6c6);
-  }
-}
-
-[data-theme='light'] .ft-map-popup-body {
-  .ft-map-popup-header {
-    color: var(--cds-text-primary, #161616);
-  }
-
-  .ft-map-popup-model,
-  .ft-map-popup-updated,
-  .ft-map-popup-route {
-    color: var(--cds-text-secondary, #525252);
+    color: var(--cds-text-secondary);
   }
 }
 
 /* Crédito legal fora do canvas MapLibre */
 .ft-map-credit {
   position: absolute;
-  bottom: 6px;
-  right: 6px;
+  bottom: 8px;
+  right: 8px;
   z-index: 5;
-  background-color: rgba(22, 22, 22, 0.75);
-  padding: 3px 8px;
+  background-color: color-mix(in srgb, var(--cds-layer-01) 88%, transparent);
+  padding: 3px 10px;
   font-size: 11px;
-  line-height: 1.2;
-  color: var(--cds-text-secondary, #c6c6c6);
+  line-height: 1.3;
+  color: var(--cds-text-secondary);
   pointer-events: auto;
-  border-radius: 0;
+  border-radius: var(--ft-radius-pill);
 
   .ft-map-credit-link {
-    color: var(--cds-link-primary, #08bdba);
+    color: var(--cds-link-primary);
     text-decoration: none;
 
     &:hover {
@@ -230,38 +195,33 @@
   }
 }
 
-[data-theme='light'] .ft-map-credit {
-  background-color: rgba(244, 244, 244, 0.85);
-  color: var(--cds-text-secondary, #525252);
-
-  .ft-map-credit-link {
-    color: var(--cds-link-primary, #007d79);
-  }
-}
-
-/* Legenda do mapa com formas geométricas e semântica R-COR */
+/* Legenda do mapa com a forma de cada status (a cor nunca é o único sinal) */
 .map-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 8px;
   margin-top: 12px;
-  font-size: 0.8rem;
-  color: var(--cds-text-secondary, #c6c6c6);
+  font-size: 0.8125rem;
+  color: var(--cds-text-secondary);
   align-items: center;
 
   .map-legend-item {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    padding: 4px 12px 4px 8px;
+    border-radius: var(--ft-radius-pill);
+    background: var(--cds-layer-02);
 
     svg {
       flex-shrink: 0;
     }
-  }
-}
 
-[data-theme='light'] .map-legend {
-  color: var(--cds-text-secondary, #525252);
+    strong {
+      color: var(--cds-text-primary);
+      font-weight: 600;
+    }
+  }
 }
 
 /* Aviso de contingência / WebGL indisponível */
@@ -273,8 +233,8 @@
   height: 100%;
   padding: 24px;
   text-align: center;
-  background-color: var(--ft-map-land, #161616);
-  color: var(--cds-text-primary, #f4f4f4);
+  background-color: var(--ft-map-land);
+  color: var(--cds-text-primary);
 
   h4 {
     font-size: 1rem;
@@ -284,7 +244,7 @@
 
   p {
     font-size: 0.85rem;
-    color: var(--cds-text-secondary, #c6c6c6);
+    color: var(--cds-text-secondary);
     max-width: 440px;
   }
 }
@@ -292,10 +252,5 @@
 /* Notificação discreta de status e falha da base cartográfica (ADR-0016 / T-94) */
 .ft-aviso-fundo {
   margin-bottom: 12px;
-  border-radius: 0 !important;
-
-  .cds--inline-notification__details,
-  .cds--actionable-notification__details {
-    border-radius: 0;
-  }
+  border-radius: var(--ft-radius-md) !important;
 }

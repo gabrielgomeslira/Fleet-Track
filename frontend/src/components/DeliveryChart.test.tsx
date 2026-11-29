@@ -33,21 +33,16 @@ const mockStats: DashboardStats = {
 describe('DeliveryChart (T-80 / DS §5)', () => {
   it('renderiza título e barras de entregas concluídas por dia', () => {
     render(<DeliveryChart stats={mockStats} />)
-    expect(
-      screen.getByRole('heading', { level: 3, name: /entregas por dia/i }),
-    ).toBeDefined()
+    expect(screen.getByRole('heading', { level: 3, name: /entregas por dia/i })).toBeDefined()
   })
 
-  it('utiliza o verde de Tag entregue (--ft-dataviz-4) para a série e não o roxo de entregas', () => {
+  it('pinta as barras com --ft-chart-deliveries, o mesmo verde do chip "Entregue"', () => {
     const darkTokens = readThemeTokens('dark')
     const lightTokens = readThemeTokens('light')
 
-    // --ft-dataviz-4 é verde (#42be65 no g100 e #198038 no g10)
-    // --ft-chart-deliveries é roxo (#be95ff no g100 e #8a3ffc no g10)
-    expect(darkTokens.dataviz4).toBe('#42be65')
-    expect(darkTokens.dataviz4).not.toBe(darkTokens.chartDeliveries)
-
-    expect(lightTokens.dataviz4).toBe('#198038')
-    expect(lightTokens.dataviz4).not.toBe(lightTokens.chartDeliveries)
+    expect(darkTokens.chartDeliveries).toBe('#3cc28a')
+    expect(lightTokens.chartDeliveries).toBe('#1e8a5e')
+    expect(darkTokens.chartDeliveries).toBe(darkTokens.chartFuel)
+    expect(lightTokens.chartDeliveries).toBe(lightTokens.chartFuel)
   })
 })

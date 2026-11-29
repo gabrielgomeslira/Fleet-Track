@@ -40,7 +40,7 @@ export function Logo({
       {...props}
     >
       <g transform="translate(0, 0)">
-        <rect width="32" height="32" fill="var(--ft-brand-mark)" />
+        <rect width="32" height="32" rx="8" fill="var(--ft-brand-mark)" />
         <path
           d="M16 6 L25 15 L20.5 15 L16 10.5 L11.5 15 L7 15 L16 6 Z"
           fill="var(--cds-text-on-color, white)"
@@ -50,14 +50,14 @@ export function Logo({
           fill="var(--cds-text-on-color, white)"
           fillOpacity={0.75}
         />
-        <rect x="14" y="23" width="4" height="4" fill="var(--cds-text-on-color, white)" />
+        <rect x="14" y="23" width="4" height="4" rx="2" fill="var(--cds-text-on-color, white)" />
       </g>
 
       <g transform="translate(42, 22)">
         <text
-          fontFamily="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          fontFamily="'Manrope Variable', Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
           fontSize="19"
-          fontWeight="600"
+          fontWeight="700"
           letterSpacing="-0.02em"
           fill="currentColor"
           className="cds-logo-text-fleet"
@@ -65,10 +65,10 @@ export function Logo({
           Fleet
         </text>
         <text
-          x="46"
-          fontFamily="'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          x="48"
+          fontFamily="'Manrope Variable', Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
           fontSize="19"
-          fontWeight="400"
+          fontWeight="500"
           letterSpacing="-0.01em"
           fill="var(--cds-link-primary)"
           className="cds-logo-text-track"

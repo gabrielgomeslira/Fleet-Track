@@ -19,35 +19,35 @@ export interface MapTokens {
 }
 
 export const MAP_TOKENS_DARK: MapTokens = {
-  land: '#161616',
-  water: '#12161a',
-  boundary: '#6f6f6f',
-  road: '#525252',
-  roadCasing: '#262626',
-  roadMinor: '#393939',
-  label: '#f4f4f4',
-  labelHalo: '#161616',
-  routeActive: '#33b1ff',
-  routeCompleted: '#6f6f6f',
-  markerEnroute: '#33b1ff',
-  markerStopped: '#f1c21b',
-  markerMaintenance: '#da1e28',
+  land: '#0d1426',
+  water: '#070b17',
+  boundary: '#4a5571',
+  road: '#26304d',
+  roadCasing: '#0a1020',
+  roadMinor: '#1b2540',
+  label: '#e9ecf2',
+  labelHalo: '#0a1020',
+  routeActive: '#7d8bff',
+  routeCompleted: '#6b7591',
+  markerEnroute: '#7d8bff',
+  markerStopped: '#e0a23a',
+  markerMaintenance: '#f0646f',
 }
 
 export const MAP_TOKENS_LIGHT: MapTokens = {
-  land: '#f4f4f4',
-  water: '#cfdde6',
-  boundary: '#8d8d8d',
+  land: '#eef1f6',
+  water: '#cbd5e6',
+  boundary: '#8a93aa',
   road: '#ffffff',
-  roadCasing: '#c6c6c6',
-  roadMinor: '#e0e0e0',
-  label: '#161616',
+  roadCasing: '#d5dae5',
+  roadMinor: '#e2e6ee',
+  label: '#0a1020',
   labelHalo: '#ffffff',
-  routeActive: '#0072c3',
-  routeCompleted: '#8d8d8d',
-  markerEnroute: '#0072c3',
-  markerStopped: '#b28600',
-  markerMaintenance: '#da1e28',
+  routeActive: '#4a5be0',
+  routeCompleted: '#8a93aa',
+  markerEnroute: '#4a5be0',
+  markerStopped: '#b46a00',
+  markerMaintenance: '#c23a46',
 }
 
 /** Camadas do vetor OpenMapTiles estritamente permitidas pelo ADR-0016 */
@@ -124,10 +124,7 @@ export function estiloMapa(
   tokens: MapTokens,
   config: { styleUrl: `${string}://${string}` } & Partial<MapaConfig>,
 ): StyleSpecification | string
-export function estiloMapa(
-  tokens: MapTokens,
-  config?: Partial<MapaConfig>,
-): StyleSpecification
+export function estiloMapa(tokens: MapTokens, config?: Partial<MapaConfig>): StyleSpecification
 export function estiloMapa(
   tokens: MapTokens,
   config?: Partial<MapaConfig>,

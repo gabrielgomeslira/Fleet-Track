@@ -5,34 +5,35 @@ interface Props {
   stats: DashboardStats
 }
 
+// Um só ponto de Signal por tela (ADR-0021): só o primeiro card leva a cor de destaque
 export default function StatsCards({ stats }: Props) {
   const cards = [
     {
       label: 'Total Veículos',
       value: stats.totalVehicles,
       sub: `${stats.enRoute} em rota`,
-      color: 'var(--accent)',
+      destaque: true,
       icon: Truck,
     },
     {
       label: 'Em Rota',
       value: stats.enRoute,
       sub: `${stats.stopped} parados`,
-      color: '#22c55e',
+      destaque: false,
       icon: Navigation,
     },
     {
       label: 'Entregas',
       value: stats.totalDeliveries,
       sub: `${stats.deliveryRate}% concluídas`,
-      color: '#a855f7',
+      destaque: false,
       icon: Package,
     },
     {
       label: 'Vel. Média',
       value: stats.avgSpeed != null ? `${stats.avgSpeed}` : 'sem dado',
       sub: 'km/h (em rota)',
-      color: '#f97316',
+      destaque: false,
       icon: Gauge,
     },
   ]
@@ -40,12 +41,9 @@ export default function StatsCards({ stats }: Props) {
   return (
     <div className="stats-grid">
       {cards.map((c) => (
-        <div key={c.label} className="stat-card">
-          <div
-            className="icon-wrapper"
-            style={{ background: `color-mix(in srgb, ${c.color} 12%, transparent)` }}
-          >
-            <c.icon size={20} color={c.color} />
+        <div key={c.label} className={`stat-card${c.destaque ? ' stat-card--destaque' : ''}`}>
+          <div className="icon-wrapper" aria-hidden="true">
+            <c.icon size={20} strokeWidth={1.75} />
           </div>
           <span className="label">{c.label}</span>
           <span className="value">{c.value}</span>

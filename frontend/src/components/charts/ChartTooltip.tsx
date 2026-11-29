@@ -27,10 +27,10 @@ export function ChartTooltip({ active, payload, label, unit }: ChartTooltipProps
       style={{
         backgroundColor: 'var(--cds-layer-02)',
         border: '1px solid var(--cds-border-subtle-01)',
-        borderRadius: 0,
-        padding: '8px 12px',
+        borderRadius: 'var(--ft-radius-md)',
+        padding: '10px 12px',
         color: 'var(--cds-text-primary)',
-        boxShadow: '0 2px 6px rgba(0, 0, 0, 0.3)',
+        boxShadow: 'var(--ft-shadow-pop)',
       }}
     >
       {label !== undefined && label !== '' && (
@@ -40,7 +40,7 @@ export function ChartTooltip({ active, payload, label, unit }: ChartTooltipProps
             fontSize: '12px',
             color: 'var(--cds-text-secondary)',
             marginBottom: '4px',
-            fontFamily: "'IBM Plex Sans', sans-serif",
+            fontFamily: 'var(--ft-font-sans)',
           }}
         >
           {label}
@@ -70,7 +70,7 @@ export function ChartTooltip({ active, payload, label, unit }: ChartTooltipProps
                   height: '8px',
                   backgroundColor: item.color,
                   display: 'inline-block',
-                  borderRadius: 0,
+                  borderRadius: 'var(--ft-radius-pill)',
                   flexShrink: 0,
                 }}
               />
@@ -80,7 +80,7 @@ export function ChartTooltip({ active, payload, label, unit }: ChartTooltipProps
                 className="ft-chart-tooltip__name"
                 style={{
                   color: 'var(--cds-text-secondary)',
-                  fontFamily: "'IBM Plex Sans', sans-serif",
+                  fontFamily: 'var(--ft-font-sans)',
                 }}
               >
                 {item.name}:
@@ -89,7 +89,7 @@ export function ChartTooltip({ active, payload, label, unit }: ChartTooltipProps
             <span
               className="ft-chart-tooltip__value"
               style={{
-                fontFamily: "'IBM Plex Mono', monospace",
+                fontFamily: 'var(--ft-font-sans)',
                 fontVariantNumeric: 'tabular-nums',
                 fontWeight: 600,
                 color: 'var(--cds-text-primary)',

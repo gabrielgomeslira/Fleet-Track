@@ -8,7 +8,9 @@ interface StatusBadgeProps {
 
 export default function StatusBadge({ status, className }: StatusBadgeProps) {
   const config = getStatusConfig(status)
-  const combinedClassName = [config.className, className].filter(Boolean).join(' ') || undefined
+  const combinedClassName = ['ft-chip', `ft-chip--${config.tone}`, config.className, className]
+    .filter(Boolean)
+    .join(' ')
   const Icon = config.icon
 
   return (

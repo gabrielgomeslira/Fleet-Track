@@ -18,7 +18,7 @@ export default function VehiclesPage({ vehicles }: Props) {
       <Suspense fallback={<SkeletonText paragraph lineCount={3} />}>
         <FleetMap vehicles={vehicles} />
       </Suspense>
-      <div className="table-card" style={{ marginBottom: 28 }}>
+      <div className="table-card" style={{ marginBottom: 24 }}>
         <h3>Todos os Veículos</h3>
         <table>
           <thead>
@@ -49,12 +49,14 @@ export default function VehiclesPage({ vehicles }: Props) {
                   {v.fuelLevel != null && (
                     <div className="fuel-bar-wrapper">
                       <div
-                        className="fuel-bar"
-                        style={{
-                          width: `${v.fuelLevel}%`,
-                          background:
-                            v.fuelLevel < 30 ? '#ef4444' : v.fuelLevel < 60 ? '#eab308' : '#22c55e',
-                        }}
+                        className={`fuel-bar ${
+                          v.fuelLevel < 30
+                            ? 'fuel-bar--baixo'
+                            : v.fuelLevel < 60
+                              ? 'fuel-bar--medio'
+                              : 'fuel-bar--alto'
+                        }`}
+                        style={{ width: `${v.fuelLevel}%` }}
                       />
                     </div>
                   )}

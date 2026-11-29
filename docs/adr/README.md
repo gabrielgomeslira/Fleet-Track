@@ -26,6 +26,7 @@ Data: 2026-10-31; revisão em 2026-11-02 · Autor: arquiteto · Entradas: PRD, h
 | [0018](0018-derivar-alertas-na-leitura-sem-estado-gravado.md) | Alertas derivados na leitura, em `GET /alerts`, só para pessoas; "parado" calculado da telemetria. **Aceito em 2026-11-02** | H-31 a H-34 | M2 |
 | [0019](0019-compor-pagina-do-veiculo-e-ler-trajeto-por-cursor-com-teto.md) | `/vehicles/:id` com GUID; página composta, com `currentDelivery` no detalhe; trajeto por cursor com teto de 5 páginas. **Aceito em 2026-11-02** | H-36 a H-41 | M3 |
 | [0020](0020-guardar-prazo-na-entrega-e-calcular-situacao-e-taxa-no-servidor.md) | `deliveries.due_at`; situação e taxa no servidor, com `GET /deliveries/punctuality`. **Aceito em 2026-11-02** | H-42 a H-45 | M4 |
+| [0021](0021-retematizar-o-carbon-com-a-identidade-orrery-e-manrope-local.md) | Carbon retematizado com a identidade ORRERY (Midnight `#0A1020`, Platinum `#E9ECF2`, Signal `#4A5BE0`), chips em pílula por tom, raio 8/12/20, trilho lateral, Manrope local (altera 0015 e 0006). **Proposto em 2026-11-29**, teste visual | DS / H-21, H-22 | DS |
 
 Os ADRs 0001 e 0002 não estavam no pedido do orquestrador. São pré-requisitos sem os quais 0003–0011 não se sustentam.
 

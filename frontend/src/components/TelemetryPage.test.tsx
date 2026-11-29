@@ -81,19 +81,19 @@ describe('TelemetryPage — LineCharts temáticos (T-80 / DS §5)', () => {
     vi.restoreAllMocks()
   })
 
-  it('velocidade usa --ft-chart-speed (Teal) e combustível usa --ft-chart-fuel (Green)', () => {
+  it('velocidade usa --ft-chart-speed (Steel/Navy) e combustível usa --ft-chart-fuel (verde)', () => {
     const darkTokens = readThemeTokens('dark')
     const lightTokens = readThemeTokens('light')
 
-    // g100
-    expect(darkTokens.chartSpeed).toBe('#08bdba') // Teal 40
-    expect(darkTokens.chartFuel).toBe('#42be65') // Green 40
+    // escuro
+    expect(darkTokens.chartSpeed).toBe('#b7c0d6') // Steel
+    expect(darkTokens.chartFuel).toBe('#3cc28a')
 
-    // g10
-    expect(lightTokens.chartSpeed).toBe('#007d79') // Teal 60
-    expect(lightTokens.chartFuel).toBe('#198038') // Green 60
+    // claro
+    expect(lightTokens.chartSpeed).toBe('#1b2540') // Navy ink
+    expect(lightTokens.chartFuel).toBe('#1e8a5e')
 
-    // Regra R-COR: Teal nunca aparece com Cyan no mesmo gráfico
+    // Regra R-COR: a cor de velocidade não repete a cor de status "em rota"
     expect(darkTokens.chartSpeed).not.toBe(darkTokens.chartEnroute)
     expect(lightTokens.chartSpeed).not.toBe(lightTokens.chartEnroute)
   })

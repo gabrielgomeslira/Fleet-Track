@@ -3,6 +3,7 @@ import type { DashboardStats } from '../types'
 import { getStatusConfig } from '../status'
 import { useThemeTokens } from '../theme/useThemeTokens'
 import ChartTooltip from './charts/ChartTooltip'
+import { FONTE_SANS } from '../theme/fontes'
 
 interface Props {
   stats: DashboardStats
@@ -60,7 +61,9 @@ export default function StatusChart({ stats }: Props) {
                 innerRadius={55}
                 outerRadius={85}
                 dataKey="value"
-                paddingAngle={0}
+                paddingAngle={2}
+                cornerRadius={4}
+                stroke="none"
                 isAnimationActive={false}
               >
                 {data.map((entry) => (
@@ -79,8 +82,8 @@ export default function StatusChart({ stats }: Props) {
                         dominantBaseline="central"
                         fill={tokens.textPrimary}
                         style={{
-                          fontFamily: "'IBM Plex Mono', monospace",
-                          fontSize: '24px',
+                          fontFamily: FONTE_SANS,
+                          fontSize: '26px',
                           fontWeight: 600,
                           fontVariantNumeric: 'tabular-nums',
                         }}

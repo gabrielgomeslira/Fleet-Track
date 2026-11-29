@@ -33,15 +33,15 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
     expect(fleetText).not.toBeNull()
     expect(trackText).not.toBeNull()
 
-    // Fleet: fill="currentColor", IBM Plex Sans peso 600
+    // Fleet: fill="currentColor", Manrope peso 700
     expect(fleetText?.getAttribute('fill')).toBe('currentColor')
-    expect(fleetText?.getAttribute('font-weight')).toBe('600')
-    expect(fleetText?.getAttribute('font-family')).toContain('IBM Plex Sans')
+    expect(fleetText?.getAttribute('font-weight')).toBe('700')
+    expect(fleetText?.getAttribute('font-family')).toContain('Manrope')
 
-    // Track: fill="var(--cds-link-primary)", IBM Plex Sans peso 400
+    // Track: fill="var(--cds-link-primary)", Manrope peso 500
     expect(trackText?.getAttribute('fill')).toBe('var(--cds-link-primary)')
-    expect(trackText?.getAttribute('font-weight')).toBe('400')
-    expect(trackText?.getAttribute('font-family')).toContain('IBM Plex Sans')
+    expect(trackText?.getAttribute('font-weight')).toBe('500')
+    expect(trackText?.getAttribute('font-family')).toContain('Manrope')
   })
 
   it('utiliza var(--ft-brand-mark) no quadrado e glifo branco no monomarca', () => {
@@ -133,7 +133,8 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
 
     const faviconContent = fs.readFileSync(faviconPath, 'utf-8')
     expect(faviconContent).toContain('viewBox="0 0 32 32"')
-    expect(faviconContent).toContain('fill="#007d79"')
+    expect(faviconContent).toContain('fill="#4a5be0"')
+    expect(faviconContent).toContain('rx="8"')
     expect(faviconContent).toContain('Telematics Route Grid')
   })
 })

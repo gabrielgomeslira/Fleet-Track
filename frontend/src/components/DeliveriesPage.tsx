@@ -38,14 +38,12 @@ export default function DeliveriesPage() {
           </button>
         ))}
       </div>
-      <div className="table-card" style={{ marginBottom: 28 }}>
+      <div className="table-card" style={{ marginBottom: 24 }}>
         <h3>
           {filter
             ? `Entregas — ${STATUSES.find((s) => s.value === filter)?.label}`
             : 'Todas as Entregas'}
-          <span style={{ fontWeight: 400, color: '#9aa0b0', marginLeft: 8 }}>
-            ({deliveries.length})
-          </span>
+          <span className="table-count">({deliveries.length})</span>
         </h3>
         <table>
           <thead>

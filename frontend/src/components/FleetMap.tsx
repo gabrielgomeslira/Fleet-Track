@@ -17,6 +17,7 @@ import {
   MARGEM_ENQUADRAMENTO_PADRAO,
 } from './mapa/mapaUtils'
 import '../styles/map-theme.scss'
+import { FONTE_SANS } from '../theme/fontes'
 
 // Configura o worker do MapLibre GL a partir da nossa própria origem ('self', ADR-0016 / CSP)
 setWorkerUrl(workerUrl)
@@ -398,8 +399,8 @@ export default function FleetMap({ vehicles, deliveries = [] }: Props) {
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
             <polygon
               points="12,2 22,21 2,21"
-              fill="var(--ft-map-marker-enroute, #33b1ff)"
-              stroke="var(--ft-map-road-casing, #262626)"
+              fill="var(--ft-map-marker-enroute, #7d8bff)"
+              stroke="var(--ft-map-marker-stroke, #0a1020)"
               strokeWidth="2"
             />
           </svg>
@@ -413,18 +414,19 @@ export default function FleetMap({ vehicles, deliveries = [] }: Props) {
               y="2"
               width="20"
               height="20"
-              fill="var(--ft-map-marker-stopped, #f1c21b)"
-              stroke="#000000"
+              rx="4"
+              fill="var(--ft-map-marker-stopped, #e0a23a)"
+              stroke="var(--ft-map-marker-stroke, #0a1020)"
               strokeWidth="2"
             />
             <text
               x="12"
               y="16"
               textAnchor="middle"
-              fontFamily="'IBM Plex Sans', sans-serif"
-              fontWeight="600"
+              fontFamily={FONTE_SANS}
+              fontWeight="700"
               fontSize="12"
-              fill="#161616"
+              fill="var(--ft-map-marker-on-stopped, #0a1020)"
             >
               P
             </text>
@@ -436,18 +438,18 @@ export default function FleetMap({ vehicles, deliveries = [] }: Props) {
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
             <polygon
               points="12,2 22,12 12,22 2,12"
-              fill="var(--ft-map-marker-maintenance, #da1e28)"
-              stroke="#ffffff"
+              fill="var(--ft-map-marker-maintenance, #f0646f)"
+              stroke="var(--ft-map-marker-stroke, #0a1020)"
               strokeWidth="2"
             />
             <text
               x="12"
               y="17"
               textAnchor="middle"
-              fontFamily="'IBM Plex Sans', sans-serif"
+              fontFamily={FONTE_SANS}
               fontWeight="700"
               fontSize="12"
-              fill="#ffffff"
+              fill="var(--ft-map-marker-on-maintenance, #0a1020)"
             >
               !
             </text>

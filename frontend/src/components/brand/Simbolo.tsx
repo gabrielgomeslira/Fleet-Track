@@ -22,7 +22,7 @@ export function Simbolo({
       aria-label={ariaLabel}
       {...props}
     >
-      <rect width="32" height="32" fill="var(--ft-brand-mark)" />
+      <rect width="32" height="32" rx="8" fill="var(--ft-brand-mark)" />
       <path
         d="M16 6 L25 15 L20.5 15 L16 10.5 L11.5 15 L7 15 L16 6 Z"
         fill="var(--cds-text-on-color, white)"
@@ -32,7 +32,7 @@ export function Simbolo({
         fill="var(--cds-text-on-color, white)"
         fillOpacity={0.75}
       />
-      <rect x="14" y="23" width="4" height="4" fill="var(--cds-text-on-color, white)" />
+      <rect x="14" y="23" width="4" height="4" rx="2" fill="var(--cds-text-on-color, white)" />
     </svg>
   )
 }

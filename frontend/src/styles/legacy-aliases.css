@@ -3,7 +3,7 @@
 :root[data-theme] {
   --bg-primary: var(--cds-background);
   --bg-card: var(--cds-layer-01);
-  --bg-secondary: var(--cds-layer-01);
+  --bg-secondary: var(--cds-layer-02);
   --bg-hover: var(--cds-layer-hover-01);
   --text-primary: var(--cds-text-primary);
   --text-secondary: var(--cds-text-secondary);
@@ -13,9 +13,9 @@
   --yellow: var(--cds-support-warning);
   --red: var(--cds-support-error);
   --border: var(--cds-border-subtle-01);
-  --radius: 0;
-  --font: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --radius: var(--ft-radius-lg);
+  --font: var(--ft-font-sans);
+  --font-mono: var(--ft-font-mono);
 }
 
 table,

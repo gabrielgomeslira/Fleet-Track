@@ -53,11 +53,11 @@ describe('StatusChart — Disponibilidade da frota (T-80 / DS §5)', () => {
     ).toBeDefined()
   })
 
-  it('mostra o total de veículos no centro da rosca em Plex Mono', () => {
+  it('mostra o total de veículos no centro da rosca em Manrope', () => {
     render(<StatusChart stats={mockStats} />)
     const totalEl = screen.getByText('42')
     expect(totalEl).toBeDefined()
-    expect(totalEl.style.fontFamily).toContain('Plex Mono')
+    expect(totalEl.style.fontFamily).toContain('Manrope')
   })
 
   it('exibe a legenda em texto no formato "28 em rota (67 %)" ao lado', () => {

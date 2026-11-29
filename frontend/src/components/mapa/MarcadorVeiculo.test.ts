@@ -78,16 +78,16 @@ describe('MarcadorVeiculo (T-81 / H-22 / DS §6.3)', () => {
   })
 
   describe('criarIconeFormaMarcador (Regra R-COR: formas geométricas distintas)', () => {
-    it('cria triângulo regular ▲ para status em_rota com Cyan', () => {
+    it('cria triângulo regular ▲ para status em_rota com Signal', () => {
       const svg = criarIconeFormaMarcador('em_rota')
       expect(svg.tagName.toLowerCase()).toBe('svg')
       const polygon = svg.querySelector('polygon')
       expect(polygon).not.toBeNull()
       expect(polygon?.getAttribute('fill')).toContain('--ft-map-marker-enroute')
-      expect(polygon?.getAttribute('stroke')).toContain('--ft-map-road-casing')
+      expect(polygon?.getAttribute('stroke')).toContain('--ft-map-marker-stroke')
     })
 
-    it('cria quadrado ■ com letra "P" para status parado com Yellow', () => {
+    it('cria quadrado ■ com letra "P" para status parado com âmbar', () => {
       const svg = criarIconeFormaMarcador('parado')
       const rect = svg.querySelector('rect')
       const text = svg.querySelector('text')
@@ -97,7 +97,7 @@ describe('MarcadorVeiculo (T-81 / H-22 / DS §6.3)', () => {
       expect(text?.textContent).toBe('P')
     })
 
-    it('cria losango ◆ com exclamação "!" para status manutencao com Red', () => {
+    it('cria losango ◆ com exclamação "!" para status manutencao com vermelho', () => {
       const svg = criarIconeFormaMarcador('manutencao')
       const polygon = svg.querySelector('polygon')
       const text = svg.querySelector('text')

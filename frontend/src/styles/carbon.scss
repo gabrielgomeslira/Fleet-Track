@@ -12,13 +12,14 @@
 @use './ft-tokens';
 @use './overrides';
 
+// Carbon segue como base de componentes; os temas g100 e g10 recebem a paleta ORRERY (ADR-0021)
 :root,
 [data-theme='dark'] {
-  @include theme.theme(map.merge(themes.$g100, ft-tokens.$ft-teal-g100));
+  @include theme.theme(map.merge(themes.$g100, ft-tokens.$ft-orrery-dark));
   color-scheme: dark;
 }
 
 [data-theme='light'] {
-  @include theme.theme(map.merge(themes.$g10, ft-tokens.$ft-teal-g10));
+  @include theme.theme(map.merge(themes.$g10, ft-tokens.$ft-orrery-light));
   color-scheme: light;
 }

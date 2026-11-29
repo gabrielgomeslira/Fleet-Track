@@ -37,7 +37,11 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
       const sourceKeys = Object.keys(estilo.sources)
 
       expect(sourceKeys).toEqual(['base'])
-      expect(sourceKeys.every((src) => ALLOWED_SOURCES.includes(src as (typeof ALLOWED_SOURCES)[number]))).toBe(true)
+      expect(
+        sourceKeys.every((src) =>
+          ALLOWED_SOURCES.includes(src as (typeof ALLOWED_SOURCES)[number]),
+        ),
+      ).toBe(true)
 
       // Nenhuma fonte de relevo raster permitida
       expect(sourceKeys).not.toContain('ne2_shaded')
@@ -55,7 +59,9 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
           ).toBe(true)
 
           expect(
-            PROHIBITED_SOURCE_LAYERS.includes(sourceLayer as (typeof PROHIBITED_SOURCE_LAYERS)[number]),
+            PROHIBITED_SOURCE_LAYERS.includes(
+              sourceLayer as (typeof PROHIBITED_SOURCE_LAYERS)[number],
+            ),
             `Camada "${layer.id}" usa source-layer expressamente proibida: "${sourceLayer}"`,
           ).toBe(false)
         }
@@ -67,9 +73,7 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
       const layers = estilo.layers
 
       for (const prohibited of PROHIBITED_SOURCE_LAYERS) {
-        const found = layers.some(
-          (l) => 'source-layer' in l && l['source-layer'] === prohibited,
-        )
+        const found = layers.some((l) => 'source-layer' in l && l['source-layer'] === prohibited)
         expect(found, `Encontrada camada proibida no estilo: "${prohibited}"`).toBe(false)
       }
     })
@@ -92,7 +96,7 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
     })
   })
 
-  describe('Temas Carbon Escuro (g100) e Claro (g10)', () => {
+  describe('Temas ORRERY Escuro e Claro (ADR-0021)', () => {
     it('os dois temas geram estilos válidos com cores diferentes em conformidade com o DS §6.1', () => {
       const estiloEscuro = estiloMapa(MAP_TOKENS_DARK, configValida)
       const estiloClaro = estiloMapa(MAP_TOKENS_LIGHT, configValida)
@@ -104,32 +108,34 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
       // Terra (background)
       const bgEscuro = estiloEscuro.layers.find((l) => l.id === 'background')
       const bgClaro = estiloClaro.layers.find((l) => l.id === 'background')
-      expect((bgEscuro?.paint as Record<string, unknown>)?.['background-color']).toBe('#161616')
-      expect((bgClaro?.paint as Record<string, unknown>)?.['background-color']).toBe('#f4f4f4')
+      expect((bgEscuro?.paint as Record<string, unknown>)?.['background-color']).toBe('#0d1426')
+      expect((bgClaro?.paint as Record<string, unknown>)?.['background-color']).toBe('#eef1f6')
 
       // Água (water)
       const waterEscuro = estiloEscuro.layers.find((l) => l.id === 'water')
       const waterClaro = estiloClaro.layers.find((l) => l.id === 'water')
-      expect((waterEscuro?.paint as Record<string, unknown>)?.['fill-color']).toBe('#12161a')
-      expect((waterClaro?.paint as Record<string, unknown>)?.['fill-color']).toBe('#cfdde6')
+      expect((waterEscuro?.paint as Record<string, unknown>)?.['fill-color']).toBe('#070b17')
+      expect((waterClaro?.paint as Record<string, unknown>)?.['fill-color']).toBe('#cbd5e6')
 
       // Divisas (boundary)
       const bEscuro = estiloEscuro.layers.find((l) => l.id === 'boundary_country')
       const bClaro = estiloClaro.layers.find((l) => l.id === 'boundary_country')
-      expect((bEscuro?.paint as Record<string, unknown>)?.['line-color']).toBe('#6f6f6f')
-      expect((bClaro?.paint as Record<string, unknown>)?.['line-color']).toBe('#8d8d8d')
+      expect((bEscuro?.paint as Record<string, unknown>)?.['line-color']).toBe('#4a5571')
+      expect((bClaro?.paint as Record<string, unknown>)?.['line-color']).toBe('#8a93aa')
 
       // Rodovia (transportation)
       const rEscuro = estiloEscuro.layers.find((l) => l.id === 'transportation_motorway_trunk')
       const rClaro = estiloClaro.layers.find((l) => l.id === 'transportation_motorway_trunk')
-      expect((rEscuro?.paint as Record<string, unknown>)?.['line-color']).toBe('#525252')
+      expect((rEscuro?.paint as Record<string, unknown>)?.['line-color']).toBe('#26304d')
       expect((rClaro?.paint as Record<string, unknown>)?.['line-color']).toBe('#ffffff')
 
       // Contorno viário (casing)
-      const cEscuro = estiloEscuro.layers.find((l) => l.id === 'transportation_casing_motorway_trunk')
+      const cEscuro = estiloEscuro.layers.find(
+        (l) => l.id === 'transportation_casing_motorway_trunk',
+      )
       const cClaro = estiloClaro.layers.find((l) => l.id === 'transportation_casing_motorway_trunk')
-      expect((cEscuro?.paint as Record<string, unknown>)?.['line-color']).toBe('#262626')
-      expect((cClaro?.paint as Record<string, unknown>)?.['line-color']).toBe('#c6c6c6')
+      expect((cEscuro?.paint as Record<string, unknown>)?.['line-color']).toBe('#0a1020')
+      expect((cClaro?.paint as Record<string, unknown>)?.['line-color']).toBe('#d5dae5')
     })
   })
 
@@ -163,7 +169,12 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
 
       expect(symbolLayers.length).toBeGreaterThan(0)
 
-      const expectedCoalesce = ['coalesce', ['get', 'name:pt'], ['get', 'name:latin'], ['get', 'name']]
+      const expectedCoalesce = [
+        'coalesce',
+        ['get', 'name:pt'],
+        ['get', 'name:latin'],
+        ['get', 'name'],
+      ]
 
       for (const layer of symbolLayers) {
         if (layer.layout && 'text-field' in layer.layout) {
@@ -201,7 +212,9 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
       expect(estilo.glyphs).toBeUndefined()
       expect(estilo.layers.length).toBe(1)
       expect(estilo.layers[0].id).toBe('background')
-      expect((estilo.layers[0].paint as Record<string, unknown>)['background-color']).toBe('#161616')
+      expect((estilo.layers[0].paint as Record<string, unknown>)['background-color']).toBe(
+        '#0d1426',
+      )
     })
 
     it('falha fechada para estilo liso de contingência se config for omitida ou incompleta', () => {

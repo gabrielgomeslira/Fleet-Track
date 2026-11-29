@@ -18,45 +18,45 @@ describe('useThemeTokens & readThemeTokens (T-80 / DS §5)', () => {
     document.documentElement.removeAttribute('style')
   })
 
-  it('readThemeTokens retorna tokens escuros (g100) por padrão', () => {
+  it('readThemeTokens retorna tokens escuros ORRERY por padrão', () => {
     const tokens = readThemeTokens('dark')
 
-    expect(tokens.chartSpeed).toBe('#08bdba')
-    expect(tokens.chartFuel).toBe('#42be65')
-    expect(tokens.chartDeliveries).toBe('#be95ff')
-    expect(tokens.chartEnroute).toBe('#33b1ff')
-    expect(tokens.chartStopped).toBe('#f1c21b')
-    expect(tokens.chartMaintenance).toBe('#da1e28')
-    expect(tokens.chartGrid).toBe('#393939')
-    expect(tokens.borderSubtle01).toBe('#393939')
-    expect(tokens.textSecondary).toBe('#c6c6c6')
-    expect(tokens.textPrimary).toBe('#f4f4f4')
-    expect(tokens.layer02).toBe('#393939')
-    expect(tokens.dataviz4).toBe('#42be65')
+    expect(tokens.chartSpeed).toBe('#b7c0d6')
+    expect(tokens.chartFuel).toBe('#3cc28a')
+    expect(tokens.chartDeliveries).toBe('#3cc28a')
+    expect(tokens.chartEnroute).toBe('#7d8bff')
+    expect(tokens.chartStopped).toBe('#e0a23a')
+    expect(tokens.chartMaintenance).toBe('#f0646f')
+    expect(tokens.chartGrid).toBe('#26304d')
+    expect(tokens.borderSubtle01).toBe('#26304d')
+    expect(tokens.textSecondary).toBe('#b7c0d6')
+    expect(tokens.textPrimary).toBe('#e9ecf2')
+    expect(tokens.layer02).toBe('#1b2540')
+    expect(tokens.dataviz4).toBe('#e0a23a')
 
     // Chaves de variáveis CSS idênticas
-    expect(tokens['--ft-chart-speed']).toBe('#08bdba')
-    expect(tokens['--cds-border-subtle-01']).toBe('#393939')
+    expect(tokens['--ft-chart-speed']).toBe('#b7c0d6')
+    expect(tokens['--cds-border-subtle-01']).toBe('#26304d')
   })
 
-  it('readThemeTokens retorna tokens claros (g10) quando tema for light', () => {
+  it('readThemeTokens retorna tokens claros ORRERY quando tema for light', () => {
     const tokens = readThemeTokens('light')
 
-    expect(tokens.chartSpeed).toBe('#007d79')
-    expect(tokens.chartFuel).toBe('#198038')
-    expect(tokens.chartDeliveries).toBe('#8a3ffc')
-    expect(tokens.chartEnroute).toBe('#0072c3')
-    expect(tokens.chartStopped).toBe('#b28600')
-    expect(tokens.chartMaintenance).toBe('#da1e28')
-    expect(tokens.chartGrid).toBe('#e0e0e0')
-    expect(tokens.borderSubtle01).toBe('#e0e0e0')
-    expect(tokens.textSecondary).toBe('#525252')
-    expect(tokens.textPrimary).toBe('#161616')
-    expect(tokens.layer02).toBe('#f4f4f4')
-    expect(tokens.dataviz4).toBe('#198038')
+    expect(tokens.chartSpeed).toBe('#1b2540')
+    expect(tokens.chartFuel).toBe('#1e8a5e')
+    expect(tokens.chartDeliveries).toBe('#1e8a5e')
+    expect(tokens.chartEnroute).toBe('#4a5be0')
+    expect(tokens.chartStopped).toBe('#b46a00')
+    expect(tokens.chartMaintenance).toBe('#c23a46')
+    expect(tokens.chartGrid).toBe('#e2e6ee')
+    expect(tokens.borderSubtle01).toBe('#e2e6ee')
+    expect(tokens.textSecondary).toBe('#4a5468')
+    expect(tokens.textPrimary).toBe('#0a1020')
+    expect(tokens.layer02).toBe('#f4f6fa')
+    expect(tokens.dataviz4).toBe('#b46a00')
 
-    expect(tokens['--ft-chart-speed']).toBe('#007d79')
-    expect(tokens['--cds-border-subtle-01']).toBe('#e0e0e0')
+    expect(tokens['--ft-chart-speed']).toBe('#1b2540')
+    expect(tokens['--cds-border-subtle-01']).toBe('#e2e6ee')
   })
 
   it('trocar data-theme no documentElement muda o valor devolvido por useThemeTokens', () => {
@@ -64,28 +64,28 @@ describe('useThemeTokens & readThemeTokens (T-80 / DS §5)', () => {
 
     const { result } = renderHook(() => useThemeTokens())
 
-    expect(result.current.chartSpeed).toBe('#08bdba')
-    expect(result.current.chartEnroute).toBe('#33b1ff')
-    expect(result.current.chartStopped).toBe('#f1c21b')
-    expect(result.current.borderSubtle01).toBe('#393939')
+    expect(result.current.chartSpeed).toBe('#b7c0d6')
+    expect(result.current.chartEnroute).toBe('#7d8bff')
+    expect(result.current.chartStopped).toBe('#e0a23a')
+    expect(result.current.borderSubtle01).toBe('#26304d')
 
     act(() => {
       applyTheme('light')
     })
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
-    expect(result.current.chartSpeed).toBe('#007d79')
-    expect(result.current.chartEnroute).toBe('#0072c3')
-    expect(result.current.chartStopped).toBe('#b28600')
-    expect(result.current.borderSubtle01).toBe('#e0e0e0')
+    expect(result.current.chartSpeed).toBe('#1b2540')
+    expect(result.current.chartEnroute).toBe('#4a5be0')
+    expect(result.current.chartStopped).toBe('#b46a00')
+    expect(result.current.borderSubtle01).toBe('#e2e6ee')
 
     act(() => {
       applyTheme('dark')
     })
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-    expect(result.current.chartSpeed).toBe('#08bdba')
-    expect(result.current.chartEnroute).toBe('#33b1ff')
+    expect(result.current.chartSpeed).toBe('#b7c0d6')
+    expect(result.current.chartEnroute).toBe('#7d8bff')
   })
 
   it('useThemeTokens atualiza reativamente quando o tema do ThemeProvider é alterado', () => {
@@ -101,22 +101,22 @@ describe('useThemeTokens & readThemeTokens (T-80 / DS §5)', () => {
       { wrapper },
     )
 
-    expect(result.current.tokens.chartSpeed).toBe('#08bdba')
+    expect(result.current.tokens.chartSpeed).toBe('#b7c0d6')
 
     act(() => {
       result.current.themeCtx.setTheme('light')
     })
 
-    expect(result.current.tokens.chartSpeed).toBe('#007d79')
-    expect(result.current.tokens.chartEnroute).toBe('#0072c3')
-    expect(result.current.tokens.chartStopped).toBe('#b28600')
+    expect(result.current.tokens.chartSpeed).toBe('#1b2540')
+    expect(result.current.tokens.chartEnroute).toBe('#4a5be0')
+    expect(result.current.tokens.chartStopped).toBe('#b46a00')
 
     act(() => {
       result.current.themeCtx.setTheme('dark')
     })
 
-    expect(result.current.tokens.chartSpeed).toBe('#08bdba')
-    expect(result.current.tokens.chartEnroute).toBe('#33b1ff')
+    expect(result.current.tokens.chartSpeed).toBe('#b7c0d6')
+    expect(result.current.tokens.chartEnroute).toBe('#7d8bff')
   })
 
   it('lê valores dinâmicos de getComputedStyle quando definidos em documentElement', () => {
@@ -146,14 +146,14 @@ describe('useThemeTokens & readThemeTokens (T-80 / DS §5)', () => {
       return (lighter + 0.05) / (darker + 0.05)
     }
 
-    // g100 (layer-01 = #262626)
+    // escuro (layer-01 = #131b30)
     const g100Tokens = readThemeTokens('dark')
-    const g100Layer01 = '#262626'
+    const g100Layer01 = '#131b30'
     expect(getContrast(g100Tokens.chartEnroute, g100Layer01)).toBeGreaterThanOrEqual(3.0)
     expect(getContrast(g100Tokens.chartStopped, g100Layer01)).toBeGreaterThanOrEqual(3.0)
     expect(getContrast(g100Tokens.chartMaintenance, g100Layer01)).toBeGreaterThanOrEqual(3.0)
 
-    // g10 (layer-01 = #ffffff)
+    // claro (layer-01 = #ffffff)
     const g10Tokens = readThemeTokens('light')
     const g10Layer01 = '#ffffff'
     expect(getContrast(g10Tokens.chartEnroute, g10Layer01)).toBeGreaterThanOrEqual(3.0)

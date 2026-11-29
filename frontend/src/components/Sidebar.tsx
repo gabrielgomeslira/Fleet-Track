@@ -6,6 +6,7 @@ interface SidebarProps {
   onNavigate?: () => void
 }
 
+// Trilho de navegação com ícone sobre rótulo, como a navegação lateral da referência ORRERY (ADR-0021)
 export default function Sidebar({ onNavigate }: SidebarProps = {}) {
   const links = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -17,7 +18,10 @@ export default function Sidebar({ onNavigate }: SidebarProps = {}) {
   return (
     <nav className="sidebar" aria-label="Navegação principal">
       <div className="logo">
-        <Logo />
+        <Logo compact width={36} height={36} />
+        <span className="logo-wordmark" aria-hidden="true">
+          FleetTrack
+        </span>
       </div>
       {links.map((l) => (
         <NavLink
@@ -27,8 +31,10 @@ export default function Sidebar({ onNavigate }: SidebarProps = {}) {
           className={({ isActive }) => (isActive ? 'active' : '')}
           onClick={() => onNavigate?.()}
         >
-          <l.icon size={18} />
-          {l.label}
+          <span className="nav-icon" aria-hidden="true">
+            <l.icon size={18} strokeWidth={1.75} />
+          </span>
+          <span className="nav-label">{l.label}</span>
         </NavLink>
       ))}
     </nav>

@@ -1,129 +1,257 @@
-// Mapas de sobrescrita Carbon para a paleta Teal Técnico (DS 3.2 §3, §9)
-$ft-teal-g100: (
-  interactive: #08bdba,
-  border-interactive: #08bdba,
-  link-primary: #08bdba,
-  link-primary-hover: #3ddbd9,
-  link-secondary: #3ddbd9,
-  background-brand: #08bdba,
-  icon-interactive: #08bdba,
-  highlight: #004144,
-  interactive-hover: #009d9a,
-  interactive-active: #007d79,
-  button-primary: #08bdba,
-  button-primary-hover: #009d9a,
-  button-primary-active: #007d79,
+// Identidade ORRERY (ADR-0021): Midnight, Platinum e um ponto de Signal.
+// Marca: Midnight #0a1020 · Navy ink #1b2540 · Platinum #e9ecf2 · Steel #b7c0d6 · Signal #4a5be0.
+// Os mapas abaixo sobrescrevem os temas Carbon g100 (escuro) e g10 (claro) em carbon.scss.
+
+$ft-orrery-dark: (
+  background: #0a1020,
+  background-hover: #131b30,
+  background-active: #1b2540,
+  background-selected: #1b2540,
+  background-brand: #4a5be0,
+  layer-01: #131b30,
+  layer-02: #1b2540,
+  layer-03: #222d4c,
+  layer-hover-01: #1b2540,
+  layer-hover-02: #243052,
+  layer-hover-03: #2a3659,
+  layer-active-01: #243052,
+  layer-selected-01: #243052,
+  layer-selected-02: #2a3659,
+  field-01: #1b2540,
+  field-02: #222d4c,
+  field-hover-01: #243052,
+  border-subtle-00: #222b45,
+  border-subtle-01: #26304d,
+  border-subtle-02: #2e3958,
+  border-strong-01: #6b7591,
+  border-interactive: #7d8bff,
+  text-primary: #e9ecf2,
+  text-secondary: #b7c0d6,
+  text-helper: #a1abc4,
+  text-placeholder: #8792ad,
+  text-on-color: #ffffff,
+  icon-primary: #e9ecf2,
+  icon-secondary: #b7c0d6,
+  icon-interactive: #7d8bff,
+  interactive: #7d8bff,
+  focus: #8a97ff,
+  link-primary: #9aa6ff,
+  link-primary-hover: #b8c0ff,
+  link-secondary: #b8c0ff,
+  highlight: #1e2757,
+  support-error: #f0646f,
+  support-success: #3cc28a,
+  support-warning: #e0a23a,
+  support-info: #7d8bff,
+  skeleton-background: #1b2540,
+  skeleton-element: #26304d,
+  button-primary: #4a5be0,
+  button-primary-hover: #3d4ed0,
+  button-primary-active: #3241b8,
 );
 
-$ft-teal-g10: (
-  interactive: #007d79,
-  border-interactive: #007d79,
-  link-primary: #007d79,
-  link-primary-hover: #005d5d,
-  link-secondary: #005d5d,
-  background-brand: #007d79,
-  icon-interactive: #007d79,
-  highlight: #d9fbfb,
-  focus: #007d79,
-  interactive-hover: #005d5d,
-  interactive-active: #004144,
-  button-primary: #007d79,
-  button-primary-hover: #005d5d,
-  button-primary-active: #004144,
+$ft-orrery-light: (
+  background: #eef1f6,
+  background-hover: #e4e8f0,
+  background-active: #d5dae5,
+  background-selected: #e4e8f0,
+  background-brand: #4a5be0,
+  layer-01: #ffffff,
+  layer-02: #f4f6fa,
+  layer-03: #ffffff,
+  layer-hover-01: #f4f6fa,
+  layer-hover-02: #e9ecf2,
+  layer-hover-03: #f4f6fa,
+  layer-active-01: #e4e8f0,
+  layer-selected-01: #e9ecf2,
+  layer-selected-02: #e4e8f0,
+  field-01: #f4f6fa,
+  field-02: #ffffff,
+  field-hover-01: #e9ecf2,
+  border-subtle-00: #e2e6ee,
+  border-subtle-01: #e2e6ee,
+  border-subtle-02: #e9ecf2,
+  border-strong-01: #7b849b,
+  border-interactive: #4a5be0,
+  text-primary: #0a1020,
+  text-secondary: #4a5468,
+  text-helper: #5b6478,
+  text-placeholder: #6b7489,
+  text-on-color: #ffffff,
+  icon-primary: #0a1020,
+  icon-secondary: #4a5468,
+  icon-interactive: #4a5be0,
+  interactive: #4a5be0,
+  focus: #4a5be0,
+  link-primary: #3b4bcc,
+  link-primary-hover: #2f3db4,
+  link-secondary: #2f3db4,
+  highlight: #e6e9fc,
+  support-error: #c23a46,
+  support-success: #1e8a5e,
+  support-warning: #b46a00,
+  support-info: #4a5be0,
+  skeleton-background: #e9ecf2,
+  skeleton-element: #d5dae5,
+  button-primary: #4a5be0,
+  button-primary-hover: #3d4ed0,
+  button-primary-active: #3241b8,
 );
 
-// Tokens semânticos próprios FleetTrack (--ft-*) por tema (DS 3.2 §3.1, §4.1, §9; DS 3.3 §6.1)
-:root,
-[data-theme='dark'] {
-  --ft-interactive-hover: #009d9a;
-  --ft-interactive-active: #007d79;
-  --ft-text-on-interactive: #161616;
-  --ft-text-on-interactive-active: #ffffff;
-  --ft-brand-mark: #007d79;
-  --ft-tag-cyan-bg: #003666;
-  --ft-tag-cyan-text: #82cfff;
-  --ft-tag-yellow-bg: #483c00;
-  --ft-tag-yellow-text: #f1c21b;
-  --ft-tag-yellow-border: #8a6d00;
+// Tokens próprios FleetTrack (--ft-*) comuns aos dois temas
+:root {
+  --ft-font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ft-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  /* Paleta Categórica Carbon Data-Viz para Recharts (g100) */
-  --ft-dataviz-1: #08bdba;
-  --ft-dataviz-2: #33b1ff;
-  --ft-dataviz-3: #be95ff;
-  --ft-dataviz-4: #42be65;
-  --ft-dataviz-5: #ff832b;
+  /* Escala da referência: título 32/120 %, subtítulo 18/140 %, corpo 14/150 % */
+  --ft-text-heading: 2rem;
+  --ft-text-subtitle: 1.125rem;
+  --ft-text-body: 0.875rem;
+  --ft-text-label: 0.6875rem;
 
-  /* Mapeamento Semântico para Recharts (g100) */
-  --ft-chart-speed: #08bdba;
-  --ft-chart-fuel: #42be65;
-  --ft-chart-deliveries: #be95ff;
-  --ft-chart-enroute: #33b1ff;
-  --ft-chart-stopped: #f1c21b;
-  --ft-chart-maintenance: #da1e28;
-  --ft-chart-grid: #393939;
-  --ft-chart-tooltip-bg: #262626;
-  --ft-chart-tooltip-border: #525252;
-  --ft-chart-axis-text: #c6c6c6;
+  /* Raio cresce com o tamanho da superfície: chip 8, campo e botão 12, card 20, pílula */
+  --ft-radius-sm: 8px;
+  --ft-radius-md: 12px;
+  --ft-radius-lg: 20px;
+  --ft-radius-pill: 999px;
 
-  // Tokens cartográficos MapLibre - Tema Escuro (g100) - DS 3.3 §6.1 / ADR-0016
-  --ft-map-land: #161616;
-  --ft-map-water: #12161a;
-  --ft-map-boundary: #6f6f6f;
-  --ft-map-road: #525252;
-  --ft-map-road-casing: #262626;
-  --ft-map-road-minor: #393939;
-  --ft-map-label: #f4f4f4;
-  --ft-map-label-halo: #161616;
-  --ft-map-route-active: #33b1ff;
-  --ft-map-route-completed: #6f6f6f;
-  --ft-map-marker-enroute: #33b1ff;
-  --ft-map-marker-stopped: #f1c21b;
-  --ft-map-marker-maintenance: #da1e28;
-}
+  /* Grade de 4 pt */
+  --ft-space-1: 4px;
+  --ft-space-2: 8px;
+  --ft-space-3: 12px;
+  --ft-space-4: 16px;
+  --ft-space-6: 24px;
+  --ft-space-8: 32px;
 
-[data-theme='light'] {
-  --ft-interactive-hover: #005d5d;
-  --ft-interactive-active: #004144;
+  --ft-signal: #4a5be0;
   --ft-text-on-interactive: #ffffff;
   --ft-text-on-interactive-active: #ffffff;
-  --ft-brand-mark: #007d79;
-  --ft-tag-cyan-bg: #bae6ff;
-  --ft-tag-cyan-text: #003666;
-  --ft-tag-yellow-bg: #fcf4d6;
-  --ft-tag-yellow-text: #684e00;
-  --ft-tag-yellow-border: #f1c21b;
+  --ft-interactive-hover: #3d4ed0;
+  --ft-interactive-active: #3241b8;
+  --ft-motion-fast: 120ms;
+  --ft-motion-base: 180ms;
+  --ft-ease: cubic-bezier(0.2, 0, 0, 1);
+}
 
-  /* Paleta Categórica Carbon Data-Viz para Recharts (g10) */
-  --ft-dataviz-1: #007d79;
-  --ft-dataviz-2: #0072c3;
-  --ft-dataviz-3: #8a3ffc;
-  --ft-dataviz-4: #198038;
-  --ft-dataviz-5: #ba4e00;
+// Tema escuro (padrão): superfícies Midnight e Navy ink, como os quadros escuros do case
+:root,
+[data-theme='dark'] {
+  --ft-brand-mark: #4a5be0;
+  --ft-shadow-card: inset 0 1px 0 rgba(233, 236, 242, 0.04);
+  --ft-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --ft-page-glow: radial-gradient(
+    1100px 520px at 88% -12%,
+    rgba(74, 91, 224, 0.2),
+    rgba(74, 91, 224, 0) 62%
+  );
+  --ft-nav-bg: #0d1426;
+  --ft-nav-active-bg: #243052;
+  --ft-nav-active-text: #ffffff;
+  --ft-row-hover: #1b2540;
 
-  /* Mapeamento Semântico para Recharts (g10) */
-  --ft-chart-speed: #007d79;
-  --ft-chart-fuel: #198038;
-  --ft-chart-deliveries: #8a3ffc;
-  --ft-chart-enroute: #0072c3;
-  --ft-chart-stopped: #b28600;
-  --ft-chart-maintenance: #da1e28;
-  --ft-chart-grid: #e0e0e0;
+  /* Chips de status: ponto + fundo tingido (cor nunca é o único sinal: há rótulo e ícone) */
+  --ft-chip-info-bg: #1f2a5c;
+  --ft-chip-info-text: #b3bcff;
+  --ft-chip-warning-bg: #3a2c12;
+  --ft-chip-warning-text: #f0c27a;
+  --ft-chip-danger-bg: #3d1a22;
+  --ft-chip-danger-text: #f7a3aa;
+  --ft-chip-success-bg: #12352a;
+  --ft-chip-success-text: #7fddb4;
+  --ft-chip-neutral-bg: #222b45;
+  --ft-chip-neutral-text: #b7c0d6;
+
+  /* Paleta de dados (Recharts) */
+  --ft-dataviz-1: #7d8bff;
+  --ft-dataviz-2: #b7c0d6;
+  --ft-dataviz-3: #3cc28a;
+  --ft-dataviz-4: #e0a23a;
+  --ft-dataviz-5: #f0646f;
+
+  --ft-chart-speed: #b7c0d6;
+  --ft-chart-fuel: #3cc28a;
+  --ft-chart-deliveries: #3cc28a;
+  --ft-chart-enroute: #7d8bff;
+  --ft-chart-stopped: #e0a23a;
+  --ft-chart-maintenance: #f0646f;
+  --ft-chart-grid: #26304d;
+  --ft-chart-tooltip-bg: #1b2540;
+  --ft-chart-tooltip-border: #2e3958;
+  --ft-chart-axis-text: #b7c0d6;
+
+  // Tokens cartográficos MapLibre - tema escuro (ADR-0016)
+  --ft-map-land: #0d1426;
+  --ft-map-water: #070b17;
+  --ft-map-boundary: #4a5571;
+  --ft-map-road: #26304d;
+  --ft-map-road-casing: #0a1020;
+  --ft-map-road-minor: #1b2540;
+  --ft-map-label: #e9ecf2;
+  --ft-map-label-halo: #0a1020;
+  --ft-map-route-active: #7d8bff;
+  --ft-map-route-completed: #6b7591;
+  --ft-map-marker-enroute: #7d8bff;
+  --ft-map-marker-stopped: #e0a23a;
+  --ft-map-marker-maintenance: #f0646f;
+  --ft-map-marker-stroke: #0a1020;
+  --ft-map-marker-on-stopped: #0a1020;
+  --ft-map-marker-on-maintenance: #0a1020;
+}
+
+// Tema claro: Platinum com cards brancos, como as telas do produto no case
+[data-theme='light'] {
+  --ft-brand-mark: #4a5be0;
+  --ft-shadow-card: 0 1px 2px rgba(10, 16, 32, 0.04), 0 6px 20px rgba(10, 16, 32, 0.05);
+  --ft-shadow-pop: 0 12px 32px rgba(10, 16, 32, 0.14);
+  --ft-page-glow: none;
+  --ft-nav-bg: #ffffff;
+  --ft-nav-active-bg: #0a1020;
+  --ft-nav-active-text: #ffffff;
+  --ft-row-hover: #f4f6fa;
+
+  --ft-chip-info-bg: #e8ebfc;
+  --ft-chip-info-text: #3241b8;
+  --ft-chip-warning-bg: #fbf0df;
+  --ft-chip-warning-text: #8a5200;
+  --ft-chip-danger-bg: #fbe6e8;
+  --ft-chip-danger-text: #a8303b;
+  --ft-chip-success-bg: #e2f4ec;
+  --ft-chip-success-text: #17704c;
+  --ft-chip-neutral-bg: #edf0f5;
+  --ft-chip-neutral-text: #4a5468;
+
+  --ft-dataviz-1: #4a5be0;
+  --ft-dataviz-2: #1b2540;
+  --ft-dataviz-3: #1e8a5e;
+  --ft-dataviz-4: #b46a00;
+  --ft-dataviz-5: #c23a46;
+
+  --ft-chart-speed: #1b2540;
+  --ft-chart-fuel: #1e8a5e;
+  --ft-chart-deliveries: #1e8a5e;
+  --ft-chart-enroute: #4a5be0;
+  --ft-chart-stopped: #b46a00;
+  --ft-chart-maintenance: #c23a46;
+  --ft-chart-grid: #e2e6ee;
   --ft-chart-tooltip-bg: #ffffff;
-  --ft-chart-tooltip-border: #c6c6c6;
-  --ft-chart-axis-text: #525252;
+  --ft-chart-tooltip-border: #e2e6ee;
+  --ft-chart-axis-text: #4a5468;
 
-  // Tokens cartográficos MapLibre - Tema Claro (g10) - DS 3.3 §6.1 / ADR-0016
-  --ft-map-land: #f4f4f4;
-  --ft-map-water: #cfdde6;
-  --ft-map-boundary: #8d8d8d;
+  // Tokens cartográficos MapLibre - tema claro (ADR-0016)
+  --ft-map-land: #eef1f6;
+  --ft-map-water: #cbd5e6;
+  --ft-map-boundary: #8a93aa;
   --ft-map-road: #ffffff;
-  --ft-map-road-casing: #c6c6c6;
-  --ft-map-road-minor: #e0e0e0;
-  --ft-map-label: #161616;
+  --ft-map-road-casing: #d5dae5;
+  --ft-map-road-minor: #e2e6ee;
+  --ft-map-label: #0a1020;
   --ft-map-label-halo: #ffffff;
-  --ft-map-route-active: #0072c3;
-  --ft-map-route-completed: #8d8d8d;
-  --ft-map-marker-enroute: #0072c3;
-  --ft-map-marker-stopped: #b28600;
-  --ft-map-marker-maintenance: #da1e28;
+  --ft-map-route-active: #4a5be0;
+  --ft-map-route-completed: #8a93aa;
+  --ft-map-marker-enroute: #4a5be0;
+  --ft-map-marker-stopped: #b46a00;
+  --ft-map-marker-maintenance: #c23a46;
+  --ft-map-marker-stroke: #ffffff;
+  --ft-map-marker-on-stopped: #ffffff;
+  --ft-map-marker-on-maintenance: #ffffff;
 }

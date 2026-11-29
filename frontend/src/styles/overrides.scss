@@ -1,20 +1,19 @@
-// Tokens do botão primário Carbon por tema (DS 3.2 §9)
-:root,
-[data-theme='dark'] {
-  --cds-button-primary: #08bdba;
-  --cds-button-primary-hover: #009d9a;
-  --cds-button-primary-active: #007d79;
+// Ajustes dos componentes Carbon à identidade ORRERY (ADR-0021)
+
+// Carbon declara IBM Plex Sans no reset e nos componentes; a família passa a ser Manrope
+body,
+.cds--tag,
+.cds--inline-notification,
+.cds--actionable-notification,
+.cds--btn {
+  font-family: var(--ft-font-sans);
 }
 
-[data-theme='light'] {
-  --cds-button-primary: #007d79;
-  --cds-button-primary-hover: #005d5d;
-  --cds-button-primary-active: #004144;
+// Botão primário em Signal com texto branco nos dois temas (5,43:1, WCAG 2.2 AA)
+.cds--btn {
+  border-radius: var(--ft-radius-md);
 }
 
-// Texto do botão primário Carbon com acessibilidade WCAG 2.2 AA (DS 3.2 §3.1, §9)
-// Garante texto escuro #161616 no g100 (7.75:1 AAA) e branco #ffffff no g10 (4.99:1 AA)
-// Preserva text-on-color branco (#ffffff) em botões de perigo e notificações
 .cds--btn--primary {
   color: var(--ft-text-on-interactive);
 
@@ -27,23 +26,47 @@
   }
 }
 
-// Tags Carbon retangulares com raio 0 (DS §6)
-.cds--tag {
-  border-radius: 0;
-}
-
-// Suporte ao status Parado via Tag Yellow customizada (DS §4.1, §9)
-.cds--tag.ft-tag--parado {
-  background-color: var(--ft-tag-yellow-bg);
-  color: var(--ft-tag-yellow-text);
-  border: 1px solid var(--ft-tag-yellow-border);
+// Chips de status em pílula com ponto, como o quadro "Status chips" da referência.
+// A cor nunca é o único sinal: o chip tem rótulo e ícone (WCAG 1.4.1).
+.cds--tag.ft-chip {
+  border-radius: var(--ft-radius-pill);
+  min-block-size: 22px;
+  padding-inline: 8px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  border: 0;
 
   svg {
     fill: currentColor;
   }
 }
 
-// Estilos de Disponibilidade da Frota (T-80 / DS §5)
+$ft-chip-tons: info, warning, danger, success, neutral;
+
+@each $tom in $ft-chip-tons {
+  .cds--tag.ft-chip--#{$tom} {
+    background-color: var(--ft-chip-#{$tom}-bg);
+    color: var(--ft-chip-#{$tom}-text);
+  }
+}
+
+// Notificações Carbon com o raio dos campos
+.cds--inline-notification,
+.cds--actionable-notification {
+  border-radius: var(--ft-radius-md);
+  overflow: hidden;
+}
+
+// Esqueleto de carregamento sem animação para quem pede menos movimento
+@media (prefers-reduced-motion: reduce) {
+  .cds--skeleton__text::before,
+  .cds--skeleton::before {
+    animation: none;
+  }
+}
+
+// Disponibilidade da frota (T-80)
 .ft-availability-chart {
   display: flex;
   align-items: center;
@@ -69,12 +92,11 @@
 .ft-availability-chart__legend {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 8px 0;
-  min-width: 190px;
+  gap: 8px;
+  padding: 4px 0;
+  min-width: 200px;
 
   @media (max-width: 671.98px) {
-    flex-direction: column;
     gap: 8px;
     padding-top: 12px;
     border-top: 1px solid var(--cds-border-subtle-01);
@@ -84,16 +106,19 @@
 .ft-availability-legend__item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--ft-radius-md);
+  background: var(--cds-layer-02);
+  font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--cds-text-primary);
 }
 
 .ft-availability-legend__indicator {
-  width: 10px;
-  height: 10px;
-  border-radius: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ft-radius-pill);
   flex-shrink: 0;
   display: inline-block;
 }
@@ -106,6 +131,9 @@
 }
 
 .ft-availability-legend__text {
-  font-family: 'IBM Plex Sans', sans-serif;
+  font-family: var(--ft-font-sans);
 }
 
+.ft-availability-legend__numbers {
+  font-variant-numeric: tabular-nums;
+}

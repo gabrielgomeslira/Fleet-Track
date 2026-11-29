@@ -1,21 +1,5 @@
-:root {
-  --bg-primary: #0f1117;
-  --bg-secondary: #1a1d27;
-  --bg-card: #222535;
-  --bg-hover: #2a2e3f;
-  --text-primary: #e8eaed;
-  --text-secondary: #9aa0b0;
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
-  --green: #22c55e;
-  --yellow: #eab308;
-  --red: #ef4444;
-  --orange: #f97316;
-  --purple: #a855f7;
-  --border: #2e3244;
-  --radius: 10px;
-  --font: 'Inter', system-ui, sans-serif;
-}
+/* Layout e superfícies FleetTrack na identidade ORRERY (ADR-0021).
+   Cores, raios e fontes vêm de ft-tokens.scss e legacy-aliases.css. */
 
 * {
   margin: 0;
@@ -25,14 +9,24 @@
 
 body {
   font-family: var(--font);
-  background: var(--bg-primary);
+  font-size: var(--ft-text-body);
+  line-height: 1.5;
+  background: var(--ft-page-glow), var(--bg-primary);
+  background-attachment: fixed;
   color: var(--text-primary);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
   display: flex;
   min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
 }
 
 .layout {
@@ -42,31 +36,36 @@ body {
 
 .main {
   flex: 1;
-  padding: 28px 32px;
+  min-width: 0;
+  padding: 28px 32px 40px;
   overflow-y: auto;
   max-height: 100vh;
 }
 
 .main h1 {
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-size: var(--ft-text-heading);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
 
 .main .subtitle {
   color: var(--text-secondary);
-  font-size: 0.9rem;
-  margin-bottom: 28px;
+  font-size: 0.9375rem;
+  margin-bottom: 24px;
 }
 
+/* Trilho de navegação: ícone sobre rótulo, item ativo em bloco escuro */
 .sidebar {
-  width: 240px;
-  background: var(--bg-secondary);
+  width: 96px;
+  background: var(--ft-nav-bg);
   border-right: 1px solid var(--border);
-  padding: 24px 16px;
+  padding: 20px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: stretch;
+  gap: 4px;
   flex-shrink: 0;
   height: 100vh;
   position: sticky;
@@ -75,101 +74,148 @@ body {
 
 .sidebar .logo {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  font-size: 1.1rem;
+  gap: 6px;
+  padding: 4px 0 20px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar .logo-wordmark {
+  font-size: 0.625rem;
   font-weight: 700;
-  padding: 8px 12px;
-  margin-bottom: 20px;
-  color: var(--accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-primary);
 }
 
 .sidebar a {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 0;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: var(--ft-radius-md);
   color: var(--text-secondary);
   text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 500;
-  transition: all 0.15s;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    color var(--ft-motion-fast) var(--ft-ease),
+    background-color var(--ft-motion-fast) var(--ft-ease);
 }
 
-.sidebar a:hover,
-.sidebar a.active {
-  background: var(--bg-hover);
+.sidebar .nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 36px;
+  border-radius: var(--ft-radius-md);
+  transition: background-color var(--ft-motion-fast) var(--ft-ease);
+}
+
+.sidebar a:hover {
   color: var(--text-primary);
 }
 
+.sidebar a:hover .nav-icon {
+  background: var(--bg-hover);
+}
+
 .sidebar a.active {
-  background: var(--accent);
-  color: var(--ft-text-on-interactive);
+  color: var(--text-primary);
+}
+
+.sidebar a.active .nav-icon {
+  background: var(--ft-nav-active-bg);
+  color: var(--ft-nav-active-text);
 }
 
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
+}
+
+/* Card base: branco sobre Platinum no claro, Navy sobre Midnight no escuro */
+.stat-card,
+.chart-card,
+.table-card,
+.fleet-map {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--ft-shadow-card);
 }
 
 .stat-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 0;
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
-.stat-card .label {
-  font-size: 0.8rem;
+.stat-card .label,
+.route-summary .label {
+  font-size: var(--ft-text-label);
   color: var(--text-secondary);
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 
 .stat-card .value {
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-card .sub {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
 }
 
 .stat-card .icon-wrapper {
   width: 40px;
   height: 40px;
-  border-radius: 0;
+  border-radius: var(--ft-radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.stat-card--destaque .icon-wrapper {
+  background: var(--ft-signal);
+  color: var(--ft-text-on-interactive);
 }
 
 .charts-row {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .chart-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 0;
-  padding: 20px;
+  padding: 20px 24px;
 }
 
-.chart-card h3 {
-  font-size: 0.95rem;
+.chart-card h3,
+.table-card h3,
+.fleet-map h3 {
+  font-size: 1rem;
+  line-height: 1.4;
   font-weight: 600;
+  letter-spacing: -0.01em;
   margin-bottom: 16px;
 }
 
@@ -177,92 +223,93 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .table-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 0;
-  padding: 20px;
-  overflow: hidden;
-}
-
-.table-card h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin-bottom: 16px;
+  padding: 20px 24px;
+  overflow: auto;
 }
 
 .table-card table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
 }
 
 .table-card th {
   text-align: left;
   color: var(--text-secondary);
   font-weight: 600;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+  background: var(--bg-secondary);
   text-transform: uppercase;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  font-size: var(--ft-text-label);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.table-card th:first-child {
+  border-radius: var(--ft-radius-sm) 0 0 var(--ft-radius-sm);
+}
+
+.table-card th:last-child {
+  border-radius: 0 var(--ft-radius-sm) var(--ft-radius-sm) 0;
 }
 
 .table-card td {
-  padding: 10px 10px;
+  padding: 11px 12px;
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
+}
+
+.table-card td strong {
+  font-weight: 600;
 }
 
 .table-card tr:last-child td {
   border-bottom: none;
 }
 
-.table-card tr:hover td {
-  background: var(--bg-hover);
+.table-card tbody tr:hover td {
+  background: var(--ft-row-hover);
 }
 
-/* Regras legadas .badge.* substituídas por StatusBadge (Carbon Tag) - T-79
-   Mantidos aliases retrocompatíveis para em_rota e em_transito com Cyan (T-90 / R-COR) */
+.table-count {
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-left: 8px;
+}
+
+/* Regras legadas .badge.* substituídas por StatusBadge (chips ORRERY) */
 .badge.em_rota {
-  background: var(--ft-tag-cyan-bg);
-  color: var(--ft-tag-cyan-text);
+  background: var(--ft-chip-info-bg);
+  color: var(--ft-chip-info-text);
 }
 
 .badge.em_transito {
-  background: var(--ft-tag-cyan-bg);
-  color: var(--ft-tag-cyan-text);
+  background: var(--ft-chip-info-bg);
+  color: var(--ft-chip-info-text);
 }
 
 .fleet-map {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 0;
-  padding: 20px;
-  margin-bottom: 28px;
-}
-
-.fleet-map h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin-bottom: 16px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
 }
 
 .map-container {
   position: relative;
   width: 100%;
   height: 420px;
-  border-radius: 0;
+  border-radius: var(--ft-radius-md);
   overflow: hidden;
 }
+
 .map-legend {
   display: flex;
   gap: 20px;
   margin-top: 12px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
 }
 
@@ -271,6 +318,8 @@ body {
   align-items: center;
   gap: 6px;
 }
+
+/* Filtros em pílula; o ativo usa o bloco escuro da navegação */
 .filter-bar {
   display: flex;
   gap: 8px;
@@ -279,15 +328,18 @@ body {
 }
 
 .filter-btn {
-  padding: 8px 18px;
-  border-radius: 20px;
+  padding: 8px 16px;
+  border-radius: var(--ft-radius-pill);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s;
+  transition:
+    color var(--ft-motion-fast) var(--ft-ease),
+    background-color var(--ft-motion-fast) var(--ft-ease),
+    border-color var(--ft-motion-fast) var(--ft-ease);
   font-family: var(--font);
 }
 
@@ -297,38 +349,37 @@ body {
 }
 
 .filter-btn.active {
-  background: var(--accent);
-  color: var(--ft-text-on-interactive);
-  border-color: var(--accent);
+  background: var(--ft-nav-active-bg);
+  color: var(--ft-nav-active-text);
+  border-color: var(--ft-nav-active-bg);
 }
 
 .select-vehicle {
   padding: 10px 16px;
-  border-radius: 0;
+  border-radius: var(--ft-radius-md);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-family: var(--font);
   min-width: 300px;
   cursor: pointer;
-  outline: none;
 }
 
-.select-vehicle:focus {
+.select-vehicle:focus-visible {
   border-color: var(--accent);
 }
 
 .select-vehicle option {
-  background: var(--bg-secondary);
+  background: var(--bg-card);
   color: var(--text-primary);
 }
 
 .fuel-bar-wrapper {
   width: 60px;
   height: 6px;
-  background: var(--border);
-  border-radius: 3px;
+  background: var(--bg-secondary);
+  border-radius: var(--ft-radius-pill);
   overflow: hidden;
   display: inline-block;
   vertical-align: middle;
@@ -337,8 +388,20 @@ body {
 
 .fuel-bar {
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--ft-radius-pill);
   transition: width 0.3s;
+}
+
+.fuel-bar--baixo {
+  background: var(--cds-support-error);
+}
+
+.fuel-bar--medio {
+  background: var(--cds-support-warning);
+}
+
+.fuel-bar--alto {
+  background: var(--cds-support-success);
 }
 
 .loading {
@@ -347,20 +410,65 @@ body {
   justify-content: center;
   height: 100vh;
   width: 100%;
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: var(--text-secondary);
 }
 
 @media (max-width: 1200px) {
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .charts-row { grid-template-columns: 1fr; }
-  .tables-row { grid-template-columns: 1fr; }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
+  .tables-row {
+    grid-template-columns: 1fr;
+  }
 }
 
+/* Telas estreitas: o trilho vira barra superior em vez de sumir */
 @media (max-width: 768px) {
-  .sidebar { display: none; }
-  .main { padding: 16px; }
-  .stats-grid { grid-template-columns: 1fr; }
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+  .sidebar .logo {
+    padding: 0 8px 0 0;
+    margin: 0 4px 0 0;
+    border-bottom: 0;
+  }
+  .sidebar .logo-wordmark {
+    display: none;
+  }
+  .sidebar a {
+    flex: 1;
+  }
+  .main {
+    padding: 16px;
+    max-height: none;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /* Trajeto do dia (tela de Telemetria) */
@@ -381,24 +489,24 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
 }
 
 .route-day input {
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 0;
-  background: var(--bg-card);
+  border-radius: var(--ft-radius-md);
+  background: var(--bg-secondary);
   color: var(--text-primary);
   font-family: var(--font);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color-scheme: light dark;
 }
 
-.route-day input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+.route-day input:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
 }
 
 .route-summary {
@@ -412,26 +520,21 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px;
-  border: 1px solid var(--border);
-}
-
-.route-summary .label {
-  font-size: 0.72rem;
-  letter-spacing: 0.32px;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  padding: 12px 14px;
+  border-radius: var(--ft-radius-md);
+  background: var(--bg-secondary);
 }
 
 .route-summary .value {
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .route-empty {
   color: var(--text-secondary);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   margin: 8px 0 16px;
 }
 
@@ -440,6 +543,7 @@ body {
   border: 0;
   margin-bottom: 0;
   background: transparent;
+  box-shadow: none;
 }
 
 .route-map .map-container {
