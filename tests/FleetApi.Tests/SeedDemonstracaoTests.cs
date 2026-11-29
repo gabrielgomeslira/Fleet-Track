@@ -23,8 +23,10 @@ public sealed class SeedDemonstracaoTests(DbFixture banco) : TesteComBanco(banco
         Assert.True(semeou);
         Assert.Equal(10, await db.Vehicles.CountAsync());
         Assert.Equal(30, await db.Deliveries.CountAsync());
-        // 9 veiculos (o que esta em manutencao fica de fora) x 10 pontos.
-        Assert.Equal(90, await db.TelemetryRecords.CountAsync());
+        // Parados com 10 pontos, em rota com o historico da viagem, em manutencao sem nenhum.
+        var porVeiculo = await db.TelemetryRecords.GroupBy(t => t.VehicleId).Select(g => g.Key).CountAsync();
+        Assert.Equal(9, porVeiculo);
+        Assert.True(await db.TelemetryRecords.CountAsync() > 1_000);
     }
 
     [Fact]
@@ -38,7 +40,9 @@ public sealed class SeedDemonstracaoTests(DbFixture banco) : TesteComBanco(banco
 
         Assert.Equal(("ABC-1234", "Volvo FH 540", "Carlos Silva", "em_rota"),
             (primeiro.Plate, primeiro.Model, primeiro.DriverName, primeiro.Status));
-        Assert.Equal((72.5, 68), (primeiro.Speed, primeiro.FuelLevel));
+        // A velocidade vem do ultimo ponto do historico; o combustivel continua o do init.sql.
+        Assert.Equal(68, primeiro.FuelLevel);
+        Assert.Equal((0.0, 95), (ultimo.Speed!.Value, ultimo.FuelLevel!.Value));
         Assert.Equal(("BCD-9900", "parado"), (ultimo.Plate, ultimo.Status));
     }
 
@@ -54,7 +58,7 @@ public sealed class SeedDemonstracaoTests(DbFixture banco) : TesteComBanco(banco
         Assert.Single(emManutencao);
         Assert.DoesNotContain(pontos, p => emManutencao.Contains(p.VehicleId));
         Assert.All(pontos, p => Assert.True(p.FuelLevel >= 10));
-        Assert.All(pontos.Where(p => p.Speed > 0), p => Assert.InRange(p.Speed!.Value, 40, 100));
+        Assert.All(pontos.Where(p => p.Speed > 0), p => Assert.InRange(p.Speed!.Value, 5, 92));
     }
 
     [Fact]
@@ -76,7 +80,7 @@ public sealed class SeedDemonstracaoTests(DbFixture banco) : TesteComBanco(banco
             using var gravado = JsonDocument.Parse(e.RoutePath);
             Assert.Equal("LineString", gravado.RootElement.GetProperty("type").GetString());
             Assert.Equal(
-                esperado.Pontos,
+                esperado.Trajeto,
                 gravado.RootElement.GetProperty("coordinates").EnumerateArray()
                     .Select(c => new Ponto(c[0].GetDouble(), c[1].GetDouble())).ToList());
         });
@@ -109,12 +113,62 @@ public sealed class SeedDemonstracaoTests(DbFixture banco) : TesteComBanco(banco
         await using var db = DbFixture.CriarContexto();
         await SeedDemonstracao.ExecutarAsync(db);
 
+        var telemetria = await db.TelemetryRecords.CountAsync();
+
         var segunda = await SeedDemonstracao.ExecutarAsync(db);
 
         Assert.False(segunda);
         Assert.Equal(10, await db.Vehicles.CountAsync());
         Assert.Equal(30, await db.Deliveries.CountAsync());
-        Assert.Equal(90, await db.TelemetryRecords.CountAsync());
+        Assert.Equal(telemetria, await db.TelemetryRecords.CountAsync());
+    }
+
+    [Fact]
+    public async Task Veiculo_em_rota_ganha_historico_pela_estrada_da_entrega_e_termina_onde_parou()
+    {
+        await using var db = DbFixture.CriarContexto();
+        await SeedDemonstracao.ExecutarAsync(db);
+        db.ChangeTracker.Clear();
+
+        var veiculos = await db.Vehicles.ToListAsync();
+        var entregas = await db.Deliveries.Where(e => e.Status == "em_transito").ToListAsync();
+        var pontos = await db.TelemetryRecords.ToListAsync();
+
+        foreach (var v in veiculos.Where(v => v.Status == "em_rota"))
+        {
+            var rota = GeoRota.DeGeoJson(entregas.Single(e => e.VehicleId == v.Id).RoutePath)!;
+            var historico = pontos.Where(p => p.VehicleId == v.Id).OrderBy(p => p.RecordedAt).ToList();
+
+            // Envio periódico: pelo menos 2 h a cada 30 s, sem buraco e terminando antes de agora.
+            var periodicos = historico.Where(p => p.RecordedAt.Ticks % SimulacaoJob.Intervalo.Ticks == 0).ToList();
+            Assert.True(periodicos.Count >= 241, $"{v.Plate}: {periodicos.Count} pontos periódicos");
+            Assert.All(periodicos.Zip(periodicos.Skip(1)), par =>
+                Assert.Equal(SimulacaoJob.Intervalo, par.Second.RecordedAt - par.First.RecordedAt));
+            // Envio por ângulo: há pontos extras nas curvas da estrada, entre os periódicos.
+            Assert.True(historico.Count > periodicos.Count, $"{v.Plate}: nenhum ponto de curva");
+            Assert.True(historico[^1].RecordedAt < DateTime.UtcNow);
+
+            // Cada ponto está sobre a estrada, e nenhum passo excede 92 km/h em 30 s.
+            foreach (var p in historico)
+            {
+                var noTrajeto = rota.Interpolar(rota.Projetar(new Ponto(p.Longitude, p.Latitude)));
+                Assert.InRange(GeoRota.Distancia(noTrajeto, new Ponto(p.Longitude, p.Latitude)), 0, 1);
+            }
+            Assert.All(historico.Zip(historico.Skip(1)), par => Assert.InRange(
+                GeoRota.Distancia(new Ponto(par.First.Longitude, par.First.Latitude), new Ponto(par.Second.Longitude, par.Second.Latitude)),
+                0, 92 / 3.6 * 30 + 1));
+
+            // A posição atual é a do último ponto: a simulação segue dali.
+            Assert.Equal((historico[^1].Latitude, historico[^1].Longitude), (v.Latitude!.Value, v.Longitude!.Value));
+            Assert.Equal(historico[^1].RecordedAt, v.LastSignalAt);
+        }
+
+        foreach (var v in veiculos.Where(v => v.Status == "parado"))
+        {
+            var historico = pontos.Where(p => p.VehicleId == v.Id).ToList();
+            Assert.Equal(10, historico.Count);
+            Assert.All(historico, p => Assert.Equal((v.Latitude!.Value, v.Longitude!.Value, 0.0), (p.Latitude, p.Longitude, p.Speed!.Value)));
+        }
     }
 
     [Fact]

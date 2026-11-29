@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Demo\corredores.json" LogicalName="corredores.json" />
+    <EmbeddedResource Include="Demo\corredores-ruas.json" LogicalName="corredores-ruas.json" />
   </ItemGroup>
 
   <ItemGroup>

@@ -43,12 +43,16 @@ public static class SeedDemonstracao
             }
 
             var agora = DateTime.UtcNow;
-            db.Vehicles.AddRange(Veiculos(agora));
-            db.Deliveries.AddRange(Entregas(agora));
-            await db.SaveChangesAsync(ct);
+            var veiculos = Veiculos(agora);
+            var entregas = Entregas(agora);
 
-            // A telemetria deriva dos veículos já gravados, como no SQL original.
-            db.TelemetryRecords.AddRange(Telemetria(db.Vehicles.Local.ToList(), agora, new Random()));
+            // A telemetria deriva dos veículos e das entregas; quem está em rota termina onde o
+            // histórico parou, para a simulação seguir dali pela mesma estrada.
+            var telemetria = Telemetria(veiculos, entregas, agora);
+
+            db.Vehicles.AddRange(veiculos);
+            db.Deliveries.AddRange(entregas);
+            db.TelemetryRecords.AddRange(telemetria);
             await db.SaveChangesAsync(ct);
 
             await transacao.CommitAsync(ct);
@@ -131,23 +135,136 @@ public static class SeedDemonstracao
         ];
     }
 
-    /// <summary>10 pontos por veículo (exceto em manutenção), 1 a 10 minutos atrás, com ruído no GPS.</summary>
-    private static IEnumerable<TelemetryRecord> Telemetria(IEnumerable<Vehicle> veiculos, DateTime agora, Random aleatorio)
+    /// <summary>Teto do histórico semeado de quem está em rota.</summary>
+    public static readonly TimeSpan HistoricoMaximo = TimeSpan.FromHours(4);
+
+    /// <summary>O histórico para antes do fim da estrada: a frota ainda tem chão para a simulação.</summary>
+    public const double FracaoMaximaDaRota = 0.85;
+
+    /// <summary>
+    /// Histórico da frota, sem sorteio. Quem está em rota com entrega em andamento ganha a viagem até
+    /// agora, um ponto a cada 30 s pela estrada da entrega (desde a criação da entrega, até 4 h), com
+    /// trânsito lento na saída da cidade, velocidade variando na estrada e uma parada de descanso nas
+    /// viagens longas. A posição atual do veículo passa a ser o último ponto. Parados ganham 10 pontos
+    /// no mesmo lugar; em manutenção, nenhum.
+    /// </summary>
+    public static List<TelemetryRecord> Telemetria(
+        IReadOnlyList<Vehicle> veiculos, IReadOnlyList<Delivery> entregas, DateTime agora)
     {
+        var registros = new List<TelemetryRecord>();
+        var passo = SimulacaoJob.Intervalo;
+        // Termina um passo antes do instante do primeiro ciclo da simulação, para não colidir com ele.
+        var ultimo = SimulacaoJob.Alinhar(agora) - passo;
+
         foreach (var v in veiculos.Where(v => v.Status != "manutencao").OrderBy(v => v.Id))
         {
-            for (var gs = 1; gs <= 10; gs++)
+            var entrega = entregas
+                .Where(e => e.VehicleId == v.Id && e.Status == "em_transito" && e.RoutePath != null)
+                .OrderByDescending(e => e.CreatedAt)
+                .FirstOrDefault();
+            var rota = v.Status == "em_rota" ? GeoRota.DeGeoJson(entrega?.RoutePath) : null;
+
+            if (rota is null)
             {
-                yield return new TelemetryRecord
+                for (var minutos = 10; minutos >= 1; minutos--)
                 {
-                    VehicleId = v.Id,
-                    Latitude = v.Latitude!.Value + (aleatorio.NextDouble() - 0.5) * 0.01 * gs,
-                    Longitude = v.Longitude!.Value + (aleatorio.NextDouble() - 0.5) * 0.01 * gs,
-                    Speed = v.Status == "em_rota" ? 40 + aleatorio.NextDouble() * 60 : 0,
-                    FuelLevel = Math.Max(10, v.FuelLevel!.Value - gs),
-                    RecordedAt = agora - TimeSpan.FromMinutes(gs),
-                };
+                    registros.Add(Registro(v, v.Latitude!.Value, v.Longitude!.Value, 0, v.FuelLevel!.Value,
+                        agora - TimeSpan.FromMinutes(minutos)));
+                }
+                continue;
+            }
+
+            var duracao = TimeSpan.FromTicks(Math.Min(HistoricoMaximo.Ticks, (agora - entrega!.CreatedAt).Ticks));
+            var passos = (int)(duracao.Ticks / passo.Ticks);
+            var limite = rota.ComprimentoEmMetros * FracaoMaximaDaRota;
+
+            // Primeiro a viagem (distância e velocidade), depois o combustível de trás para frente,
+            // para o último ponto bater com o combustível atual do veículo.
+            var viagem = new List<(double Metros, double Velocidade)>(passos + 1);
+            var metros = 0.0;
+            for (var i = 0; i <= passos; i++)
+            {
+                var velocidade = metros >= limite ? 0 : VelocidadeNoMinuto(i * passo.TotalMinutes, duracao);
+                if (i > 0)
+                {
+                    metros = Math.Min(limite, metros + velocidade / 3.6 * passo.TotalSeconds);
+                }
+                viagem.Add((metros, velocidade));
+            }
+
+            var consumoPorKm = 0.03; // pontos percentuais do tanque por km
+            var inicioDoTanque = Math.Min(100, v.FuelLevel!.Value + viagem[^1].Metros / 1000 * consumoPorKm);
+            int Combustivel(double m) => Math.Max(10, (int)Math.Round(inicioDoTanque - m / 1000 * consumoPorKm));
+            for (var i = 0; i <= passos; i++)
+            {
+                var (m, velocidade) = viagem[i];
+                var instante = ultimo - passo * (passos - i);
+
+                // Entre dois envios periódicos, um ponto em cada curva da estrada, como faz um
+                // rastreador com envio por ângulo. É isso que deixa o desenho do trajeto sobre a via.
+                if (i > 0 && m > viagem[i - 1].Metros)
+                {
+                    var anterior = viagem[i - 1].Metros;
+                    foreach (var (metrosDaCurva, curva) in rota.CurvasEntre(anterior, m))
+                    {
+                        var fracao = (metrosDaCurva - anterior) / (m - anterior);
+                        registros.Add(Registro(v, curva.Latitude, curva.Longitude, velocidade, Combustivel(metrosDaCurva),
+                            InstanteNaCurva(instante - passo, passo, fracao)));
+                    }
+                }
+
+                var ponto = rota.Interpolar(m);
+                registros.Add(Registro(v, ponto.Latitude, ponto.Longitude, velocidade, Combustivel(m), instante));
+            }
+
+            var fim = registros[^1];
+            v.Latitude = fim.Latitude;
+            v.Longitude = fim.Longitude;
+            v.Speed = fim.Speed;
+            v.FuelLevel = fim.FuelLevel;
+            v.UpdatedAt = fim.RecordedAt;
+            v.LastSignalAt = fim.RecordedAt;
+        }
+
+        return registros;
+    }
+
+    /// <summary>Velocidade (km/h) no minuto da viagem: saída lenta, estrada com variação, uma parada.</summary>
+    public static double VelocidadeNoMinuto(double minuto, TimeSpan duracao)
+    {
+        // Parada de 20 min para descanso no meio das viagens com mais de 2 h.
+        if (duracao > TimeSpan.FromHours(2))
+        {
+            var meio = duracao.TotalMinutes / 2;
+            if (minuto >= meio - 10 && minuto < meio + 10)
+            {
+                return 0;
             }
         }
+
+        var baseKmH = minuto < 20 ? 32 : 74;
+        var variacao = 9 * Math.Sin(minuto / 8.0) + 4 * Math.Sin(minuto / 2.6 + 1);
+        return Math.Round(Math.Clamp(baseKmH + variacao, 5, 92), 1);
     }
+
+    /// <summary>
+    /// Instante de um ponto de curva dentro de um passo, arredondado ao milissegundo e sempre
+    /// estritamente entre os dois envios periódicos (o índice único é por veículo e instante).
+    /// </summary>
+    public static DateTime InstanteNaCurva(DateTime inicioDoPasso, TimeSpan passo, double fracao)
+    {
+        var ms = Math.Clamp((long)Math.Round(passo.TotalMilliseconds * fracao), 1, (long)passo.TotalMilliseconds - 1);
+        return inicioDoPasso.AddMilliseconds(ms);
+    }
+
+    private static TelemetryRecord Registro(Vehicle v, double latitude, double longitude, double velocidade,
+        int combustivel, DateTime instante) => new()
+    {
+        VehicleId = v.Id,
+        Latitude = latitude,
+        Longitude = longitude,
+        Speed = velocidade,
+        FuelLevel = combustivel,
+        RecordedAt = instante,
+    };
 }

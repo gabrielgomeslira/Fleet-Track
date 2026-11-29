@@ -45,6 +45,49 @@ public sealed class GeoRota
 
     public double ComprimentoEmMetros => _acumulado[^1];
 
+    /// <summary>Curva mínima, em graus, para um vértice contar como mudança de direção.</summary>
+    public const double CurvaMinimaEmGraus = 10;
+
+    /// <summary>
+    /// Vértices da linha estritamente entre <paramref name="inicio"/> e <paramref name="fim"/> (metros
+    /// do início) onde a direção muda pelo menos <see cref="CurvaMinimaEmGraus"/>. É o que um rastreador
+    /// configurado para enviar posição por ângulo reportaria entre dois envios periódicos.
+    /// </summary>
+    public IEnumerable<(double Metros, Ponto Ponto)> CurvasEntre(double inicio, double fim)
+    {
+        for (var i = 1; i < _pontos.Length - 1; i++)
+        {
+            if (_acumulado[i] <= inicio)
+            {
+                continue;
+            }
+            if (_acumulado[i] >= fim)
+            {
+                yield break;
+            }
+            if (Curva(_pontos[i - 1], _pontos[i], _pontos[i + 1]) >= CurvaMinimaEmGraus)
+            {
+                yield return (_acumulado[i], _pontos[i]);
+            }
+        }
+    }
+
+    /// <summary>Mudança de direção em <paramref name="b"/>, em graus (0 = segue reto).</summary>
+    public static double Curva(Ponto a, Ponto b, Ponto c)
+    {
+        static double Rumo(Ponto de, Ponto para)
+        {
+            var lat1 = de.Latitude * Math.PI / 180;
+            var lat2 = para.Latitude * Math.PI / 180;
+            var dLon = (para.Longitude - de.Longitude) * Math.PI / 180;
+            return Math.Atan2(Math.Sin(dLon) * Math.Cos(lat2),
+                Math.Cos(lat1) * Math.Sin(lat2) - Math.Sin(lat1) * Math.Cos(lat2) * Math.Cos(dLon));
+        }
+
+        var diferenca = Math.Abs(Rumo(b, c) - Rumo(a, b)) * 180 / Math.PI;
+        return diferenca > 180 ? 360 - diferenca : diferenca;
+    }
+
     /// <summary>Distância na superfície da Terra entre dois pontos, em metros (Haversine).</summary>
     public static double Distancia(Ponto a, Ponto b)
     {

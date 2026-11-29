@@ -107,6 +107,23 @@ public sealed class SimulacaoJob(
                     continue;
                 }
 
+                // Pontos de curva entre o envio anterior e este, como um rastreador com envio por
+                // ângulo: o trajeto desenhado acompanha a estrada em vez de cortar as curvas.
+                if (rota is not null && novo.VelocidadeKmH > 0)
+                {
+                    var de = rota.Projetar(new Ponto(longitude, latitude));
+                    var ate = rota.Projetar(new Ponto(novo.Longitude, novo.Latitude));
+                    foreach (var (metros, curva) in rota.CurvasEntre(de, ate))
+                    {
+                        var momento = SeedDemonstracao.InstanteNaCurva(instante - Intervalo, Intervalo, (metros - de) / (ate - de));
+                        await db.Database.ExecuteSqlAsync($"""
+                            INSERT INTO telemetry_records (vehicle_id, latitude, longitude, speed, fuel_level, recorded_at)
+                            VALUES ({veiculo.Id}, {curva.Latitude}, {curva.Longitude}, {novo.VelocidadeKmH}, {novo.Combustivel}, {momento})
+                            ON CONFLICT (vehicle_id, recorded_at) DO NOTHING
+                            """, ct);
+                    }
+                }
+
                 veiculo.Latitude = novo.Latitude;
                 veiculo.Longitude = novo.Longitude;
                 veiculo.Speed = novo.VelocidadeKmH;

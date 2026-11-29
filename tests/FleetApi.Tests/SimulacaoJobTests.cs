@@ -25,7 +25,16 @@ public sealed class SimulacaoJobTests(DbFixture banco) : TesteComBanco(banco)
     private static readonly DateTimeOffset Inicio = new(2026, 11, 1, 12, 0, 10, TimeSpan.Zero);
     private static readonly DateTime InstanteDoPrimeiroCiclo = new(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
 
-    private static GeoRota RotaSpRj => new(Corredores.Obter("São Paulo, SP", "Rio de Janeiro, RJ").Pontos);
+    private static GeoRota RotaSpRj => new(Corredores.Obter("São Paulo, SP", "Rio de Janeiro, RJ").Trajeto);
+
+    private static async Task<GeoRota> RotaDaEntregaAsync(Guid veiculoId)
+    {
+        await using var db = DbFixture.CriarContexto();
+        var rota = await db.Deliveries.AsNoTracking()
+            .Where(d => d.VehicleId == veiculoId && d.Status == "em_transito")
+            .Select(d => d.RoutePath).SingleAsync();
+        return GeoRota.DeGeoJson(rota)!;
+    }
 
     private static ServiceProvider Servicos() =>
         new ServiceCollection()
@@ -69,17 +78,56 @@ public sealed class SimulacaoJobTests(DbFixture banco) : TesteComBanco(banco)
         return await db.Vehicles.AsNoTracking().SingleAsync(v => v.Id == id);
     }
 
-    private static async Task<List<TelemetryRecord>> LerTelemetriaAsync(Guid veiculoId)
+    /// <summary>
+    /// Envios periódicos do veículo (instantes alinhados a 30 s), sem os pontos de curva que o job
+    /// grava entre eles. Os testes de passo e de contagem tratam do envio periódico.
+    /// </summary>
+    private static async Task<List<TelemetryRecord>> LerTelemetriaAsync(Guid veiculoId) =>
+        (await LerTodaTelemetriaAsync(veiculoId)).Where(Periodico).ToList();
+
+    private static async Task<List<TelemetryRecord>> LerTodaTelemetriaAsync(Guid veiculoId)
     {
         await using var db = DbFixture.CriarContexto();
         return await db.TelemetryRecords.AsNoTracking()
             .Where(t => t.VehicleId == veiculoId).OrderBy(t => t.RecordedAt).ToListAsync();
     }
 
+    private static bool Periodico(TelemetryRecord t) => t.RecordedAt.Ticks % SimulacaoJob.Intervalo.Ticks == 0;
+
     private static async Task<int> ContarTelemetriaAsync()
     {
         await using var db = DbFixture.CriarContexto();
-        return await db.TelemetryRecords.CountAsync();
+        return (await db.TelemetryRecords.AsNoTracking().Select(t => t.RecordedAt).ToListAsync())
+            .Count(r => r.Ticks % SimulacaoJob.Intervalo.Ticks == 0);
+    }
+
+    [Fact]
+    public async Task Entre_dois_envios_grava_um_ponto_em_cada_curva_da_estrada_sobre_a_via()
+    {
+        var rota = RotaSpRj;
+        var veiculo = await CriarVeiculoAsync("AAA-0009", "em_rota", rota.Inicio, velocidade: 60);
+        await CriarEntregaAsync(veiculo.Id, "em_transito", Corredores.Obter("São Paulo, SP", "Rio de Janeiro, RJ").GeoJson);
+        using var servicos = Servicos();
+        var relogio = new RelogioManual(Inicio);
+        var job = NovoJob(servicos, relogio);
+
+        for (var i = 0; i < 10; i++)
+        {
+            await job.ExecutarCicloAsync();
+            relogio.Avancar(SimulacaoJob.Intervalo);
+        }
+
+        var todos = await LerTodaTelemetriaAsync(veiculo.Id);
+        var curvas = todos.Where(t => !Periodico(t)).ToList();
+        var esperadas = rota.CurvasEntre(0, rota.Projetar(new Ponto(todos[^1].Longitude, todos[^1].Latitude))).Count();
+
+        Assert.Equal(esperadas, curvas.Count);
+        Assert.NotEmpty(curvas);
+        // Cada ponto de curva é um vértice da estrada, num instante entre dois envios, e a ordem no
+        // tempo é a ordem na via (sem ida e volta).
+        Assert.All(curvas, c => Assert.Contains(rota.Pontos, p => GeoRota.Distancia(p, new Ponto(c.Longitude, c.Latitude)) < 0.01));
+        var aoLongo = todos.Select(t => rota.Projetar(new Ponto(t.Longitude, t.Latitude))).ToList();
+        Assert.Equal(aoLongo.Order(), aoLongo);
     }
 
     private static double Metros(Ponto a, double latitude, double longitude) =>
@@ -136,7 +184,8 @@ public sealed class SimulacaoJobTests(DbFixture banco) : TesteComBanco(banco)
         Assert.Equal(60, depois.Speed);
         Assert.Equal(61, depois.FuelLevel); // consumo é da T-97
         Assert.Equal(500, rota.Projetar(new Ponto(depois.Longitude!.Value, depois.Latitude!.Value)), precision: 0);
-        Assert.InRange(Metros(rota.Inicio, depois.Latitude!.Value, depois.Longitude!.Value), 495, 505);
+        // A estrada faz curvas: a distância em linha reta nunca passa do que se andou pela via.
+        Assert.InRange(Metros(rota.Inicio, depois.Latitude!.Value, depois.Longitude!.Value), 1, 505);
 
         var registro = (await LerTelemetriaAsync(veiculo.Id)).Single();
         Assert.Equal(depois.Latitude, registro.Latitude);
@@ -167,12 +216,14 @@ public sealed class SimulacaoJobTests(DbFixture banco) : TesteComBanco(banco)
             [0, 30, 60, 90, 120],
             registros.Select(r => (int)(r.RecordedAt - InstanteDoPrimeiroCiclo).TotalSeconds));
 
+        // 500 m por ciclo medidos pela via (a projeção na rota), sem salto em linha reta.
         var anterior = rota.Inicio;
         foreach (var r in registros)
         {
-            var passo = Metros(anterior, r.Latitude, r.Longitude);
-            Assert.InRange(passo, 495, 505);
-            anterior = new Ponto(r.Longitude, r.Latitude);
+            var atual = new Ponto(r.Longitude, r.Latitude);
+            Assert.InRange(rota.Projetar(atual) - rota.Projetar(anterior), 495, 505);
+            Assert.InRange(Metros(anterior, r.Latitude, r.Longitude), 1, 505);
+            anterior = atual;
         }
         Assert.InRange(rota.Projetar(anterior), 2_490, 2_510);
     }
@@ -261,7 +312,8 @@ public sealed class SimulacaoJobTests(DbFixture banco) : TesteComBanco(banco)
 
         Assert.Equal(2, totais.Sum());
         Assert.Equal(2, await ContarTelemetriaAsync());
-        Assert.InRange(Metros(rota.Inicio, (await LerVeiculoAsync(veiculo.Id)).Latitude!.Value, (await LerVeiculoAsync(veiculo.Id)).Longitude!.Value), 495, 505);
+        var final = await LerVeiculoAsync(veiculo.Id);
+        Assert.InRange(rota.Projetar(new Ponto(final.Longitude!.Value, final.Latitude!.Value)), 495, 505);
     }
 
     [Fact]
@@ -393,11 +445,15 @@ public sealed class SimulacaoJobTests(DbFixture banco) : TesteComBanco(banco)
             {
                 andaram++;
                 Assert.Equal(60, depois.Speed);
-                // Entre dois ciclos, 500 m exatos pela rota: sem salto e sem ziguezague.
-                Assert.InRange(Metros(new Ponto(primeiro.Longitude, primeiro.Latitude), segundo.Latitude, segundo.Longitude), 495, 505);
-                // Todo veículo em rota nasce no primeiro ponto do corredor (T-36): o primeiro ciclo também anda
-                // 500 m, sem o salto de encaixe que Ribeirão Preto e Salvador faziam (~1,2 km).
-                Assert.InRange(Metros(new Ponto(veiculo.Longitude!.Value, veiculo.Latitude!.Value), primeiro.Latitude, primeiro.Longitude), 495, 505);
+                // Entre dois ciclos, 500 m pela estrada da entrega: sem salto e sem ziguezague.
+                var rotaDoVeiculo = await RotaDaEntregaAsync(veiculo.Id);
+                var p1 = new Ponto(primeiro.Longitude, primeiro.Latitude);
+                var p2 = new Ponto(segundo.Longitude, segundo.Latitude);
+                Assert.InRange(rotaDoVeiculo.Projetar(p2) - rotaDoVeiculo.Projetar(p1), 495, 505);
+                Assert.InRange(GeoRota.Distancia(p1, p2), 1, 505);
+                // O primeiro ciclo continua de onde o histórico semeado parou, sem salto de encaixe.
+                var origem = new Ponto(veiculo.Longitude!.Value, veiculo.Latitude!.Value);
+                Assert.InRange(rotaDoVeiculo.Projetar(p1) - rotaDoVeiculo.Projetar(origem), 495, 505);
             }
             else
             {
