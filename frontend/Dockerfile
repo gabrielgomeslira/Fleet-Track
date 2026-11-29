@@ -2,8 +2,9 @@ FROM node:22-alpine AS build
 WORKDIR /app
 # Pacotes @carbon/* e @ibm/plex-* enviam telemetria de instalação à IBM (ADR-0015 §7).
 ENV IBM_TELEMETRY_DISABLED=true
-COPY package.json ./
-RUN npm install
+# npm ci com o lockfile: o npm install sem lock falha na resolução ("reading 'edgesOut'").
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
