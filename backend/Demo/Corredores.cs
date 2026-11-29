@@ -14,14 +14,24 @@ public readonly record struct Ponto(double Longitude, double Latitude);
 public sealed record Corredor(
     string Id, string Origem, string Destino, IReadOnlyList<string> Sedes, IReadOnlyList<Ponto> Pontos)
 {
+    /// <summary>
+    /// Geometria das estradas do corredor (de <c>corredores-ruas.json</c>), ou nula se o arquivo não
+    /// trouxer este corredor. Quando existe, é ela que a demo percorre e grava em <c>route_path</c>.
+    /// </summary>
+    public IReadOnlyList<Ponto>? Ruas { get; init; }
+
+    /// <summary>O caminho que a demo usa: as estradas, se houver; senão, a linha entre as sedes.</summary>
+    public IReadOnlyList<Ponto> Trajeto => Ruas ?? Pontos;
+
     /// <summary>GeoJSON <c>LineString</c> em texto, pronto para a coluna <c>deliveries.route_path</c>.</summary>
-    public string GeoJson => Corredores.ParaGeoJson(Pontos);
+    public string GeoJson => Corredores.ParaGeoJson(Trajeto);
 }
 
 /// <summary>
 /// Corredores da demo (ADR-0016 item 14): recurso embutido <c>corredores.json</c>, com sequências de
-/// sedes de município escritas à mão. Não vêm do OSM nem de serviço de rotas (ODbL e PRD). Por isso
-/// a linha é o trajeto entre cidades e não segue as ruas.
+/// sedes de município escritas à mão, e <c>corredores-ruas.json</c>, com a geometria das estradas de
+/// cada corredor. O segundo é gerado uma vez por <c>scripts/gerar-ruas-demo.mjs</c> (OSRM sobre o
+/// OpenStreetMap, ODbL 1.0) para a frota da demo andar por ruas reais em vez de cortar em linha reta.
 /// </summary>
 /// <remarks>
 /// A carga valida o formato e falha cedo. Mensagens de erro citam o corredor e o motivo, nunca as
@@ -37,7 +47,11 @@ public static class Corredores
     public const double LatitudeMinima = -33.75, LatitudeMaxima = 5.30;
     public const double LongitudeMinima = -73.99, LongitudeMaxima = -34.79;
 
+    /// <summary>Teto de pontos da geometria das estradas de um corredor.</summary>
+    public const int MaximoDePontosDasRuas = 5_000;
+
     private const string NomeDoRecurso = "corredores.json";
+    private const string NomeDoRecursoDasRuas = "corredores-ruas.json";
     private const int TamanhoMaximoDoTexto = 200; // mesmo limite de deliveries.origin e destination
 
     private static readonly Lazy<IReadOnlyList<Corredor>> Embutidos = new(CarregarEmbutidos);
@@ -118,11 +132,84 @@ public static class Corredores
         return Encoding.UTF8.GetString(saida.ToArray());
     }
 
+    /// <summary>
+    /// Lê a geometria das estradas: <c>{"rotas": {"&lt;id&gt;": [[lon, lat], ...]}}</c>. Valida o formato e a
+    /// caixa do Brasil e falha cedo, sem citar coordenadas.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<Ponto>> CarregarRuas(Stream json)
+    {
+        JsonDocument documento;
+        try
+        {
+            documento = JsonDocument.Parse(json);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException($"{NomeDoRecursoDasRuas} não é um JSON válido: {ex.Message}", ex);
+        }
+
+        using (documento)
+        {
+            if (documento.RootElement.ValueKind != JsonValueKind.Object
+                || !documento.RootElement.TryGetProperty("rotas", out var rotas)
+                || rotas.ValueKind != JsonValueKind.Object)
+            {
+                throw new InvalidDataException($"{NomeDoRecursoDasRuas} precisa de um objeto 'rotas'.");
+            }
+
+            var resultado = new Dictionary<string, IReadOnlyList<Ponto>>();
+            foreach (var rota in rotas.EnumerateObject())
+            {
+                var rotulo = $"rota '{rota.Name}'";
+                if (rota.Value.ValueKind != JsonValueKind.Array)
+                {
+                    throw new InvalidDataException($"{NomeDoRecursoDasRuas}, {rotulo}: precisa ser uma lista de pontos.");
+                }
+
+                var total = rota.Value.GetArrayLength();
+                if (total is < MinimoDePontos or > MaximoDePontosDasRuas)
+                {
+                    throw new InvalidDataException(
+                        $"{NomeDoRecursoDasRuas}, {rotulo}: {total} pontos; o permitido é de {MinimoDePontos} a {MaximoDePontosDasRuas}.");
+                }
+
+                var pontos = new List<Ponto>(total);
+                foreach (var c in rota.Value.EnumerateArray())
+                {
+                    if (c.ValueKind != JsonValueKind.Array || c.GetArrayLength() != 2
+                        || c[0].ValueKind != JsonValueKind.Number || c[1].ValueKind != JsonValueKind.Number)
+                    {
+                        throw new InvalidDataException($"{NomeDoRecursoDasRuas}, {rotulo}: ponto não é [longitude, latitude].");
+                    }
+
+                    var longitude = c[0].GetDouble();
+                    var latitude = c[1].GetDouble();
+                    if (longitude is < LongitudeMinima or > LongitudeMaxima || latitude is < LatitudeMinima or > LatitudeMaxima)
+                    {
+                        throw new InvalidDataException($"{NomeDoRecursoDasRuas}, {rotulo}: ponto fora do Brasil ou na ordem trocada.");
+                    }
+                    pontos.Add(new Ponto(longitude, latitude));
+                }
+                resultado[rota.Name] = pontos;
+            }
+            return resultado;
+        }
+    }
+
+    /// <summary>Junta a cada corredor a geometria das estradas de mesmo id, quando houver.</summary>
+    public static IReadOnlyList<Corredor> ComRuas(
+        IReadOnlyList<Corredor> corredores, IReadOnlyDictionary<string, IReadOnlyList<Ponto>> ruas) =>
+        corredores.Select(c => ruas.TryGetValue(c.Id, out var r) ? c with { Ruas = r } : c).ToList();
+
     private static IReadOnlyList<Corredor> CarregarEmbutidos()
     {
-        using var fluxo = typeof(Corredores).Assembly.GetManifestResourceStream(NomeDoRecurso)
+        var montagem = typeof(Corredores).Assembly;
+        using var fluxo = montagem.GetManifestResourceStream(NomeDoRecurso)
             ?? throw new InvalidOperationException($"Recurso embutido '{NomeDoRecurso}' não encontrado.");
-        return Carregar(fluxo);
+        var corredores = Carregar(fluxo);
+
+        using var fluxoRuas = montagem.GetManifestResourceStream(NomeDoRecursoDasRuas);
+        return fluxoRuas is null ? corredores : ComRuas(corredores, CarregarRuas(fluxoRuas));
     }
 
     private static Corredor LerCorredor(JsonElement e, int indice)

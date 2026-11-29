@@ -194,6 +194,20 @@ export default function RouteMap({ points }: Props) {
           </svg>
           <strong>Caminho percorrido</strong>
         </span>
+        <span className="map-legend-item" role="listitem">
+          <svg viewBox="0 0 24 24" width="22" height="14" aria-hidden="true" focusable="false">
+            <line
+              x1="1"
+              y1="12"
+              x2="23"
+              y2="12"
+              stroke={cores.linha}
+              strokeWidth="3"
+              strokeDasharray="4 3"
+            />
+          </svg>
+          <strong>Sem sinal</strong> (caminho desconhecido)
+        </span>
       </div>
     </div>
   )

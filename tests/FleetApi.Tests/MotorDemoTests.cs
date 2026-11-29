@@ -132,7 +132,7 @@ public sealed class MotorDemoTests
         var rota = GeoRota.DeGeoJson(corredor.GeoJson);
 
         Assert.NotNull(rota);
-        Assert.Equal(corredor.Pontos, rota.Pontos);
+        Assert.Equal(corredor.Trajeto, rota.Pontos);
     }
 
     public static TheoryData<string> IdsDosCorredores()

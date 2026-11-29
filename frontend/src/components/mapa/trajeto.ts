@@ -6,6 +6,17 @@ export const FONTE_TRAJETO = 'trajeto'
 export const CAMADA_LINHA = 'trajeto-linha'
 export const CAMADA_CONTORNO = 'trajeto-contorno'
 export const CAMADA_PONTAS = 'trajeto-pontas'
+export const CAMADA_LACUNA = 'trajeto-lacuna'
+
+/**
+ * Intervalo sem posição acima do qual o trajeto é interrompido. Um rastreador manda posição a cada
+ * poucos segundos; mais que isso sem sinal (túnel, área sem cobertura, aparelho desligado) e o caminho
+ * real é desconhecido, então não se liga os dois pontos como se fosse estrada.
+ */
+export const LACUNA_MAXIMA_MS = 5 * 60_000
+
+/** Velocidade implícita entre dois pontos acima da qual um deles é salto de GPS, não deslocamento. */
+export const VELOCIDADE_IMPOSSIVEL_KMH = 250
 
 export interface CoresTrajeto {
   linha: string
@@ -21,6 +32,8 @@ export interface ResumoTrajeto {
   velocidadeMedia: number | null
   inicio: string | null
   fim: string | null
+  /** Quantas vezes o sinal sumiu por mais de {@link LACUNA_MAXIMA_MS}. */
+  lacunas: number
 }
 
 const RAIO_TERRA_KM = 6371
@@ -59,8 +72,82 @@ export function distanciaEntreKm(a: RoutePoint, b: RoutePoint): number {
   return 2 * RAIO_TERRA_KM * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+function velocidadeEntreKmH(a: RoutePoint, b: RoutePoint): number {
+  const horas = (new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime()) / 3_600_000
+  if (horas <= 0) return Infinity
+  return distanciaEntreKm(a, b) / horas
+}
+
+/**
+ * Tira saltos isolados de GPS: um ponto que exigiria velocidade impossível para chegar e para sair,
+ * enquanto os vizinhos dele são coerentes entre si (o "espinho" típico de reflexo de sinal). Ordena
+ * por instante e descarta coordenadas inválidas.
+ */
+export function limparTrajeto(pontos: RoutePoint[]): RoutePoint[] {
+  const validos = pontos
+    .filter(
+      (p) =>
+        Number.isFinite(p.latitude) &&
+        Number.isFinite(p.longitude) &&
+        Math.abs(p.latitude) <= 90 &&
+        Math.abs(p.longitude) <= 180 &&
+        !isNaN(new Date(p.recordedAt).getTime()),
+    )
+    .sort((a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime())
+
+  const limpos: RoutePoint[] = []
+  for (let i = 0; i < validos.length; i++) {
+    const anterior = limpos[limpos.length - 1]
+    const atual = validos[i]
+    const proximo = validos[i + 1]
+    if (anterior && proximo) {
+      const chegada = velocidadeEntreKmH(anterior, atual)
+      const saida = velocidadeEntreKmH(atual, proximo)
+      const direto = velocidadeEntreKmH(anterior, proximo)
+      if (
+        chegada > VELOCIDADE_IMPOSSIVEL_KMH &&
+        saida > VELOCIDADE_IMPOSSIVEL_KMH &&
+        direto <= VELOCIDADE_IMPOSSIVEL_KMH
+      ) {
+        continue
+      }
+    }
+    limpos.push(atual)
+  }
+  return limpos
+}
+
+/**
+ * Divide o trajeto em trechos contínuos. Um trecho termina quando o próximo ponto chega depois de
+ * {@link LACUNA_MAXIMA_MS} ou a uma distância impossível de percorrer no intervalo.
+ */
+export function trechosDoTrajeto(pontos: RoutePoint[]): RoutePoint[][] {
+  const trechos: RoutePoint[][] = []
+  let atual: RoutePoint[] = []
+  for (const p of pontos) {
+    const ultimo = atual[atual.length - 1]
+    if (ultimo) {
+      const intervalo = new Date(p.recordedAt).getTime() - new Date(ultimo.recordedAt).getTime()
+      if (
+        intervalo > LACUNA_MAXIMA_MS ||
+        velocidadeEntreKmH(ultimo, p) > VELOCIDADE_IMPOSSIVEL_KMH
+      ) {
+        trechos.push(atual)
+        atual = []
+      }
+    }
+    atual.push(p)
+  }
+  if (atual.length) trechos.push(atual)
+  return trechos
+}
+
 /** Números do trajeto: distância somada ponto a ponto, duração e velocidades (ignorando leituras nulas). */
-export function resumoTrajeto(pontos: RoutePoint[]): ResumoTrajeto {
+export function resumoTrajeto(brutos: RoutePoint[]): ResumoTrajeto {
+  const pontos = limparTrajeto(brutos)
+  const trechos = trechosDoTrajeto(pontos)
+  // Dentro de cada trecho soma o caminho; na lacuna, só a linha reta entre as pontas (o mínimo
+  // que o veículo andou, já que o caminho real ali é desconhecido).
   let distanciaKm = 0
   for (let i = 1; i < pontos.length; i++) {
     distanciaKm += distanciaEntreKm(pontos[i - 1], pontos[i])
@@ -81,6 +168,7 @@ export function resumoTrajeto(pontos: RoutePoint[]): ResumoTrajeto {
       : null,
     inicio,
     fim,
+    lacunas: Math.max(0, trechos.length - 1),
   }
 }
 
@@ -88,9 +176,10 @@ export function resumoTrajeto(pontos: RoutePoint[]): ResumoTrajeto {
 export function limitesDoTrajeto(
   pontos: RoutePoint[],
 ): [[number, number], [number, number]] | null {
-  if (pontos.length === 0) return null
+  const limpos = limparTrajeto(pontos)
+  if (limpos.length === 0) return null
   let [oeste, sul, leste, norte] = [Infinity, Infinity, -Infinity, -Infinity]
-  for (const p of pontos) {
+  for (const p of limpos) {
     oeste = Math.min(oeste, p.longitude)
     leste = Math.max(leste, p.longitude)
     sul = Math.min(sul, p.latitude)
@@ -102,29 +191,49 @@ export function limitesDoTrajeto(
   ]
 }
 
-/** GeoJSON com a linha do trajeto e os pontos de início e fim. */
-export function geojsonDoTrajeto(pontos: RoutePoint[]): GeoJSON.FeatureCollection {
-  const coordenadas = pontos.map((p) => [p.longitude, p.latitude])
+/**
+ * GeoJSON do trajeto: uma linha por trecho contínuo, uma linha tracejada para cada lacuna de sinal
+ * (o caminho ali é desconhecido) e os pontos de início e fim. Saltos de GPS saem antes.
+ */
+export function geojsonDoTrajeto(brutos: RoutePoint[]): GeoJSON.FeatureCollection {
+  const pontos = limparTrajeto(brutos)
+  const trechos = trechosDoTrajeto(pontos)
+  const coord = (p: RoutePoint) => [p.longitude, p.latitude]
   const features: GeoJSON.Feature[] = []
-  if (coordenadas.length >= 2) {
-    features.push({
-      type: 'Feature',
-      properties: { tipo: 'linha' },
-      geometry: { type: 'LineString', coordinates: coordenadas },
-    })
-  }
-  if (coordenadas.length >= 1) {
+
+  trechos.forEach((trecho, i) => {
+    if (trecho.length >= 2) {
+      features.push({
+        type: 'Feature',
+        properties: { tipo: 'linha' },
+        geometry: { type: 'LineString', coordinates: trecho.map(coord) },
+      })
+    }
+    const proximo = trechos[i + 1]
+    if (proximo) {
+      features.push({
+        type: 'Feature',
+        properties: { tipo: 'lacuna' },
+        geometry: {
+          type: 'LineString',
+          coordinates: [coord(trecho[trecho.length - 1]), coord(proximo[0])],
+        },
+      })
+    }
+  })
+
+  if (pontos.length >= 1) {
     features.push({
       type: 'Feature',
       properties: { tipo: 'inicio' },
-      geometry: { type: 'Point', coordinates: coordenadas[0] },
+      geometry: { type: 'Point', coordinates: coord(pontos[0]) },
     })
   }
-  if (coordenadas.length >= 2) {
+  if (pontos.length >= 2) {
     features.push({
       type: 'Feature',
       properties: { tipo: 'fim' },
-      geometry: { type: 'Point', coordinates: coordenadas[coordenadas.length - 1] },
+      geometry: { type: 'Point', coordinates: coord(pontos[pontos.length - 1]) },
     })
   }
   return { type: 'FeatureCollection', features }
@@ -133,6 +242,14 @@ export function geojsonDoTrajeto(pontos: RoutePoint[]): GeoJSON.FeatureCollectio
 /** Fonte e camadas do trajeto, para injetar num estilo ou adicionar a um mapa já carregado. */
 export function camadasDoTrajeto(cores: CoresTrajeto) {
   return [
+    {
+      id: CAMADA_LACUNA,
+      type: 'line' as const,
+      source: FONTE_TRAJETO,
+      filter: ['==', ['get', 'tipo'], 'lacuna'],
+      layout: { 'line-cap': 'butt' as const },
+      paint: { 'line-color': cores.linha, 'line-width': 2.5, 'line-dasharray': [2, 2] },
+    },
     {
       id: CAMADA_CONTORNO,
       type: 'line' as const,
@@ -153,7 +270,7 @@ export function camadasDoTrajeto(cores: CoresTrajeto) {
       id: CAMADA_PONTAS,
       type: 'circle' as const,
       source: FONTE_TRAJETO,
-      filter: ['!=', ['get', 'tipo'], 'linha'],
+      filter: ['in', ['get', 'tipo'], ['literal', ['inicio', 'fim']]],
       paint: {
         'circle-radius': 7,
         'circle-color': ['match', ['get', 'tipo'], 'inicio', cores.inicio, cores.fim],

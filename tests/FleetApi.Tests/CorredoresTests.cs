@@ -132,7 +132,77 @@ public sealed class CorredoresTests
             .Select(c => new Ponto(c[0].GetDouble(), c[1].GetDouble())).ToList();
 
         Assert.Equal("LineString", raiz.GetProperty("type").GetString());
-        Assert.Equal(corredor.Pontos, coordenadas);
+        Assert.Equal(corredor.Trajeto, coordenadas);
+    }
+
+    // ---- Estradas (corredores-ruas.json) ----
+
+    [Theory]
+    [MemberData(nameof(IdsDosCorredores))]
+    public void Todo_corredor_tem_a_geometria_das_estradas_e_e_ela_que_vai_para_a_entrega(string id)
+    {
+        var corredor = Corredor(id);
+
+        Assert.NotNull(corredor.Ruas);
+        Assert.Same(corredor.Ruas, corredor.Trajeto);
+        Assert.InRange(corredor.Ruas!.Count, 50, Corredores.MaximoDePontosDasRuas);
+    }
+
+    [Theory]
+    [MemberData(nameof(IdsDosCorredores))]
+    public void Estrada_sai_da_origem_e_chega_ao_destino_do_corredor(string id)
+    {
+        var corredor = Corredor(id);
+        var ruas = corredor.Ruas!;
+
+        // O roteador encaixa a cidade na via mais próxima: poucos km de diferença.
+        Assert.InRange(GeoRota.Distancia(ruas[0], corredor.Pontos[0]), 0, 5_000);
+        Assert.InRange(GeoRota.Distancia(ruas[^1], corredor.Pontos[^1]), 0, 5_000);
+    }
+
+    [Theory]
+    [MemberData(nameof(IdsDosCorredores))]
+    public void Estrada_e_densa_e_tem_comprimento_plausivel(string id)
+    {
+        var corredor = Corredor(id);
+        var estrada = new GeoRota(corredor.Ruas!);
+        var reta = GeoRota.Distancia(corredor.Pontos[0], corredor.Pontos[^1]);
+
+        // Estrada nunca é mais curta que a linha reta entre as pontas, nem absurdamente mais longa.
+        Assert.InRange(estrada.ComprimentoEmMetros, reta * 0.98, reta * 1.8);
+
+        // A simplificação (Douglas-Peucker, 15 m) só junta pontos de trechos retos de estrada: um
+        // segmento longo é rodovia reta, não cidade ligada a cidade. Nenhum chega perto da distância
+        // entre as sedes do corredor escrito à mão.
+        for (var i = 1; i < corredor.Ruas!.Count; i++)
+        {
+            Assert.InRange(GeoRota.Distancia(corredor.Ruas[i - 1], corredor.Ruas[i]), 0, 40_000);
+        }
+        Assert.True(corredor.Ruas.Count > corredor.Pontos.Count * 5);
+    }
+
+    [Theory]
+    [InlineData("""{"rotas":{"x":[[-46.6,-23.5],[10,50]]}}""")]
+    [InlineData("""{"rotas":{"x":[[-23.5,-46.6],[-23.6,-46.7]]}}""")]
+    [InlineData("""{"rotas":{"x":[[-46.6,-23.5]]}}""")]
+    [InlineData("""{"rotas":[]}""")]
+    [InlineData("nao e json")]
+    public void Carga_das_ruas_rejeita_ponto_fora_do_Brasil_e_formato_errado(string json)
+    {
+        using var fluxo = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+
+        Assert.Throws<InvalidDataException>(() => Corredores.CarregarRuas(fluxo));
+    }
+
+    [Fact]
+    public void Corredor_sem_estrada_no_arquivo_usa_a_linha_entre_as_sedes()
+    {
+        var corredor = Corredor("sp-rj") with { Ruas = null };
+
+        var semRuas = Corredores.ComRuas([corredor], new Dictionary<string, IReadOnlyList<Ponto>>());
+
+        Assert.Null(semRuas[0].Ruas);
+        Assert.Equal(corredor.Pontos, semRuas[0].Trajeto);
     }
 
     [Fact]

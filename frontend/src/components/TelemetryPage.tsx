@@ -181,6 +181,13 @@ export default function TelemetryPage({ vehicles }: Props) {
                   <span className="value">{formatarVelocidade(resumo.velocidadeMedia)}</span>
                 </div>
               </div>
+              {resumo.lacunas > 0 && (
+                <p className="route-empty">
+                  O sinal do veículo sumiu {resumo.lacunas} {resumo.lacunas === 1 ? 'vez' : 'vezes'}{' '}
+                  por mais de 5 minutos. Nesses trechos o caminho real é desconhecido e aparece
+                  tracejado.
+                </p>
+              )}
               {rota.truncated && (
                 <p className="route-empty">
                   O dia tem mais posições do que o mapa mostra de uma vez: aparece só o começo do

@@ -230,4 +230,4 @@ Achou uma vulnerabilidade? Não abra issue pública: siga o [SECURITY.md](SECURI
 
 [MIT](LICENSE) © Gabriel Gomes
 
-Créditos: interface com [IBM Carbon Design System](https://carbondesignsystem.com/) (Apache-2.0) e fonte [IBM Plex](https://www.ibm.com/plex/) (OFL-1.1). As capturas do mapa usam dados do OpenStreetMap, servidos pelo OpenFreeMap (© OpenMapTiles).
+Créditos: interface com [IBM Carbon Design System](https://carbondesignsystem.com/) (Apache-2.0) e fonte [IBM Plex](https://www.ibm.com/plex/) (OFL-1.1). As capturas do mapa usam dados do OpenStreetMap, servidos pelo OpenFreeMap (© OpenMapTiles). As rotas da demonstração ([`corredores-ruas.json`](backend/Demo/corredores-ruas.json)) foram geradas com o OSRM a partir do OpenStreetMap: © colaboradores do OpenStreetMap, sob a [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
