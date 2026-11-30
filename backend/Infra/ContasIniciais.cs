@@ -83,12 +83,22 @@ public static class ContasIniciais
         Garantir(await usuarios.CreateAsync(usuario, senha), $"conta {papel}");
         Garantir(await usuarios.AddToRoleAsync(usuario, papel), $"papel da conta {papel}");
 
+        if (papel == Roles.Customer)
+        {
+            // Na demo o celular já vem confirmado, para pedir frete sem o passo do código.
+            usuario.PhoneNumber = "11900000000";
+            usuario.PhoneNumberConfirmed = true;
+            await usuarios.UpdateAsync(usuario);
+            db.CustomerProfiles.Add(new CustomerProfile { UserId = usuario.Id, Kind = CustomerKind.Person, CreatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        }
+
         if (papel == Roles.Driver)
         {
             db.Drivers.Add(new Driver
             {
                 UserId = usuario.Id,
-                Status = motoristaAprovado ? DriverStatus.Approved : DriverStatus.Pending,
+                Status = motoristaAprovado ? DriverStatus.Approved : DriverStatus.Draft,
                 UpdatedAt = DateTime.UtcNow,
             });
             await db.SaveChangesAsync();

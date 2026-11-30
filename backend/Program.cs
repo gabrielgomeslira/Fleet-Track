@@ -1,3 +1,4 @@
+using FleetApi.Controllers;
 using FleetApi.Data;
 using FleetApi.Infra;
 using FleetApi.Jobs;
@@ -33,6 +34,21 @@ builder.Services.AddHostedService<ExpurgoJob>();
 
 // Contas de pessoas e papéis do Levaí (ADR-0022).
 builder.Services.AdicionarAutenticacao();
+builder.Services.AdicionarLimites(builder.Configuration);
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<Arquivos>();
+// Endereço da frente de loja: ViaCEP (CEP) e Photon/OpenStreetMap (coordenada inicial), pela API.
+builder.Services.AddHttpClient(GeoController.ClienteViaCep, c =>
+{
+    c.BaseAddress = new Uri("https://viacep.com.br/");
+    c.Timeout = TimeSpan.FromSeconds(5);
+});
+builder.Services.AddHttpClient(GeoController.ClientePhoton, c =>
+{
+    c.BaseAddress = new Uri("https://photon.komoot.io/");
+    c.Timeout = TimeSpan.FromSeconds(5);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("Levai/0.1 (projeto de estudo open source)");
+});
 
 builder.Services.AddCors(options =>
 {
@@ -107,6 +123,7 @@ app.UseCors();
 app.ExigirCabecalhoNasEscritas();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.Run();
 return 0;

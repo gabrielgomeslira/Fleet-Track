@@ -156,7 +156,7 @@ public sealed class AutenticacaoTests(DbFixture banco) : TesteComBanco(banco)
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonimo.GetAsync("/api/v1/customer/overview")).StatusCode);
 
         var areaMotorista = await Json(await motorista.GetAsync("/api/v1/driver/overview"));
-        Assert.Equal(DriverStatus.Pending, areaMotorista.GetProperty("status").GetString());
+        Assert.Equal(DriverStatus.Draft, areaMotorista.GetProperty("status").GetString());
         Assert.False(areaMotorista.GetProperty("online").GetBoolean());
         Assert.Equal(0, areaMotorista.GetProperty("vehicles").GetArrayLength());
     }
@@ -180,7 +180,8 @@ public sealed class AutenticacaoTests(DbFixture banco) : TesteComBanco(banco)
 
         Assert.Equal(1, totais.GetProperty("operators").GetInt32());
         Assert.Equal(1, totais.GetProperty("drivers").GetInt32());
-        Assert.Equal(1, totais.GetProperty("driversPending").GetInt32());
+        // "Em análise" conta só quem enviou o cadastro; recém-criado fica em rascunho.
+        Assert.Equal(0, totais.GetProperty("driversPending").GetInt32());
     }
 
     [Fact]
