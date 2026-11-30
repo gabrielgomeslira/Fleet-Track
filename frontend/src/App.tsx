@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import Sidebar from './components/Sidebar'
 import StatsCards from './components/StatsCards'
 import { SkeletonText } from '@carbon/react'
@@ -10,31 +10,52 @@ import DeliveryTable from './components/DeliveryTable'
 import VehiclesPage from './components/VehiclesPage'
 import DeliveriesPage from './components/DeliveriesPage'
 import TelemetryPage from './components/TelemetryPage'
-import { api } from './api'
-import type { Vehicle, Delivery, DashboardStats } from './types'
+import { api, marketplace } from './api'
+import { AuthProvider, RequireRole } from './auth'
+import { useAuth } from './sessao'
+import Home from './pages/Home'
+import Entrar from './pages/Entrar'
+import Cadastro from './pages/Cadastro'
+import { AreaCliente, AreaMotorista } from './pages/Areas'
+import type { Vehicle, Delivery, DashboardStats, OperationsOverview } from './types'
 
 const FleetMap = lazy(() => import('./components/FleetMap'))
 
+/**
+ * Painel de operação (o antigo dashboard do FleetTrack), montado em `/operacao/*`. As rotas aqui são
+ * relativas a esse prefixo.
+ */
 export function AppContent({
   vehicles,
   deliveries,
   stats,
+  contas,
+  onSair,
 }: {
   vehicles: Vehicle[]
   deliveries: Delivery[]
   stats: DashboardStats
+  contas?: OperationsOverview | null
+  onSair?: () => void
 }) {
   return (
     <div className="layout">
-      <Sidebar />
+      <Sidebar onSair={onSair} />
       <main className="main">
         <Routes>
           <Route
-            path="/"
+            index
             element={
               <>
                 <h1>Dashboard de Frota</h1>
                 <p className="subtitle">Monitoramento em tempo real da frota logística</p>
+                {contas && (
+                  <p className="lv-contas" aria-label="Contas no Levaí">
+                    {contas.customers} cliente(s) · {contas.drivers} motorista(s)
+                    {contas.driversPending > 0 && `, ${contas.driversPending} em análise`} ·{' '}
+                    {contas.operators} na operação
+                  </p>
+                )}
                 <StatsCards stats={stats} />
                 <Suspense
                   fallback={
@@ -67,21 +88,25 @@ export function AppContent({
               </>
             }
           />
-          <Route path="/vehicles" element={<VehiclesPage vehicles={vehicles} />} />
-          <Route path="/deliveries" element={<DeliveriesPage />} />
-          <Route path="/telemetry" element={<TelemetryPage vehicles={vehicles} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="veiculos" element={<VehiclesPage vehicles={vehicles} />} />
+          <Route path="entregas" element={<DeliveriesPage />} />
+          <Route path="telemetria" element={<TelemetryPage vehicles={vehicles} />} />
+          <Route path="*" element={<Navigate to="/operacao" replace />} />
         </Routes>
       </main>
     </div>
   )
 }
 
-export default function App() {
+/** Dados do painel de operação, recarregados a cada 5 s enquanto ele está aberto. */
+export function Operacao() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
   const [deliveries, setDeliveries] = useState<Delivery[]>([])
   const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [contas, setContas] = useState<OperationsOverview | null>(null)
   const [loading, setLoading] = useState(true)
+  const { sair } = useAuth()
+  const navegar = useNavigate()
 
   const fetchData = useCallback(async () => {
     try {
@@ -98,6 +123,10 @@ export default function App() {
 
   useEffect(() => {
     fetchData()
+    marketplace
+      .operationsOverview()
+      .then(setContas)
+      .catch(() => setContas(null))
   }, [fetchData])
 
   useEffect(() => {
@@ -112,8 +141,62 @@ export default function App() {
   }
 
   return (
+    <AppContent
+      vehicles={vehicles}
+      deliveries={deliveries}
+      stats={stats}
+      contas={contas}
+      onSair={async () => {
+        // Primeiro sai da área protegida; senão o guarda de rota manda para o login.
+        navegar('/')
+        await sair()
+      }}
+    />
+  )
+}
+
+/** Rotas do Levaí: site público, contas e uma área por papel (ADR-0022). */
+export function Rotas() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/entrar" element={<Entrar />} />
+      <Route path="/cadastro" element={<Cadastro />} />
+      <Route
+        path="/cliente"
+        element={
+          <RequireRole papel="cliente">
+            <AreaCliente />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/motorista"
+        element={
+          <RequireRole papel="motorista">
+            <AreaMotorista />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/operacao/*"
+        element={
+          <RequireRole papel="operacao">
+            <Operacao />
+          </RequireRole>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
     <BrowserRouter>
-      <AppContent vehicles={vehicles} deliveries={deliveries} stats={stats} />
+      <AuthProvider>
+        <Rotas />
+      </AuthProvider>
     </BrowserRouter>
   )
 }

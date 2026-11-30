@@ -11,8 +11,15 @@ namespace FleetApi.Tests.Infra;
 /// </summary>
 public sealed class DbFixture : IAsyncLifetime
 {
-    private static readonly string[] Tabelas = ["telemetry_records", "deliveries", "vehicles"];
-    private const string HistoricoMigracoes = "\"__EFMigrationsHistory\"";
+    /// <summary>
+    /// Tabelas limpas entre os testes. As de referência (categorias, catálogo, tarifas), os papéis e as
+    /// chaves de proteção ficam: vêm da migração ou da subida e todo teste conta com elas.
+    /// </summary>
+    private static readonly string[] Tabelas =
+    [
+        "telemetry_records", "deliveries", "vehicles", "driver_vehicles", "drivers",
+        "user_roles", "user_claims", "user_logins", "user_tokens", "users",
+    ];
 
     public ApiFactory Factory { get; } = new();
 
@@ -23,7 +30,8 @@ public sealed class DbFixture : IAsyncLifetime
         await using var conexao = new NpgsqlConnection(ApiFactory.ConexaoDeTeste);
         await conexao.OpenAsync();
 
-        await Executar(conexao, $"DROP TABLE IF EXISTS {string.Join(", ", Tabelas)}, {HistoricoMigracoes} CASCADE");
+        // Esquema do zero: cada execução aplica todas as migrações, inclusive as novas.
+        await Executar(conexao, "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;");
 
         await using var db = CriarContexto();
         await db.Database.MigrateAsync();

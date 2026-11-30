@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" alt="FleetTrack" width="270">
+<img src="docs/images/logo.svg" alt="Levaí" width="270">
 
-# FleetTrack
+# Levaí
 
-**Painel open source para acompanhar uma frota logística: onde está cada veículo, como andam as entregas e o que diz a telemetria.**
+**Frete sob demanda, open source: o cliente pede, o motorista mais próximo com o veículo certo recebe o chamado.**
+
+O Levaí nasceu do FleetTrack, um painel de frota, e está virando um marketplace de fretes em fases ([ADR-0022](docs/adr/0022-pivotar-para-o-levai-frete-sob-demanda.md)). O estado do FleetTrack antes do pivot está na tag `v0-fleettrack`.
 
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
@@ -17,8 +19,8 @@
 </div>
 
 > [!WARNING]
-> **Em desenvolvimento: sem autenticação até a v1.0. Não use com dados reais.**
-> A API e o painel ainda estão abertos para quem alcançar a máquina. Rode só em ambiente local ou de teste.
+> **Em desenvolvimento. Não use com dados reais.**
+> As contas e a API `/api/v1` já exigem login, mas as rotas antigas do painel da frota (`/api/vehicles`, `/api/deliveries`, `/api/telemetry`, `/api/dashboard`) seguem abertas até a fase 1. Rode só em ambiente local ou de teste.
 
 ### Mapa de fundo e privacidade
 
@@ -32,7 +34,28 @@ Por padrão, o navegador de quem abre o FleetTrack baixa o mapa de fundo vetoria
 
 > Este resumo não é aconselhamento jurídico.
 
-## O que ele faz
+## Fases do Levaí
+
+| Fase | O que entrega | Situação |
+|---|---|---|
+| 0 | Marca Levaí, contas com três papéis (cliente, motorista e operação), catálogo de itens, categorias de veículo e tarifas | **feita** |
+| 1 | Frente de loja (endereço em etapas, catálogo, regras da carga, cotação), despacho do motorista mais próximo com H3, acompanhamento ao vivo | próxima |
+| 2 | Distância pela rua (OSRM), pagamento reservado e estorno, cancelamento e espera, fotos, preço dinâmico e mapa de calor | planejada |
+| 3 | Observabilidade, testes de carga e ponta a ponta, agendamento, releases | planejada |
+
+### Contas da demonstração
+
+Com `FLEET_DEMO_MODE=true`, a API cria uma conta de cada papel. A senha é `levai-demo-2026` (ou o valor de `LEVAI_DEMO_PASSWORD`). Servem só para testar localmente.
+
+| Conta | Papel | Abre em |
+|---|---|---|
+| `cliente@demo.levai` | cliente | `/cliente` |
+| `motorista@demo.levai` | motorista (cadastro aprovado) | `/motorista` |
+| `operacao@demo.levai` | operação | `/operacao`, o painel da frota |
+
+Cliente e motorista também podem criar a própria conta em `/cadastro`. A conta de operação nunca é criada pelo site: vem de `LEVAI_ADMIN_EMAIL` e `LEVAI_ADMIN_PASSWORD` ou da demo.
+
+## O que o painel de operação faz
 
 - **Visão geral da frota:** total de veículos, quantos estão em rota, entregas concluídas e velocidade média, atualizados sozinhos.
 - **Mapa ao vivo:** cada veículo aparece no mapa com a cor do status (em rota, parado, manutenção).
@@ -110,6 +133,8 @@ Para parar, use `docker compose down`. Para apagar também os dados, use `docker
 | `BACKEND_PORT` | Porta da API no seu computador | `5000` |
 | `FRONTEND_PORT` | Porta do painel no seu computador | `3000` |
 | `CONNECTION_STRING` | Conexão da API com o banco (usa as variáveis acima) | `Host=db;Port=5432;Database=fleetdb;Username=admin;Password=...` |
+| `LEVAI_ADMIN_EMAIL`, `LEVAI_ADMIN_PASSWORD` | Criam na subida a conta de operação (senha com 12+ caracteres) | — |
+| `LEVAI_DEMO_PASSWORD` | Senha das contas de exemplo do modo demo. Vazia = `levai-demo-2026` | — |
 | `FLEET_TELEMETRY_RETENTION_HOURS` | Por quanto tempo a telemetria fica guardada, em horas. Padrão: 2160 (90 dias) | `2160` |
 
 #### Mapa
@@ -167,6 +192,19 @@ Todas as rotas respondem JSON. Pelo painel, use `http://localhost:3000/api/...`.
 | GET | `/api/telemetry/{vehicleId}/route` | Trajeto num período, do ponto mais antigo ao mais novo (`?from=&to=` em ISO 8601, padrão últimas 24 h, até 7 dias) |
 | GET | `/api/dashboard/stats` | Números agregados do dashboard |
 
+Rotas da v1 do Levaí. Escritas exigem o cabeçalho `X-Requested-With: levai`, e a sessão é um cookie HttpOnly.
+
+| Método | Rota | Quem | O que faz |
+|---|---|---|---|
+| POST | `/api/v1/auth/register` | todos | Cria conta de `cliente` ou `motorista` e abre a sessão |
+| POST | `/api/v1/auth/login` | todos | Abre a sessão (5 tentativas erradas bloqueiam por 15 min) |
+| POST | `/api/v1/auth/logout` | com sessão | Encerra a sessão |
+| GET | `/api/v1/auth/me` | com sessão | Quem está logado e o papel |
+| GET | `/api/v1/catalog` | todos | Categorias de veículo, catálogo de itens e tarifas (dinheiro em centavos) |
+| GET | `/api/v1/customer/overview` | cliente | Área do cliente |
+| GET | `/api/v1/driver/overview` | motorista | Situação do cadastro e veículos |
+| GET | `/api/v1/operations/overview` | operação | Totais de contas por papel |
+
 Não há endpoint de simulação. No modo demo (`FLEET_DEMO_MODE=true`, padrão `false`), um job do backend move os veículos em rota a cada 30 s, ao longo do trajeto da entrega em andamento, e grava um registro de telemetria para todos os veículos.
 
 Exemplo:
@@ -175,7 +213,7 @@ Exemplo:
 curl http://localhost:3000/api/dashboard/stats
 ```
 
-A API vai mudar antes da v1.0: rotas versionadas em `/api/v1`, autenticação e chaves de API para integrações. As decisões estão em [`docs/adr`](docs/adr).
+As rotas antigas, sem versão, saem na fase 1, quando o modelo do marketplace substituir o da frota. As decisões estão em [`docs/adr`](docs/adr).
 
 ## Estrutura do repositório
 
@@ -215,7 +253,8 @@ Commits seguem o [Conventional Commits](https://www.conventionalcommits.org/pt-b
 - [x] Padrões de código (EditorConfig, ESLint, Prettier) e checagem de tipos
 - [x] Decisões de arquitetura documentadas em `docs/adr`
 - [ ] CI com build, testes e varredura de segredos
-- [ ] Autenticação no painel e chaves de API para sistemas
+- [x] Autenticação de pessoas no painel (Identity, cookie HttpOnly, papéis)
+- [ ] Chaves de API para sistemas
 - [ ] API pública versionada (`/api/v1`) com OpenAPI
 - [ ] Simulação só no modo demo
 - [ ] Imagens publicadas por release

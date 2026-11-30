@@ -31,6 +31,9 @@ if (SimulacaoJob.Habilitado(builder.Configuration))
 builder.Services.AddSingleton(sp => Retencao.Resolver(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddHostedService<ExpurgoJob>();
 
+// Contas de pessoas e papéis do Levaí (ADR-0022).
+builder.Services.AdicionarAutenticacao();
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -75,6 +78,17 @@ try
     {
         await SeedDemonstracao.ExecutarAsync(db);
     }
+
+    if (!somenteMigrar)
+    {
+        await ContasIniciais.GarantirAsync(
+            escopo.ServiceProvider, app.Configuration, SeedDemonstracao.Habilitado(app.Configuration), app.Logger);
+    }
+}
+catch (ConfiguracaoInvalidaException erro)
+{
+    Console.Error.WriteLine(erro.Message);
+    return 1;
 }
 catch (Exception erro)
 {
@@ -90,6 +104,9 @@ if (somenteMigrar)
 }
 
 app.UseCors();
+app.ExigirCabecalhoNasEscritas();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.Run();
 return 0;

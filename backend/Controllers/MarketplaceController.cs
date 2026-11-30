@@ -1,0 +1,94 @@
+using FleetApi.Data;
+using FleetApi.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace FleetApi.Controllers;
+
+/// <summary>
+/// Catálogo público da frente de loja e a visão inicial de cada papel (fase 0 do ADR-0022). As áreas
+/// devolvem só dados que já existem: nada é inventado para parecer cheio.
+/// </summary>
+[ApiController]
+[Route("api/v1")]
+public class MarketplaceController(AppDbContext db, UserManager<User> usuarios) : ControllerBase
+{
+    /// <summary>Categorias de veículo, itens do catálogo e regras de preço: o que a frente de loja precisa para cotar.</summary>
+    [HttpGet("catalog")]
+    public async Task<IActionResult> Catalog()
+    {
+        var categorias = await db.VehicleCategories.AsNoTracking().OrderBy(c => c.SortOrder)
+            .Select(c => new
+            {
+                c.Slug, c.Name, c.MaxItemLengthCm, c.MaxWeightKg, c.MaxVolumeLiters, c.BaseFareCents, c.PerKmCents,
+            })
+            .ToListAsync();
+        var itens = await db.CatalogItems.AsNoTracking().OrderBy(i => i.SortOrder)
+            .Select(i => new
+            {
+                i.Slug, i.Name, i.VolumeLiters, i.WeightKg, i.MaxLengthCm, i.MinCategorySlug,
+                i.RequiresHelper, i.Fragile, i.MustStayUpright, i.IsCustom,
+            })
+            .ToListAsync();
+        var tarifas = await db.Pricing.AsNoTracking().SingleAsync();
+
+        return Ok(new
+        {
+            Categories = categorias,
+            Items = itens,
+            Pricing = new
+            {
+                tarifas.HelperCents, tarifas.PerFloorCents, tarifas.PlatformFeePercent, tarifas.WaitPerMinuteCents,
+                tarifas.WaitToleranceMinutes, tarifas.QuoteValidityMinutes, tarifas.SurgeMinTenths, tarifas.SurgeMaxTenths,
+                tarifas.DeclaredValueMaxCents, tarifas.HelperRequiredAboveKg, tarifas.VolumeSlackPercent,
+            },
+        });
+    }
+
+    [Authorize(Roles = Roles.Customer)]
+    [HttpGet("customer/overview")]
+    public async Task<IActionResult> CustomerOverview()
+    {
+        var usuario = await usuarios.GetUserAsync(User);
+        return Ok(new { usuario!.Name });
+    }
+
+    [Authorize(Roles = Roles.Driver)]
+    [HttpGet("driver/overview")]
+    public async Task<IActionResult> DriverOverview()
+    {
+        var id = Guid.Parse(usuarios.GetUserId(User)!);
+        var motorista = await db.Drivers.AsNoTracking()
+            .Where(d => d.UserId == id)
+            .Select(d => new
+            {
+                d.User.Name,
+                d.Status,
+                d.Online,
+                Vehicles = d.Vehicles.OrderBy(v => v.CreatedAt)
+                    .Select(v => new { v.Id, Category = v.CategorySlug, v.Plate, v.Model }).ToList(),
+            })
+            .SingleOrDefaultAsync();
+
+        return motorista is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, detail: "Perfil de motorista nao encontrado.")
+            : Ok(motorista);
+    }
+
+    [Authorize(Roles = Roles.Operations)]
+    [HttpGet("operations/overview")]
+    public async Task<IActionResult> OperationsOverview()
+    {
+        async Task<int> Contar(string papel) => (await usuarios.GetUsersInRoleAsync(papel)).Count;
+
+        return Ok(new
+        {
+            Customers = await Contar(Roles.Customer),
+            Drivers = await Contar(Roles.Driver),
+            DriversPending = await db.Drivers.CountAsync(d => d.Status == DriverStatus.Pending),
+            Operators = await Contar(Roles.Operations),
+        });
+    }
+}

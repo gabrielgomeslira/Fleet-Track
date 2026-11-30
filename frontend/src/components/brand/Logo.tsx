@@ -8,7 +8,7 @@ export interface LogoProps extends SVGProps<SVGSVGElement> {
 export function Logo({
   compact = false,
   role = 'img',
-  'aria-label': ariaLabel = 'FleetTrack',
+  'aria-label': ariaLabel = 'Levaí',
   width,
   height,
   style,
@@ -60,20 +60,20 @@ export function Logo({
           fontWeight="700"
           letterSpacing="-0.02em"
           fill="currentColor"
-          className="cds-logo-text-fleet"
+          className="cds-logo-text-leva"
         >
-          Fleet
+          Leva
         </text>
         <text
-          x="48"
+          x="41.5"
           fontFamily="'Manrope Variable', Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
           fontSize="19"
           fontWeight="500"
           letterSpacing="-0.01em"
           fill="var(--cds-link-primary)"
-          className="cds-logo-text-track"
+          className="cds-logo-text-i"
         >
-          Track
+          í
         </text>
       </g>
     </svg>

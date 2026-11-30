@@ -7,7 +7,7 @@ import Sidebar from './Sidebar'
 describe('Sidebar component', () => {
   it('renderiza os links de navegação para todas as rotas principais', () => {
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={['/operacao']}>
         <Sidebar />
       </MemoryRouter>,
     )
@@ -22,15 +22,15 @@ describe('Sidebar component', () => {
     expect(deliveriesLink).toBeDefined()
     expect(telemetryLink).toBeDefined()
 
-    expect(dashboardLink.getAttribute('href')).toBe('/')
-    expect(vehiclesLink.getAttribute('href')).toBe('/vehicles')
-    expect(deliveriesLink.getAttribute('href')).toBe('/deliveries')
-    expect(telemetryLink.getAttribute('href')).toBe('/telemetry')
+    expect(dashboardLink.getAttribute('href')).toBe('/operacao')
+    expect(vehiclesLink.getAttribute('href')).toBe('/operacao/veiculos')
+    expect(deliveriesLink.getAttribute('href')).toBe('/operacao/entregas')
+    expect(telemetryLink.getAttribute('href')).toBe('/operacao/telemetria')
   })
 
   it('aplica classe active e aria-current="page" apenas no link correspondente à rota ativa', () => {
     render(
-      <MemoryRouter initialEntries={['/vehicles']}>
+      <MemoryRouter initialEntries={['/operacao/veiculos']}>
         <Sidebar />
       </MemoryRouter>,
     )
@@ -54,7 +54,7 @@ describe('Sidebar component', () => {
     const handleNavigate = vi.fn()
 
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={['/operacao']}>
         <Sidebar onNavigate={handleNavigate} />
       </MemoryRouter>,
     )

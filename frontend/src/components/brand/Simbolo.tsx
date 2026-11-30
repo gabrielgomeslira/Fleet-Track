@@ -6,7 +6,7 @@ export interface SimboloProps extends SVGProps<SVGSVGElement> {
 
 export function Simbolo({
   role = 'img',
-  'aria-label': ariaLabel = 'FleetTrack',
+  'aria-label': ariaLabel = 'Levaí',
   width = 32,
   height = 32,
   ...props

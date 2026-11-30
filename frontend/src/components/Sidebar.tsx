@@ -1,18 +1,20 @@
 import { NavLink } from 'react-router-dom'
-import { Truck, LayoutDashboard, Package, Radio } from 'lucide-react'
+import { Truck, LayoutDashboard, Package, Radio, LogOut } from 'lucide-react'
 import Logo from './brand/Logo'
 
 interface SidebarProps {
   onNavigate?: () => void
+  /** Encerra a sessão; sem ele, o botão Sair não aparece. */
+  onSair?: () => void
 }
 
 // Trilho de navegação com ícone sobre rótulo, como a navegação lateral da referência ORRERY (ADR-0021)
-export default function Sidebar({ onNavigate }: SidebarProps = {}) {
+export default function Sidebar({ onNavigate, onSair }: SidebarProps = {}) {
   const links = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/vehicles', label: 'Veículos', icon: Truck },
-    { to: '/deliveries', label: 'Entregas', icon: Package },
-    { to: '/telemetry', label: 'Telemetria', icon: Radio },
+    { to: '/operacao', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/operacao/veiculos', label: 'Veículos', icon: Truck },
+    { to: '/operacao/entregas', label: 'Entregas', icon: Package },
+    { to: '/operacao/telemetria', label: 'Telemetria', icon: Radio },
   ]
 
   return (
@@ -20,7 +22,7 @@ export default function Sidebar({ onNavigate }: SidebarProps = {}) {
       <div className="logo">
         <Logo compact width={36} height={36} />
         <span className="logo-wordmark" aria-hidden="true">
-          FleetTrack
+          Levaí
         </span>
       </div>
       {links.map((l) => (
@@ -37,6 +39,14 @@ export default function Sidebar({ onNavigate }: SidebarProps = {}) {
           <span className="nav-label">{l.label}</span>
         </NavLink>
       ))}
+      {onSair && (
+        <button type="button" className="sidebar-sair" onClick={onSair}>
+          <span className="nav-icon" aria-hidden="true">
+            <LogOut size={18} strokeWidth={1.75} />
+          </span>
+          <span className="nav-label">Sair</span>
+        </button>
+      )}
     </nav>
   )
 }

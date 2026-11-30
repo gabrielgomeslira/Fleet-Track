@@ -8,12 +8,12 @@ import Logo from './Logo'
 import Simbolo from './Simbolo'
 import Sidebar from '../Sidebar'
 
-describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', () => {
+describe('Identidade Visual Levaí: Logo e Símbolo (T-76 / DS 3.2 §1.1)', () => {
   const rootDir = process.cwd()
 
-  it('renderiza o Logo completo com role="img" e aria-label="FleetTrack"', () => {
+  it('renderiza o Logo completo com role="img" e aria-label="Levaí"', () => {
     const { container } = render(<Logo />)
-    const svg = screen.getByRole('img', { name: 'FleetTrack' })
+    const svg = screen.getByRole('img', { name: 'Levaí' })
 
     expect(svg).toBeDefined()
     expect(svg.getAttribute('viewBox')).toBe('0 0 180 32')
@@ -24,21 +24,21 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
     expect(container.textContent).not.toMatch(/PRO/i)
   })
 
-  it('aplica as regras cromáticas e tipográficas nos textos Fleet e Track', () => {
+  it('aplica as regras cromáticas e tipográficas nos textos Leva e í', () => {
     const { container } = render(<Logo />)
 
-    const fleetText = container.querySelector('.cds-logo-text-fleet')
-    const trackText = container.querySelector('.cds-logo-text-track')
+    const fleetText = container.querySelector('.cds-logo-text-leva')
+    const trackText = container.querySelector('.cds-logo-text-i')
 
     expect(fleetText).not.toBeNull()
     expect(trackText).not.toBeNull()
 
-    // Fleet: fill="currentColor", Manrope peso 700
+    // Leva: fill="currentColor", Manrope peso 700
     expect(fleetText?.getAttribute('fill')).toBe('currentColor')
     expect(fleetText?.getAttribute('font-weight')).toBe('700')
     expect(fleetText?.getAttribute('font-family')).toContain('Manrope')
 
-    // Track: fill="var(--cds-link-primary)", Manrope peso 500
+    // í: fill="var(--cds-link-primary)", Manrope peso 500
     expect(trackText?.getAttribute('fill')).toBe('var(--cds-link-primary)')
     expect(trackText?.getAttribute('font-weight')).toBe('500')
     expect(trackText?.getAttribute('font-family')).toContain('Manrope')
@@ -59,7 +59,7 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
 
   it('quando compact={true}, renderiza apenas o símbolo sem o wordmark', () => {
     const { container } = render(<Logo compact />)
-    const svg = screen.getByRole('img', { name: 'FleetTrack' })
+    const svg = screen.getByRole('img', { name: 'Levaí' })
 
     expect(svg.getAttribute('viewBox')).toBe('0 0 32 32')
     expect(svg.getAttribute('width')).toBe('32')
@@ -67,8 +67,8 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
 
     // Não renderiza textos no modo compacto
     expect(container.querySelector('text')).toBeNull()
-    expect(container.querySelector('.cds-logo-text-fleet')).toBeNull()
-    expect(container.querySelector('.cds-logo-text-track')).toBeNull()
+    expect(container.querySelector('.cds-logo-text-leva')).toBeNull()
+    expect(container.querySelector('.cds-logo-text-i')).toBeNull()
 
     // Mantém o monomarca com var(--ft-brand-mark)
     const square = container.querySelector('rect')
@@ -77,7 +77,7 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
 
   it('Simbolo renderiza o monomarca de 32x32 com acessibilidade e sem textos', () => {
     const { container } = render(<Simbolo />)
-    const svg = screen.getByRole('img', { name: 'FleetTrack' })
+    const svg = screen.getByRole('img', { name: 'Levaí' })
 
     expect(svg.getAttribute('viewBox')).toBe('0 0 32 32')
     expect(svg.getAttribute('width')).toBe('32')
@@ -103,14 +103,14 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
     expect(simboloSource).not.toMatch(hexRegex)
   })
 
-  it('Sidebar renderiza o Logo da marca FleetTrack no lugar do ícone Truck com texto', () => {
+  it('Sidebar renderiza o Logo da marca Levaí no lugar do ícone Truck com texto', () => {
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={['/operacao']}>
         <Sidebar />
       </MemoryRouter>,
     )
 
-    const logo = screen.getByRole('img', { name: 'FleetTrack' })
+    const logo = screen.getByRole('img', { name: 'Levaí' })
     expect(logo).toBeDefined()
 
     // A sidebar tem o link de veículos que ainda usa o ícone Truck, mas a logo contém o componente Logo
@@ -118,10 +118,10 @@ describe('Identidade Visual FleetTrack: Logo e Símbolo (T-76 / DS 3.2 §1.1)', 
     expect(logoContainer).not.toBeNull()
   })
 
-  it('index.html contém título FleetTrack e link para favicon.svg', () => {
+  it('index.html contém título Levaí e link para favicon.svg', () => {
     const html = fs.readFileSync(path.resolve(rootDir, 'index.html'), 'utf-8')
 
-    expect(html).toContain('<title>FleetTrack</title>')
+    expect(html).toContain('<title>Levaí</title>')
     expect(html).toMatch(
       /<link\s+rel="icon"\s+type="image\/svg\+xml"\s+href="\/favicon\.svg"\s*\/?>/,
     )

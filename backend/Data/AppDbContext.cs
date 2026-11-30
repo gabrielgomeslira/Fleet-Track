@@ -1,9 +1,12 @@
 using FleetApi.Models;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace FleetApi.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>, IDataProtectionKeyContext
 {
     private const string TipoInstante = "timestamp with time zone";
 
@@ -15,11 +18,21 @@ public class AppDbContext : DbContext
     public DbSet<Delivery> Deliveries => Set<Delivery>();
     public DbSet<TelemetryRecord> TelemetryRecords => Set<TelemetryRecord>();
 
+    public DbSet<VehicleCategory> VehicleCategories => Set<VehicleCategory>();
+    public DbSet<CatalogItem> CatalogItems => Set<CatalogItem>();
+    public DbSet<Pricing> Pricing => Set<Pricing>();
+    public DbSet<Driver> Drivers => Set<Driver>();
+    public DbSet<DriverVehicle> DriverVehicles => Set<DriverVehicle>();
+
+    /// <summary>Chaves que cifram o cookie de sessão; no banco, sobrevivem a um reinício (ADR-0004).</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     // Os valores padrão abaixo existem só no esquema (baseline = antigo db/init.sql). Com
     // ValueGeneratedNever o EF sempre envia o valor da entidade: sem isso, um 0 gravado de
     // propósito seria trocado pelo padrão do banco.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.HasPostgresExtension("pgcrypto");
 
         modelBuilder.Entity<Vehicle>(e =>
@@ -89,5 +102,112 @@ public class AppDbContext : DbContext
             // consulta "últimos registros do veículo". Cobre o prefixo vehicle_id da chave estrangeira.
             e.HasIndex(t => new { t.VehicleId, t.RecordedAt }).IsUnique().IsDescending(false, true);
         });
+
+        ConfigurarIdentidade(modelBuilder);
+        ConfigurarMarketplace(modelBuilder);
     }
+
+    /// <summary>
+    /// Tabelas do Identity e das chaves de proteção em snake_case e em inglês, como o resto do esquema
+    /// (CONTRIBUTING §5.1). Só muda nomes: o comportamento é o do Identity.
+    /// </summary>
+    private static void ConfigurarIdentidade(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<User>(e =>
+        {
+            e.ToTable("users");
+            e.Property(u => u.Name).HasMaxLength(150);
+            e.Property(u => u.CreatedAt).HasColumnType(TipoInstante).HasDefaultValueSql("NOW()").ValueGeneratedNever();
+        });
+        modelBuilder.Entity<IdentityRole<Guid>>().ToTable("roles");
+        modelBuilder.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");
+        modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
+        modelBuilder.Entity<IdentityRoleClaim<Guid>>().ToTable("role_claims");
+        modelBuilder.Entity<DataProtectionKey>().ToTable("data_protection_keys");
+
+        foreach (var tipo in new[]
+                 {
+                     typeof(User), typeof(IdentityRole<Guid>), typeof(IdentityUserRole<Guid>),
+                     typeof(IdentityUserClaim<Guid>), typeof(IdentityUserLogin<Guid>),
+                     typeof(IdentityUserToken<Guid>), typeof(IdentityRoleClaim<Guid>), typeof(DataProtectionKey),
+                 })
+        {
+            ParaSnakeCase(modelBuilder.Entity(tipo).Metadata);
+        }
+    }
+
+    private static void ConfigurarMarketplace(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<VehicleCategory>(e =>
+        {
+            e.ToTable("vehicle_categories");
+            e.HasKey(c => c.Slug);
+            e.Property(c => c.Slug).HasMaxLength(40);
+            e.Property(c => c.Name).HasMaxLength(60);
+            e.HasData(Referencia.Categorias);
+        });
+
+        modelBuilder.Entity<CatalogItem>(e =>
+        {
+            e.ToTable("catalog_items");
+            e.HasKey(i => i.Slug);
+            e.Property(i => i.Slug).HasMaxLength(40);
+            e.Property(i => i.Name).HasMaxLength(80);
+            e.Property(i => i.MinCategorySlug).HasMaxLength(40);
+            e.HasOne(i => i.MinCategory).WithMany().HasForeignKey(i => i.MinCategorySlug).OnDelete(DeleteBehavior.Restrict);
+            e.HasData(Referencia.Itens);
+        });
+
+        modelBuilder.Entity<Pricing>(e =>
+        {
+            e.ToTable("pricing", t => t.HasCheckConstraint("ck_pricing_linha_unica", "id = 1"));
+            e.HasKey(p => p.Id);
+            e.Property(p => p.Id).ValueGeneratedNever();
+            e.HasData(Referencia.Tarifas);
+        });
+
+        modelBuilder.Entity<Driver>(e =>
+        {
+            e.ToTable("drivers");
+            e.HasKey(d => d.UserId);
+            e.Property(d => d.LicenseNumber).HasMaxLength(20);
+            e.Property(d => d.Status).HasMaxLength(20);
+            e.Property(d => d.UpdatedAt).HasColumnType(TipoInstante).HasDefaultValueSql("NOW()").ValueGeneratedNever();
+            e.HasOne(d => d.User).WithOne().HasForeignKey<Driver>(d => d.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(d => d.H3Cell);
+        });
+
+        modelBuilder.Entity<DriverVehicle>(e =>
+        {
+            e.ToTable("driver_vehicles");
+            e.HasKey(v => v.Id);
+            e.Property(v => v.Id).HasDefaultValueSql("gen_random_uuid()");
+            e.Property(v => v.CategorySlug).HasMaxLength(40);
+            e.Property(v => v.Plate).HasMaxLength(10);
+            e.Property(v => v.Model).HasMaxLength(100);
+            e.Property(v => v.CreatedAt).HasColumnType(TipoInstante).HasDefaultValueSql("NOW()").ValueGeneratedNever();
+            e.HasOne(v => v.Driver).WithMany(d => d.Vehicles).HasForeignKey(v => v.DriverId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(v => v.Category).WithMany().HasForeignKey(v => v.CategorySlug).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(v => v.Plate).IsUnique();
+        });
+
+        foreach (var tipo in new[] { typeof(VehicleCategory), typeof(CatalogItem), typeof(Pricing), typeof(Driver), typeof(DriverVehicle) })
+        {
+            ParaSnakeCase(modelBuilder.Entity(tipo).Metadata);
+        }
+    }
+
+    /// <summary>Coluna em snake_case a partir do nome da propriedade (PasswordHash → password_hash).</summary>
+    private static void ParaSnakeCase(Microsoft.EntityFrameworkCore.Metadata.IMutableEntityType tipo)
+    {
+        foreach (var propriedade in tipo.GetProperties())
+        {
+            propriedade.SetColumnName(SnakeCase(propriedade.Name));
+        }
+    }
+
+    public static string SnakeCase(string nome) =>
+        System.Text.RegularExpressions.Regex.Replace(nome, "(?<=[a-z0-9])([A-Z])", "_$1").ToLowerInvariant();
 }

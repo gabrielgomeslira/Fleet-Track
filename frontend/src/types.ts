@@ -61,3 +61,72 @@ export interface VehicleRoute {
   truncated: boolean
   points: RoutePoint[]
 }
+
+/** Papéis do Levaí, como o contrato da API os escreve (ADR-0022). */
+export type Role = 'cliente' | 'motorista' | 'operacao'
+
+export interface Me {
+  id: string
+  name: string
+  email: string
+  role: Role
+}
+
+export interface VehicleCategory {
+  slug: string
+  name: string
+  maxItemLengthCm: number
+  maxWeightKg: number
+  maxVolumeLiters: number
+  baseFareCents: number
+  perKmCents: number
+}
+
+export interface CatalogItem {
+  slug: string
+  name: string
+  volumeLiters: number
+  weightKg: number
+  maxLengthCm: number
+  minCategorySlug: string | null
+  requiresHelper: boolean
+  fragile: boolean
+  mustStayUpright: boolean
+  isCustom: boolean
+}
+
+export interface Catalog {
+  categories: VehicleCategory[]
+  items: CatalogItem[]
+  pricing: {
+    helperCents: number
+    perFloorCents: number
+    platformFeePercent: number
+    waitPerMinuteCents: number
+    waitToleranceMinutes: number
+    quoteValidityMinutes: number
+    surgeMinTenths: number
+    surgeMaxTenths: number
+    declaredValueMaxCents: number
+    helperRequiredAboveKg: number
+    volumeSlackPercent: number
+  }
+}
+
+export interface CustomerOverview {
+  name: string
+}
+
+export interface DriverOverview {
+  name: string
+  status: 'pendente' | 'aprovado' | 'recusado'
+  online: boolean
+  vehicles: { id: string; category: string; plate: string; model: string }[]
+}
+
+export interface OperationsOverview {
+  customers: number
+  drivers: number
+  driversPending: number
+  operators: number
+}
