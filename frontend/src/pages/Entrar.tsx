@@ -17,7 +17,12 @@ export default function Entrar() {
   // Com sessão (inclusive logo depois do login), o destino é um só: o "voltar" válido ou a área do
   // papel. Um único lugar decide, para o redirecionamento não disputar com o do formulário.
   if (usuario) {
-    return <Navigate to={destinoDepoisDoLogin(usuario.role, parametros.get('voltar'))} replace />
+    return (
+      <Navigate
+        to={destinoDepoisDoLogin(usuario.role, parametros.get('voltar'), usuario.roles)}
+        replace
+      />
+    )
   }
 
   async function aoEnviar(evento: FormEvent) {
@@ -71,7 +76,8 @@ export default function Entrar() {
             {enviando ? 'Entrando...' : 'Entrar'}
           </button>
           <p className="lv-rodape-form">
-            Ainda não tem conta? <Link to="/cadastro">Crie a sua</Link>
+            Ainda não tem conta? <Link to="/cadastro">Crie a sua</Link> ou{' '}
+            <Link to="/pedir/enderecos">peça um frete sem conta</Link>
           </p>
         </form>
       </div>

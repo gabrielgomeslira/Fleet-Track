@@ -26,6 +26,9 @@ describe('Sidebar component', () => {
     expect(vehiclesLink.getAttribute('href')).toBe('/operacao/veiculos')
     expect(deliveriesLink.getAttribute('href')).toBe('/operacao/entregas')
     expect(telemetryLink.getAttribute('href')).toBe('/operacao/telemetria')
+    expect(screen.getByRole('link', { name: /motoristas/i }).getAttribute('href')).toBe(
+      '/operacao/motoristas',
+    )
   })
 
   it('aplica classe active e aria-current="page" apenas no link correspondente à rota ativa', () => {

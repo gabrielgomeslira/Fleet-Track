@@ -5,6 +5,7 @@ import { ThemeProvider } from './theme/ThemeProvider'
 import './styles/carbon.scss'
 import './styles/legacy-aliases.css'
 import './styles/global.css'
+import './styles/levai-r3.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

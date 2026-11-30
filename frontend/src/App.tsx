@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from './components/Sidebar'
 import StatsCards from './components/StatsCards'
 import { SkeletonText } from '@carbon/react'
@@ -17,6 +17,17 @@ import Home from './pages/Home'
 import Entrar from './pages/Entrar'
 import Cadastro from './pages/Cadastro'
 import { AreaCliente, AreaMotorista } from './pages/Areas'
+import { PedidoProvider } from './pedido/PedidoProvider'
+import Enderecos from './pages/pedir/Enderecos'
+import Carga from './pages/pedir/Carga'
+import EscolhaDeVeiculo from './pages/pedir/Veiculo'
+import Resumo from './pages/pedir/Resumo'
+import ContaDoPedido from './pages/pedir/Conta'
+import Pagamento from './pages/pedir/Pagamento'
+import Frete from './pages/pedir/Frete'
+import LandingMotoristas from './pages/motoristas/Landing'
+import CadastroMotorista from './pages/motoristas/CadastroMotorista'
+import FilaMotoristas from './components/FilaMotoristas'
 import type { Vehicle, Delivery, DashboardStats, OperationsOverview } from './types'
 
 const FleetMap = lazy(() => import('./components/FleetMap'))
@@ -91,6 +102,7 @@ export function AppContent({
           <Route path="veiculos" element={<VehiclesPage vehicles={vehicles} />} />
           <Route path="entregas" element={<DeliveriesPage />} />
           <Route path="telemetria" element={<TelemetryPage vehicles={vehicles} />} />
+          <Route path="motoristas" element={<FilaMotoristas />} />
           <Route path="*" element={<Navigate to="/operacao" replace />} />
         </Routes>
       </main>
@@ -156,38 +168,72 @@ export function Operacao() {
 }
 
 /** Rotas do Levaí: site público, contas e uma área por papel (ADR-0022). */
+/** Trocar de página (ou de etapa do pedido) começa do topo; âncoras como /#duvidas ficam com o navegador. */
+function RolarParaOTopo() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (hash) return
+    try {
+      window.scrollTo({ top: 0 })
+    } catch {
+      // jsdom e navegadores antigos
+    }
+  }, [pathname, hash])
+  return null
+}
+
 export function Rotas() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/entrar" element={<Entrar />} />
-      <Route path="/cadastro" element={<Cadastro />} />
-      <Route
-        path="/cliente"
-        element={
-          <RequireRole papel="cliente">
-            <AreaCliente />
-          </RequireRole>
-        }
-      />
-      <Route
-        path="/motorista"
-        element={
-          <RequireRole papel="motorista">
-            <AreaMotorista />
-          </RequireRole>
-        }
-      />
-      <Route
-        path="/operacao/*"
-        element={
-          <RequireRole papel="operacao">
-            <Operacao />
-          </RequireRole>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <RolarParaOTopo />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/entrar" element={<Entrar />} />
+        <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/pedir" element={<Navigate to="/pedir/enderecos" replace />} />
+        <Route path="/pedir/enderecos" element={<Enderecos />} />
+        <Route path="/pedir/carga" element={<Carga />} />
+        <Route path="/pedir/veiculo" element={<EscolhaDeVeiculo />} />
+        <Route path="/pedir/resumo" element={<Resumo />} />
+        <Route path="/pedir/conta" element={<ContaDoPedido />} />
+        <Route path="/pedir/pagamento" element={<Pagamento />} />
+        <Route
+          path="/frete/:id"
+          element={
+            <RequireRole papel="cliente">
+              <Frete />
+            </RequireRole>
+          }
+        />
+        <Route path="/motoristas" element={<LandingMotoristas />} />
+        <Route path="/motoristas/cadastro" element={<CadastroMotorista />} />
+        <Route
+          path="/cliente"
+          element={
+            <RequireRole papel="cliente">
+              <AreaCliente />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/motorista"
+          element={
+            <RequireRole papel="motorista">
+              <AreaMotorista />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/operacao/*"
+          element={
+            <RequireRole papel="operacao">
+              <Operacao />
+            </RequireRole>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   )
 }
 
@@ -195,7 +241,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Rotas />
+        <PedidoProvider>
+          <Rotas />
+        </PedidoProvider>
       </AuthProvider>
     </BrowserRouter>
   )

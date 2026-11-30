@@ -215,6 +215,37 @@ namespace FleetApi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FleetApi.Models.CustomerProfile", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Cnpj")
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
+                        .HasColumnName("cnpj");
+
+                    b.Property<string>("CompanyName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("company_name");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("kind");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("customer_profiles", (string)null);
+                });
+
             modelBuilder.Entity("FleetApi.Models.Delivery", b =>
                 {
                     b.Property<Guid>("Id")
@@ -282,9 +313,36 @@ namespace FleetApi.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("available");
 
+                    b.Property<DateOnly?>("BirthDate")
+                        .HasColumnType("date")
+                        .HasColumnName("birth_date");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("city");
+
+                    b.Property<string>("Cpf")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("cpf");
+
                     b.Property<long?>("H3Cell")
                         .HasColumnType("bigint")
                         .HasColumnName("h3_cell");
+
+                    b.Property<string>("LicenseCategory")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("license_category");
+
+                    b.Property<DateOnly?>("LicenseExpiresOn")
+                        .HasColumnType("date")
+                        .HasColumnName("license_expires_on");
+
+                    b.Property<bool>("LicenseHasEar")
+                        .HasColumnType("boolean")
+                        .HasColumnName("license_has_ear");
 
                     b.Property<string>("LicenseNumber")
                         .HasMaxLength(20)
@@ -295,11 +353,33 @@ namespace FleetApi.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("online");
 
+                    b.Property<string>("PixKey")
+                        .HasMaxLength(77)
+                        .HasColumnType("character varying(77)")
+                        .HasColumnName("pix_key");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("review_note");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -310,7 +390,55 @@ namespace FleetApi.Migrations
 
                     b.HasIndex("H3Cell");
 
+                    b.HasIndex("Status");
+
                     b.ToTable("drivers", (string)null);
+                });
+
+            modelBuilder.Entity("FleetApi.Models.DriverDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DriverId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("driver_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_path");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DriverId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("driver_documents", (string)null);
                 });
 
             modelBuilder.Entity("FleetApi.Models.DriverVehicle", b =>
@@ -348,6 +476,10 @@ namespace FleetApi.Migrations
                         .HasColumnType("character varying(10)")
                         .HasColumnName("plate");
 
+                    b.Property<int?>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategorySlug");
@@ -358,6 +490,249 @@ namespace FleetApi.Migrations
                         .IsUnique();
 
                     b.ToTable("driver_vehicles", (string)null);
+                });
+
+            modelBuilder.Entity("FleetApi.Models.Freight", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("BreakdownJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("breakdown_json");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<string>("CategorySlug")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("category_slug");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<int>("DeclaredValueCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("declared_value_cents");
+
+                    b.Property<string>("DeliveryCode")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("delivery_code");
+
+                    b.Property<int>("DistanceMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("distance_meters");
+
+                    b.Property<string>("DropoffJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dropoff_json");
+
+                    b.Property<bool>("Fragile")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fragile");
+
+                    b.Property<bool>("Helper")
+                        .HasColumnType("boolean")
+                        .HasColumnName("helper");
+
+                    b.Property<string>("ItemsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("items_json");
+
+                    b.Property<string>("PickupJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pickup_json");
+
+                    b.Property<Guid>("QuoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("quote_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TotalCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_cents");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategorySlug");
+
+                    b.HasIndex("QuoteId")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("CustomerId", "CreatedAt")
+                        .IsDescending(false, true);
+
+                    b.ToTable("freights", (string)null);
+                });
+
+            modelBuilder.Entity("FleetApi.Models.FreightPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FreightId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("freight_id");
+
+                    b.Property<string>("Moment")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("moment");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_path");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FreightId");
+
+                    b.ToTable("freight_photos", (string)null);
+                });
+
+            modelBuilder.Entity("FleetApi.Models.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("AmountCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<string>("CardBrand")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("card_brand");
+
+                    b.Property<string>("CardLast4")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("card_last4");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FreightId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("freight_id");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FreightId")
+                        .IsUnique();
+
+                    b.ToTable("payments", (string)null);
+                });
+
+            modelBuilder.Entity("FleetApi.Models.PhoneVerification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consumed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("phone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("phone_verifications", (string)null);
                 });
 
             modelBuilder.Entity("FleetApi.Models.Pricing", b =>
@@ -448,6 +823,59 @@ namespace FleetApi.Migrations
                             WaitPerMinuteCents = 100,
                             WaitToleranceMinutes = 15
                         });
+                });
+
+            modelBuilder.Entity("FleetApi.Models.Quote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("RequestJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("request_json");
+
+                    b.Property<string>("ResultJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result_json");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<int>("TotalCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_cents");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("quotes", (string)null);
                 });
 
             modelBuilder.Entity("FleetApi.Models.TelemetryRecord", b =>
@@ -925,6 +1353,17 @@ namespace FleetApi.Migrations
                     b.Navigation("MinCategory");
                 });
 
+            modelBuilder.Entity("FleetApi.Models.CustomerProfile", b =>
+                {
+                    b.HasOne("FleetApi.Models.User", "User")
+                        .WithOne()
+                        .HasForeignKey("FleetApi.Models.CustomerProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FleetApi.Models.Delivery", b =>
                 {
                     b.HasOne("FleetApi.Models.Vehicle", "Vehicle")
@@ -947,6 +1386,17 @@ namespace FleetApi.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FleetApi.Models.DriverDocument", b =>
+                {
+                    b.HasOne("FleetApi.Models.Driver", "Driver")
+                        .WithMany("Documents")
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Driver");
+                });
+
             modelBuilder.Entity("FleetApi.Models.DriverVehicle", b =>
                 {
                     b.HasOne("FleetApi.Models.VehicleCategory", "Category")
@@ -964,6 +1414,68 @@ namespace FleetApi.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Driver");
+                });
+
+            modelBuilder.Entity("FleetApi.Models.Freight", b =>
+                {
+                    b.HasOne("FleetApi.Models.VehicleCategory", null)
+                        .WithMany()
+                        .HasForeignKey("CategorySlug")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FleetApi.Models.User", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FleetApi.Models.Quote", null)
+                        .WithOne()
+                        .HasForeignKey("FleetApi.Models.Freight", "QuoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("FleetApi.Models.FreightPhoto", b =>
+                {
+                    b.HasOne("FleetApi.Models.Freight", "Freight")
+                        .WithMany("Photos")
+                        .HasForeignKey("FreightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Freight");
+                });
+
+            modelBuilder.Entity("FleetApi.Models.Payment", b =>
+                {
+                    b.HasOne("FleetApi.Models.Freight", "Freight")
+                        .WithOne("Payment")
+                        .HasForeignKey("FleetApi.Models.Payment", "FreightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Freight");
+                });
+
+            modelBuilder.Entity("FleetApi.Models.PhoneVerification", b =>
+                {
+                    b.HasOne("FleetApi.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FleetApi.Models.Quote", b =>
+                {
+                    b.HasOne("FleetApi.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("FleetApi.Models.TelemetryRecord", b =>
@@ -1030,7 +1542,16 @@ namespace FleetApi.Migrations
 
             modelBuilder.Entity("FleetApi.Models.Driver", b =>
                 {
+                    b.Navigation("Documents");
+
                     b.Navigation("Vehicles");
+                });
+
+            modelBuilder.Entity("FleetApi.Models.Freight", b =>
+                {
+                    b.Navigation("Payment");
+
+                    b.Navigation("Photos");
                 });
 
             modelBuilder.Entity("FleetApi.Models.Vehicle", b =>

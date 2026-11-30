@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { marketplace } from '../api'
+import type { FormEvent, ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { marketplace, pedidos } from '../api'
 import { formatarCentavos } from '../formatos'
-import type { Catalog } from '../types'
-import { CenaEntrega, CenaMotorista, IconePasso } from '../components/ilustracoes/Cenas'
+import type { Catalog, PriceExample, PriceExamples } from '../types'
+import {
+  CenaEntrega,
+  CenaLoja,
+  CenaMotorista,
+  CenaPessoa,
+  IconePasso,
+} from '../components/ilustracoes/Cenas'
+import { useRevelar } from '../components/publico/useRevelar'
+import { enderecoVazio, usePedido } from '../pedido/rascunho'
 import Veiculo from '../components/ilustracoes/Veiculo'
 import type { TipoVeiculo } from '../components/ilustracoes/Veiculo'
 import LayoutPublico from './LayoutPublico'
@@ -56,10 +65,102 @@ const DUVIDAS = [
 
 const TENTATIVAS_DO_CATALOGO = 4
 
+const NOME_DA_CATEGORIA: Record<string, string> = {
+  carro: 'Carro',
+  utilitario: 'Utilitário',
+  van: 'Van',
+  caminhao_3_4: 'Caminhão 3/4',
+}
+
+/** Seção que aparece com um leve deslizar quando entra na tela. */
+function Revelar({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useRevelar<HTMLDivElement>()
+  return (
+    <div ref={ref} className={`lv-revelar ${className}`}>
+      {children}
+    </div>
+  )
+}
+
+/** Linha "Exemplo" dos cartões: calculada pela API com as tarifas atuais, nunca escrita à mão. */
+function Exemplo({ e, motorista = false }: { e: PriceExample | undefined; motorista?: boolean }) {
+  if (!e?.price) return <p className="lv-exemplo lv-exemplo--vazio">Calculando um exemplo...</p>
+  return (
+    <p className="lv-exemplo">
+      <small>
+        Exemplo: {e.description}, {e.distanceKm} km de {NOME_DA_CATEGORIA[e.category] ?? e.category}
+      </small>
+      <strong>
+        {motorista
+          ? `você recebe ${formatarCentavos(e.price.driverNetCents)}`
+          : formatarCentavos(e.price.totalCents)}
+      </strong>
+    </p>
+  )
+}
+
+/** Calculadora do topo: começa o pedido sem conta, levando o que foi digitado para os endereços. */
+function Calculadora() {
+  const { alterar } = usePedido()
+  const navegar = useNavigate()
+  const [de, setDe] = useState('')
+  const [para, setPara] = useState('')
+
+  function aoEnviar(evento: FormEvent) {
+    evento.preventDefault()
+    alterar({
+      busca: { pickup: de.trim(), dropoff: para.trim() },
+      pickup: enderecoVazio(),
+      dropoff: enderecoVazio(),
+      quote: null,
+    })
+    navegar('/pedir/enderecos', { viewTransition: true })
+  }
+
+  return (
+    <form className="lv-calculadora" onSubmit={aoEnviar} aria-label="Calcular frete">
+      <label htmlFor="calc-de">
+        <span className="lv-calc-ponto lv-calc-ponto--coleta" aria-hidden="true" />
+        <span className="lv-oculto">De onde</span>
+        <input
+          id="calc-de"
+          placeholder="De onde?"
+          value={de}
+          onChange={(e) => setDe(e.target.value)}
+        />
+      </label>
+      <label htmlFor="calc-para">
+        <span className="lv-calc-ponto lv-calc-ponto--entrega" aria-hidden="true" />
+        <span className="lv-oculto">Para onde</span>
+        <input
+          id="calc-para"
+          placeholder="Para onde?"
+          value={para}
+          onChange={(e) => setPara(e.target.value)}
+        />
+      </label>
+      <button type="submit" className="lv-botao lv-botao--grande">
+        Ver preço
+      </button>
+      <small className="lv-calc-dica">
+        Use o CEP ou o nome da rua. A conta só é pedida no fim.
+      </small>
+    </form>
+  )
+}
+
 /** Página inicial da frente de loja do Levaí, no tema claro, com dados reais do catálogo. */
 export default function Home() {
   const [catalogo, setCatalogo] = useState<Catalog | null>(null)
   const [erro, setErro] = useState(false)
+  const [exemplos, setExemplos] = useState<PriceExamples | null>(null)
+
+  useEffect(() => {
+    pedidos
+      .exemplos()
+      .then(setExemplos)
+      .catch(() => setExemplos(null))
+  }, [])
 
   // Tenta de novo algumas vezes antes de desistir: a API pode estar subindo quando a página abre.
   useEffect(() => {
@@ -90,7 +191,7 @@ export default function Home() {
   const itensComuns = catalogo?.items.filter((i) => !i.isCustom) ?? []
 
   return (
-    <LayoutPublico>
+    <LayoutPublico ctaMovel>
       <section className="lv-hero">
         <div className="lv-hero-texto">
           <span className="lv-selo">Frete na hora · preço antes de pagar</span>
@@ -98,20 +199,10 @@ export default function Home() {
             Leva aí: seu frete na hora, <span className="lv-destaque">com o veículo certo.</span>
           </h1>
           <p>
-            De uma caixa a uma geladeira. Você diz o que vai levar e para onde, vê o preço fechado e
-            o motorista livre mais próximo vai até você.
+            De uma caixa a uma geladeira. Diga de onde e para onde, escolha o que vai levar e veja o
+            preço fechado antes de criar conta.
           </p>
-          <div className="lv-hero-acoes">
-            <Link to="/cadastro?papel=cliente" className="lv-botao lv-botao--grande">
-              Pedir um frete
-            </Link>
-            <Link
-              to="/cadastro?papel=motorista"
-              className="lv-botao lv-botao--contorno lv-botao--grande"
-            >
-              Quero dirigir
-            </Link>
-          </div>
+          <Calculadora />
           <ul className="lv-garantias">
             <li>Preço fechado</li>
             <li>Pague só na entrega</li>
@@ -135,21 +226,56 @@ export default function Home() {
       </section>
 
       <section className="lv-publicos" aria-label="Para quem é o Levaí">
-        <article className="lv-publico-cartao lv-publico-cartao--azul">
-          <h2>Para você</h2>
-          <p>Comprou um sofá, vai mudar de quarto ou precisa buscar algo grande? Peça agora.</p>
-          <Link to="/cadastro?papel=cliente">Pedir um frete →</Link>
-        </article>
-        <article className="lv-publico-cartao lv-publico-cartao--laranja">
-          <h2>Para lojas</h2>
-          <p>Entregue no mesmo dia o que vende, sem manter frota própria.</p>
-          <Link to="/cadastro?papel=cliente">Começar a enviar →</Link>
-        </article>
-        <article className="lv-publico-cartao lv-publico-cartao--verde">
-          <h2>Para motoristas</h2>
-          <p>Tem carro, utilitário, van ou caminhão? Faça fretes perto de você, quando quiser.</p>
-          <Link to="/cadastro?papel=motorista">Cadastrar meu veículo →</Link>
-        </article>
+        <Revelar className="lv-publicos-grade">
+          <article className="lv-publico-cartao lv-publico-cartao--azul">
+            <div className="lv-publico-arte">
+              <CenaPessoa />
+            </div>
+            <h2>Para você</h2>
+            <p>Comprou um sofá, vai mudar de quarto ou precisa buscar algo grande?</p>
+            <ul>
+              <li>Preço fechado antes de criar conta</li>
+              <li>Ajudante e escada já entram no cálculo</li>
+              <li>Cartão só é cobrado na entrega</li>
+            </ul>
+            <Exemplo e={exemplos?.customer} />
+            <Link to="/pedir/enderecos" viewTransition>
+              Pedir um frete →
+            </Link>
+          </article>
+          <article className="lv-publico-cartao lv-publico-cartao--laranja">
+            <div className="lv-publico-arte">
+              <CenaLoja />
+            </div>
+            <h2>Para lojas</h2>
+            <p>Entregue no mesmo dia o que vende, sem manter frota própria.</p>
+            <ul>
+              <li>Conta com CNPJ e nome da loja</li>
+              <li>Vários volumes no mesmo frete</li>
+              <li>Código de entrega confirma quem recebeu</li>
+            </ul>
+            <Exemplo e={exemplos?.store} />
+            <Link to="/cadastro?papel=cliente&tipo=loja" viewTransition>
+              Criar conta da loja →
+            </Link>
+          </article>
+          <article className="lv-publico-cartao lv-publico-cartao--verde">
+            <div className="lv-publico-arte">
+              <CenaMotorista />
+            </div>
+            <h2>Para motoristas</h2>
+            <p>Tem carro, utilitário, van ou caminhão? Faça fretes perto de você, quando quiser.</p>
+            <ul>
+              <li>Vê distância, carga e ganho antes de aceitar</li>
+              <li>Repasse por Pix depois da entrega</li>
+              <li>Cadastro conferido pela operação</li>
+            </ul>
+            <Exemplo e={exemplos?.driver} motorista />
+            <Link to="/motoristas" viewTransition>
+              Ver como funciona →
+            </Link>
+          </article>
+        </Revelar>
       </section>
 
       <section className="lv-secao" id="como-funciona" aria-labelledby="titulo-como">
@@ -157,15 +283,17 @@ export default function Home() {
           Como funciona
         </h2>
         <p className="lv-subtitulo-secao">Quatro passos, do pedido à entrega.</p>
-        <ol className="lv-passos">
-          {PASSOS.map((p, i) => (
-            <li key={p.titulo}>
-              <IconePasso passo={(i + 1) as 1 | 2 | 3 | 4} />
-              <strong>{p.titulo}</strong>
-              <span>{p.texto}</span>
-            </li>
-          ))}
-        </ol>
+        <Revelar>
+          <ol className="lv-passos">
+            {PASSOS.map((p, i) => (
+              <li key={p.titulo}>
+                <IconePasso passo={(i + 1) as 1 | 2 | 3 | 4} />
+                <strong>{p.titulo}</strong>
+                <span>{p.texto}</span>
+              </li>
+            ))}
+          </ol>
+        </Revelar>
       </section>
 
       <section className="lv-secao lv-secao--suave" id="veiculos" aria-labelledby="titulo-veiculos">
@@ -230,8 +358,9 @@ export default function Home() {
             distância, o trajeto e quanto vai receber.
           </p>
           <Link
-            to="/cadastro?papel=motorista"
+            to="/motoristas"
             className="lv-botao lv-botao--claro lv-botao--grande"
+            viewTransition
           >
             Quero ser motorista
           </Link>

@@ -1,0 +1,184 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { ApiError, pedidos } from '../../api'
+import { formatarCentavos } from '../../formatos'
+import { usePedido } from '../../pedido/rascunho'
+import type { Freight } from '../../types'
+import LayoutPublico from '../LayoutPublico'
+
+const INTERVALO_MS = 5000
+
+const TITULO: Record<Freight['status'], string> = {
+  buscando_motorista: 'Procurando o motorista mais próximo',
+  sem_motorista: 'Nenhum motorista aceitou desta vez',
+  cancelado_cliente: 'Frete cancelado',
+}
+
+/** Busca do motorista: anéis de hexágonos crescendo a partir da coleta, como a busca por H3. */
+function AnimacaoBusca() {
+  return (
+    <svg className="lv-busca-hex" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+      {[0, 1, 2].map((anel) => (
+        <g key={anel} className={`lv-busca-anel lv-busca-anel--${anel}`}>
+          {Array.from({ length: 6 * (anel + 1) }).map((_, i, todos) => {
+            const angulo = (i / todos.length) * Math.PI * 2
+            const raio = 36 * (anel + 1)
+            const x = 120 + raio * Math.cos(angulo)
+            const y = 120 + raio * Math.sin(angulo)
+            return (
+              <polygon
+                key={i}
+                points={Array.from({ length: 6 })
+                  .map((__, k) => {
+                    const a = (Math.PI / 3) * k + Math.PI / 6
+                    return `${(x + 13 * Math.cos(a)).toFixed(1)},${(y + 13 * Math.sin(a)).toFixed(1)}`
+                  })
+                  .join(' ')}
+              />
+            )
+          })}
+        </g>
+      ))}
+      <circle cx={120} cy={120} r={14} className="lv-busca-centro" />
+    </svg>
+  )
+}
+
+export default function Frete() {
+  const { id = '' } = useParams()
+  const [frete, setFrete] = useState<Freight | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
+  const [cancelando, setCancelando] = useState(false)
+  const local = useLocation()
+  const { limpar } = usePedido()
+  const concluido = (local.state as { pedidoConcluido?: boolean } | null)?.pedidoConcluido
+
+  // Chegou aqui logo depois de pagar: o rascunho do pedido já virou frete.
+  useEffect(() => {
+    if (concluido) limpar()
+  }, [concluido, limpar])
+
+  useEffect(() => {
+    let cancelado = false
+    let espera: ReturnType<typeof setTimeout> | undefined
+    const ler = () => {
+      pedidos
+        .frete(id)
+        .then((f) => {
+          if (cancelado) return
+          setFrete(f)
+          if (f.status === 'buscando_motorista') espera = setTimeout(ler, INTERVALO_MS)
+        })
+        .catch((e) => {
+          if (!cancelado)
+            setErro(e instanceof ApiError ? e.message : 'Não foi possível ler o frete.')
+        })
+    }
+    ler()
+    return () => {
+      cancelado = true
+      clearTimeout(espera)
+    }
+  }, [id])
+
+  async function cancelar() {
+    setCancelando(true)
+    setErro(null)
+    try {
+      setFrete(await pedidos.cancelar(id))
+    } catch (e) {
+      setErro(e instanceof ApiError ? e.message : 'Não foi possível cancelar agora.')
+    } finally {
+      setCancelando(false)
+    }
+  }
+
+  return (
+    <LayoutPublico>
+      <section className="lv-frete">
+        {!frete && !erro && <p className="lv-aviso">Carregando o frete...</p>}
+        {erro && (
+          <p className="lv-erro" role="alert">
+            {erro}
+          </p>
+        )}
+        {frete && (
+          <>
+            <div className={`lv-frete-topo lv-frete-topo--${frete.status}`}>
+              {frete.status === 'buscando_motorista' && <AnimacaoBusca />}
+              <h1 aria-live="polite">{TITULO[frete.status]}</h1>
+              {frete.status === 'buscando_motorista' && (
+                <p>
+                  O pedido foi para os motoristas livres perto da coleta. A busca vai abrindo em
+                  anéis até alguém aceitar. Pode fechar esta página: o frete continua na sua área.
+                </p>
+              )}
+              {frete.status === 'sem_motorista' && (
+                <p>
+                  {frete.payment?.method === 'pix'
+                    ? 'O valor do Pix volta para você automaticamente.'
+                    : 'A reserva no cartão foi desfeita.'}{' '}
+                  Tente de novo em alguns minutos.
+                </p>
+              )}
+              {frete.status === 'cancelado_cliente' && (
+                <p>
+                  {frete.payment?.method === 'pix'
+                    ? 'O valor do Pix foi devolvido.'
+                    : 'A reserva no cartão foi desfeita.'}
+                </p>
+              )}
+            </div>
+            <div className="lv-frete-dados">
+              <div>
+                <small>Código de entrega</small>
+                <strong className="lv-codigo-entrega">{frete.deliveryCode}</strong>
+                <span>Passe ao motorista só quando receber a carga.</span>
+              </div>
+              <div>
+                <small>Pagamento</small>
+                <strong>{formatarCentavos(frete.totalCents)}</strong>
+                <span>
+                  {frete.payment?.method === 'pix'
+                    ? 'Pix'
+                    : `${frete.payment?.cardBrand ?? 'Cartão'} final ${frete.payment?.cardLast4 ?? ''}`}{' '}
+                  · {frete.payment?.status}
+                </span>
+              </div>
+              <div>
+                <small>Trajeto</small>
+                <strong>
+                  {frete.pickup.street}, {frete.pickup.number}
+                </strong>
+                <span>
+                  até {frete.dropoff.street}, {frete.dropoff.number} ·{' '}
+                  {(frete.distanceMeters / 1000).toLocaleString('pt-BR')} km
+                </span>
+              </div>
+            </div>
+            <div className="lv-etapa-acoes">
+              <Link to="/cliente" className="lv-botao lv-botao--contorno" viewTransition>
+                Ir para meus fretes
+              </Link>
+              {frete.status === 'buscando_motorista' && (
+                <button
+                  type="button"
+                  className="lv-botao lv-botao--perigo"
+                  onClick={cancelar}
+                  disabled={cancelando}
+                >
+                  {cancelando ? 'Cancelando...' : 'Cancelar pedido'}
+                </button>
+              )}
+              {frete.status !== 'buscando_motorista' && (
+                <Link to="/pedir/enderecos" className="lv-botao" viewTransition>
+                  Pedir outro frete
+                </Link>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+    </LayoutPublico>
+  )
+}

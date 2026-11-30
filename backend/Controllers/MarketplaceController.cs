@@ -1,4 +1,5 @@
 using FleetApi.Data;
+using FleetApi.Marketplace;
 using FleetApi.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -47,6 +48,31 @@ public class MarketplaceController(AppDbContext db, UserManager<User> usuarios) 
         });
     }
 
+    /// <summary>
+    /// Exemplos dos cartões da home, calculados pela mesma regra da cotação com as tarifas atuais
+    /// (sem multiplicador). Nunca um número escrito à mão.
+    /// </summary>
+    [HttpGet("catalog/examples")]
+    public async Task<IActionResult> Examples()
+    {
+        var tarifas = await db.Pricing.AsNoTracking().SingleAsync();
+        var catalogo = await db.CatalogItems.AsNoTracking().ToListAsync();
+        var categorias = await db.VehicleCategories.AsNoTracking().ToListAsync();
+
+        object Exemplo(string descricao, ItemDaCarga[] carga, double km)
+        {
+            var r = Cotacao.Calcular(carga, catalogo, categorias, tarifas, km, 0, null, false);
+            return new { Description = descricao, DistanceKm = km, Category = r.CategorySlug, r.Helper, Price = r.Price };
+        }
+
+        return Ok(new
+        {
+            Customer = Exemplo("Geladeira duplex", [new ItemDaCarga("geladeira_duplex", 1)], 12),
+            Store = Exemplo("10 caixas M", [new ItemDaCarga("caixa_m", 10)], 8),
+            Driver = Exemplo("Máquina de lavar e 3 caixas M", [new ItemDaCarga("maquina_lavar", 1), new ItemDaCarga("caixa_m", 3)], 10),
+        });
+    }
+
     [Authorize(Roles = Roles.Customer)]
     [HttpGet("customer/overview")]
     public async Task<IActionResult> CustomerOverview()
@@ -87,7 +113,7 @@ public class MarketplaceController(AppDbContext db, UserManager<User> usuarios) 
         {
             Customers = await Contar(Roles.Customer),
             Drivers = await Contar(Roles.Driver),
-            DriversPending = await db.Drivers.CountAsync(d => d.Status == DriverStatus.Pending),
+            DriversPending = await db.Drivers.CountAsync(d => d.Status == DriverStatus.InReview),
             Operators = await Contar(Roles.Operations),
         });
     }
