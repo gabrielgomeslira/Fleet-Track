@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api'
 import { AREA_DO_PAPEL, useAuth } from '../sessao'
+import { CenaConta } from '../components/ilustracoes/Cenas'
 import LayoutPublico from './LayoutPublico'
 
 type Papel = 'cliente' | 'motorista'
@@ -60,77 +61,85 @@ export default function Cadastro() {
 
   return (
     <LayoutPublico>
-      <form className="lv-formulario" onSubmit={aoEnviar} noValidate>
-        <h1>Criar conta</h1>
-        <fieldset className="lv-papel">
-          <legend>Você quer</legend>
-          <label className={papel === 'cliente' ? 'ativo' : ''}>
-            <input
-              type="radio"
-              name="papel"
-              value="cliente"
-              checked={papel === 'cliente'}
-              onChange={() => setPapel('cliente')}
-            />
-            Pedir fretes
-          </label>
-          <label className={papel === 'motorista' ? 'ativo' : ''}>
-            <input
-              type="radio"
-              name="papel"
-              value="motorista"
-              checked={papel === 'motorista'}
-              onChange={() => setPapel('motorista')}
-            />
-            Dirigir e fazer fretes
-          </label>
-        </fieldset>
-        <label className="lv-campo">
-          <span>Nome</span>
-          <input
-            autoComplete="name"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            required
-          />
-          {erroDe('name')}
-        </label>
-        <label className="lv-campo">
-          <span>E-mail</span>
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-describedby={errosCampo.email ? 'erro-email' : undefined}
-            required
-          />
-          {erroDe('email')}
-        </label>
-        <label className="lv-campo">
-          <span>Senha (mínimo de {SENHA_MINIMA} caracteres)</span>
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            aria-describedby={errosCampo.password ? 'erro-password' : undefined}
-            required
-          />
-          {erroDe('password')}
-        </label>
-        {erro && (
-          <p className="lv-erro" role="alert">
-            {erro}
+      <div className="lv-conta">
+        <div className="lv-conta-arte">
+          <CenaConta />
+          <p>
+            Crie a conta em um minuto: para pedir fretes ou para fazer fretes com o seu veículo.
           </p>
-        )}
-        <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
-          {enviando ? 'Criando...' : 'Criar conta'}
-        </button>
-        <p className="lv-rodape-form">
-          Já tem conta? <Link to="/entrar">Entrar</Link>
-        </p>
-      </form>
+        </div>
+        <form className="lv-formulario" onSubmit={aoEnviar} noValidate>
+          <h1>Criar conta</h1>
+          <fieldset className="lv-papel">
+            <legend>Você quer</legend>
+            <label className={papel === 'cliente' ? 'ativo' : ''}>
+              <input
+                type="radio"
+                name="papel"
+                value="cliente"
+                checked={papel === 'cliente'}
+                onChange={() => setPapel('cliente')}
+              />
+              Pedir fretes
+            </label>
+            <label className={papel === 'motorista' ? 'ativo' : ''}>
+              <input
+                type="radio"
+                name="papel"
+                value="motorista"
+                checked={papel === 'motorista'}
+                onChange={() => setPapel('motorista')}
+              />
+              Dirigir e fazer fretes
+            </label>
+          </fieldset>
+          <label className="lv-campo">
+            <span>Nome</span>
+            <input
+              autoComplete="name"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              required
+            />
+            {erroDe('name')}
+          </label>
+          <label className="lv-campo">
+            <span>E-mail</span>
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-describedby={errosCampo.email ? 'erro-email' : undefined}
+              required
+            />
+            {erroDe('email')}
+          </label>
+          <label className="lv-campo">
+            <span>Senha (mínimo de {SENHA_MINIMA} caracteres)</span>
+            <input
+              type="password"
+              autoComplete="new-password"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              aria-describedby={errosCampo.password ? 'erro-password' : undefined}
+              required
+            />
+            {erroDe('password')}
+          </label>
+          {erro && (
+            <p className="lv-erro" role="alert">
+              {erro}
+            </p>
+          )}
+          <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
+            {enviando ? 'Criando...' : 'Criar conta'}
+          </button>
+          <p className="lv-rodape-form">
+            Já tem conta? <Link to="/entrar">Entrar</Link>
+          </p>
+        </form>
+      </div>
     </LayoutPublico>
   )
 }

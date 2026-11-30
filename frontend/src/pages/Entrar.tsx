@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api'
 import { destinoDepoisDoLogin, useAuth } from '../sessao'
+import { CenaConta } from '../components/ilustracoes/Cenas'
 import LayoutPublico from './LayoutPublico'
 
 export default function Entrar() {
@@ -34,40 +35,46 @@ export default function Entrar() {
 
   return (
     <LayoutPublico>
-      <form className="lv-formulario" onSubmit={aoEnviar} noValidate>
-        <h1>Entrar</h1>
-        <label className="lv-campo">
-          <span>E-mail</span>
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-        <label className="lv-campo">
-          <span>Senha</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            required
-          />
-        </label>
-        {erro && (
-          <p className="lv-erro" role="alert">
-            {erro}
+      <div className="lv-conta">
+        <div className="lv-conta-arte">
+          <CenaConta />
+          <p>Que bom ter você de volta. Seus fretes e o trajeto de cada um ficam aqui.</p>
+        </div>
+        <form className="lv-formulario" onSubmit={aoEnviar} noValidate>
+          <h1>Entrar</h1>
+          <label className="lv-campo">
+            <span>E-mail</span>
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </label>
+          <label className="lv-campo">
+            <span>Senha</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
+            />
+          </label>
+          {erro && (
+            <p className="lv-erro" role="alert">
+              {erro}
+            </p>
+          )}
+          <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
+            {enviando ? 'Entrando...' : 'Entrar'}
+          </button>
+          <p className="lv-rodape-form">
+            Ainda não tem conta? <Link to="/cadastro">Crie a sua</Link>
           </p>
-        )}
-        <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Entrar'}
-        </button>
-        <p className="lv-rodape-form">
-          Ainda não tem conta? <Link to="/cadastro">Crie a sua</Link>
-        </p>
-      </form>
+        </form>
+      </div>
     </LayoutPublico>
   )
 }
