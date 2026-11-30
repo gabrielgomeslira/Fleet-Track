@@ -85,6 +85,11 @@
 }
 
 /* ---------- Topo ---------- */
+/* Os links simples esticavam até a altura da pílula "Seja motorista" e o texto ficava no alto. */
+.lv-topo-links {
+  align-items: center;
+}
+
 .lv-aba-motorista {
   padding: 6px 14px;
   border-radius: 999px;
