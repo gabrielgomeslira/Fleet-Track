@@ -355,9 +355,38 @@
   max-height: 150px;
 }
 
-.lv-publico-cartao--verde .lv-publico-arte {
+/* Fotos (Unsplash) nos cartões e no topo de "Seja motorista" */
+.lv-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   border-radius: 16px;
-  background: linear-gradient(120deg, var(--lv-marca) 0%, #6a4fe0 100%);
+  background: var(--lv-fundo-suave);
+}
+
+.lv-publico-arte {
+  height: 180px;
+  margin: -8px -8px 16px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.lv-publico-cartao:hover .lv-foto {
+  transform: scale(1.04);
+}
+
+.lv-publico-cartao .lv-foto {
+  transition: transform 0.4s ease;
+}
+
+.lv-hero-arte--foto {
+  aspect-ratio: 4 / 3.2;
+}
+
+.lv-hero-arte--foto .lv-foto {
+  border-radius: 28px;
+  box-shadow: var(--lv-sombra);
 }
 
 .lv-publico-cartao ul {
@@ -2014,6 +2043,10 @@
   .lv-busca-anel {
     animation: none;
     opacity: 0.35;
+  }
+
+  .lv-publico-cartao:hover .lv-foto {
+    transform: none;
   }
 
   .lv-publico-cartao:hover,

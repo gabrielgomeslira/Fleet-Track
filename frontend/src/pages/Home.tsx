@@ -4,13 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { marketplace, pedidos } from '../api'
 import { formatarCentavos } from '../formatos'
 import type { Catalog, PriceExample, PriceExamples } from '../types'
-import {
-  CenaEntrega,
-  CenaLoja,
-  CenaMotorista,
-  CenaPessoa,
-  IconePasso,
-} from '../components/ilustracoes/Cenas'
+import { CenaEntrega, CenaMotorista, IconePasso } from '../components/ilustracoes/Cenas'
 import { useRevelar } from '../components/publico/useRevelar'
 import { enderecoVazio, usePedido } from '../pedido/rascunho'
 import Veiculo from '../components/ilustracoes/Veiculo'
@@ -229,7 +223,15 @@ export default function Home() {
         <Revelar className="lv-publicos-grade">
           <article className="lv-publico-cartao lv-publico-cartao--azul">
             <div className="lv-publico-arte">
-              <CenaPessoa />
+              <img
+                className="lv-foto"
+                src="/fotos/pessoa-mudanca.webp"
+                alt="Mulher carregando uma caixa de mudança na sala"
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <h2>Para você</h2>
             <p>Comprou um sofá, vai mudar de quarto ou precisa buscar algo grande?</p>
@@ -245,7 +247,15 @@ export default function Home() {
           </article>
           <article className="lv-publico-cartao lv-publico-cartao--laranja">
             <div className="lv-publico-arte">
-              <CenaLoja />
+              <img
+                className="lv-foto"
+                src="/fotos/loja-pacotes.webp"
+                alt="Lojista conferindo um pacote no celular, com caixas prontas para envio"
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <h2>Para lojas</h2>
             <p>Entregue no mesmo dia o que vende, sem manter frota própria.</p>
@@ -261,7 +271,15 @@ export default function Home() {
           </article>
           <article className="lv-publico-cartao lv-publico-cartao--verde">
             <div className="lv-publico-arte">
-              <CenaMotorista />
+              <img
+                className="lv-foto"
+                src="/fotos/motorista-van.webp"
+                alt="Motorista sorridente ao volante de uma van branca"
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <h2>Para motoristas</h2>
             <p>Tem carro, utilitário, van ou caminhão? Faça fretes perto de você, quando quiser.</p>

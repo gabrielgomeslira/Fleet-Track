@@ -164,7 +164,8 @@ export default function LayoutPublico({
           </ul>
         </div>
         <p className="lv-rodape-nota">
-          Projeto open source de estudo: pagamentos e SMS são simulados. Ilustrações feitas no
+          Projeto open source de estudo: pagamentos e SMS são simulados. Fotos do Unsplash, por
+          Vitaly Gariev, Rifki Kurniawan, Polina Kuzovkova e Claudio Schwarz; ilustrações feitas no
           próprio código.
         </p>
       </footer>
