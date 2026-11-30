@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { pedidos } from '../../api'
 import { formatarCentavos } from '../../formatos'
-import { CenaMotorista } from '../../components/ilustracoes/Cenas'
 import { useRevelar } from '../../components/publico/useRevelar'
 import type { PriceExample } from '../../types'
 import LayoutPublico from '../LayoutPublico'
@@ -71,8 +70,15 @@ export default function Landing() {
             </a>
           </div>
         </div>
-        <div className="lv-hero-arte lv-hero-arte--verde">
-          <CenaMotorista />
+        <div className="lv-hero-arte lv-hero-arte--foto">
+          <img
+            className="lv-foto"
+            src="/fotos/motorista-carregando.webp"
+            alt="Entregador arrumando caixas no baú de uma van"
+            width={1200}
+            height={800}
+            fetchPriority="high"
+          />
           {exemplo?.price && (
             <div className="lv-flutuante lv-flutuante--ganho">
               <small>
