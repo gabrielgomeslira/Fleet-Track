@@ -4,8 +4,7 @@ import { ApiError, pedidos } from '../../api'
 import { formatarCentavos } from '../../formatos'
 import { usePedido } from '../../pedido/rascunho'
 import { useCatalogo } from '../../pedido/useCatalogo'
-import VeiculoArte from '../../components/ilustracoes/Veiculo'
-import type { TipoVeiculo } from '../../components/ilustracoes/Veiculo'
+import { IconeVeiculo } from '../../components/publico/Icones'
 import Moldura from './Moldura'
 
 export default function Veiculo() {
@@ -95,7 +94,7 @@ export default function Veiculo() {
                 onClick={() => void cotar(c.slug, rascunho.helper)}
               >
                 <span className="lv-opcao-veiculo-arte">
-                  <VeiculoArte tipo={c.slug as TipoVeiculo} />
+                  <IconeVeiculo tipo={c.slug} />
                 </span>
                 <strong>{c.name}</strong>
                 <small>

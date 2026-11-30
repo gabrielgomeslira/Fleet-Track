@@ -37,7 +37,6 @@ vi.mock('../api', async (importOriginal) => {
       meus: vi.fn().mockResolvedValue([]),
       frete: vi.fn(),
       cancelar: vi.fn(),
-      exemplos: vi.fn(),
     },
     motoristas: { opcoes: vi.fn(), cadastro: vi.fn(), fila: vi.fn() },
   }
@@ -169,7 +168,6 @@ beforeEach(() => {
   localStorage.clear()
   esquecerCatalogo()
   vi.mocked(marketplace.catalog).mockResolvedValue(catalogo)
-  vi.mocked(pedidos.exemplos).mockRejectedValue(new Error('sem exemplos'))
   vi.mocked(pedidos.meus).mockResolvedValue([])
 })
 

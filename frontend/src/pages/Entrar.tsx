@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api'
 import { destinoDepoisDoLogin, useAuth } from '../sessao'
-import { CenaConta } from '../components/ilustracoes/Cenas'
+import ilustracaoConta from '../assets/undraw/pedido-entregue.svg'
 import LayoutPublico from './LayoutPublico'
 
 export default function Entrar() {
@@ -42,7 +42,7 @@ export default function Entrar() {
     <LayoutPublico>
       <div className="lv-conta">
         <div className="lv-conta-arte">
-          <CenaConta />
+          <img className="lv-ilustracao" src={ilustracaoConta} alt="" width={790} height={800} />
           <p>Que bom ter você de volta. Seus fretes e o trajeto de cada um ficam aqui.</p>
         </div>
         <form className="lv-formulario" onSubmit={aoEnviar} noValidate>
