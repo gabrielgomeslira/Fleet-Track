@@ -12,7 +12,6 @@ import type {
   OperationsOverview,
   QuoteResponse,
   Freight,
-  PriceExamples,
   DriverOnboarding,
   OnboardingOptions,
   DriverInQueue,
@@ -200,7 +199,6 @@ export const pedidos = {
   meus: () => get<Freight[]>('/v1/freights'),
   frete: (id: string) => get<Freight>(`/v1/freights/${id}`),
   cancelar: (id: string) => post<Freight>(`/v1/freights/${id}/cancel`),
-  exemplos: () => get<PriceExamples>('/v1/catalog/examples'),
 }
 
 export const motoristas = {

@@ -133,7 +133,7 @@ export default function LayoutPublico({
             <h2>Para você</h2>
             <Link to="/pedir/enderecos">Pedir um frete</Link>
             <a href="/#como-funciona">Como funciona</a>
-            <a href="/#veiculos">Veículos e preços</a>
+            <a href="/#veiculos">Veículos</a>
             <Link to="/cadastro?papel=cliente&tipo=loja">Conta para lojas</Link>
           </nav>
           <nav aria-label="Para motoristas">
@@ -164,9 +164,9 @@ export default function LayoutPublico({
           </ul>
         </div>
         <p className="lv-rodape-nota">
-          Projeto open source de estudo: pagamentos e SMS são simulados. Fotos do Unsplash, por
-          Vitaly Gariev, Rifki Kurniawan, Polina Kuzovkova e Claudio Schwarz; ilustrações feitas no
-          próprio código.
+          Projeto open source de estudo: pagamentos e SMS são simulados. Fotos do Unsplash (Vitaly
+          Gariev, Rifki Kurniawan, Polina Kuzovkova e Claudio Schwarz), ilustrações do unDraw e
+          ícones do Lucide.
         </p>
       </footer>
       {ctaMovel && (

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { AREA_DO_PAPEL, useAuth } from '../sessao'
-import { CenaConta } from '../components/ilustracoes/Cenas'
+import ilustracaoConta from '../assets/undraw/pedido-entregue.svg'
 import FormConta from '../components/publico/FormConta'
 import LayoutPublico from './LayoutPublico'
 
@@ -53,7 +53,7 @@ export default function Cadastro() {
     <LayoutPublico>
       <div className="lv-conta">
         <div className="lv-conta-arte">
-          <CenaConta />
+          <img className="lv-ilustracao" src={ilustracaoConta} alt="" width={790} height={800} />
           <p>Um login só para tudo: a mesma conta pode pedir fretes e, se quiser, dirigir.</p>
         </div>
         <div className="lv-formulario lv-etapa-entrar" key={perfil ?? 'escolha'}>

@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { marketplace, pedidos } from '../api'
-import { formatarCentavos } from '../formatos'
-import type { Catalog, PriceExample, PriceExamples } from '../types'
-import { CenaEntrega, CenaMotorista, IconePasso } from '../components/ilustracoes/Cenas'
+import { marketplace } from '../api'
+import type { Catalog } from '../types'
+import { IconePasso, IconeVeiculo } from '../components/publico/Icones'
+import ilustracaoEntrega from '../assets/undraw/entrega-caminhao.svg'
+import ilustracaoLogistica from '../assets/undraw/logistica.svg'
 import { useRevelar } from '../components/publico/useRevelar'
 import { enderecoVazio, usePedido } from '../pedido/rascunho'
-import Veiculo from '../components/ilustracoes/Veiculo'
-import type { TipoVeiculo } from '../components/ilustracoes/Veiculo'
 import LayoutPublico from './LayoutPublico'
 
 const USO_DO_VEICULO: Record<string, string> = {
@@ -59,13 +58,6 @@ const DUVIDAS = [
 
 const TENTATIVAS_DO_CATALOGO = 4
 
-const NOME_DA_CATEGORIA: Record<string, string> = {
-  carro: 'Carro',
-  utilitario: 'Utilitário',
-  van: 'Van',
-  caminhao_3_4: 'Caminhão 3/4',
-}
-
 /** Seção que aparece com um leve deslizar quando entra na tela. */
 function Revelar({ children, className = '' }: { children: ReactNode; className?: string }) {
   const ref = useRevelar<HTMLDivElement>()
@@ -73,23 +65,6 @@ function Revelar({ children, className = '' }: { children: ReactNode; className?
     <div ref={ref} className={`lv-revelar ${className}`}>
       {children}
     </div>
-  )
-}
-
-/** Linha "Exemplo" dos cartões: calculada pela API com as tarifas atuais, nunca escrita à mão. */
-function Exemplo({ e, motorista = false }: { e: PriceExample | undefined; motorista?: boolean }) {
-  if (!e?.price) return <p className="lv-exemplo lv-exemplo--vazio">Calculando um exemplo...</p>
-  return (
-    <p className="lv-exemplo">
-      <small>
-        Exemplo: {e.description}, {e.distanceKm} km de {NOME_DA_CATEGORIA[e.category] ?? e.category}
-      </small>
-      <strong>
-        {motorista
-          ? `você recebe ${formatarCentavos(e.price.driverNetCents)}`
-          : formatarCentavos(e.price.totalCents)}
-      </strong>
-    </p>
   )
 }
 
@@ -147,14 +122,6 @@ function Calculadora() {
 export default function Home() {
   const [catalogo, setCatalogo] = useState<Catalog | null>(null)
   const [erro, setErro] = useState(false)
-  const [exemplos, setExemplos] = useState<PriceExamples | null>(null)
-
-  useEffect(() => {
-    pedidos
-      .exemplos()
-      .then(setExemplos)
-      .catch(() => setExemplos(null))
-  }, [])
 
   // Tenta de novo algumas vezes antes de desistir: a API pode estar subindo quando a página abre.
   useEffect(() => {
@@ -204,7 +171,7 @@ export default function Home() {
           </ul>
         </div>
         <div className="lv-hero-arte">
-          <CenaEntrega />
+          <img className="lv-ilustracao" src={ilustracaoEntrega} alt="" width={800} height={600} />
           <div className="lv-flutuante lv-flutuante--motorista" aria-hidden="true">
             <span className="lv-ponto" />
             <div>
@@ -240,7 +207,6 @@ export default function Home() {
               <li>Ajudante e escada já entram no cálculo</li>
               <li>Cartão só é cobrado na entrega</li>
             </ul>
-            <Exemplo e={exemplos?.customer} />
             <Link to="/pedir/enderecos" viewTransition>
               Pedir um frete →
             </Link>
@@ -264,7 +230,6 @@ export default function Home() {
               <li>Vários volumes no mesmo frete</li>
               <li>Código de entrega confirma quem recebeu</li>
             </ul>
-            <Exemplo e={exemplos?.store} />
             <Link to="/cadastro?papel=cliente&tipo=loja" viewTransition>
               Criar conta da loja →
             </Link>
@@ -288,7 +253,6 @@ export default function Home() {
               <li>Repasse por Pix depois da entrega</li>
               <li>Cadastro conferido pela operação</li>
             </ul>
-            <Exemplo e={exemplos?.driver} motorista />
             <Link to="/motoristas" viewTransition>
               Ver como funciona →
             </Link>
@@ -305,7 +269,7 @@ export default function Home() {
           <ol className="lv-passos">
             {PASSOS.map((p, i) => (
               <li key={p.titulo}>
-                <IconePasso passo={(i + 1) as 1 | 2 | 3 | 4} />
+                <IconePasso passo={i + 1} />
                 <strong>{p.titulo}</strong>
                 <span>{p.texto}</span>
               </li>
@@ -329,17 +293,13 @@ export default function Home() {
             {catalogo.categories.map((c) => (
               <li key={c.slug} className="lv-veiculo">
                 <div className="lv-veiculo-arte">
-                  <Veiculo tipo={c.slug as TipoVeiculo} />
+                  <IconeVeiculo tipo={c.slug} />
                 </div>
                 <strong>{c.name}</strong>
                 <span>{USO_DO_VEICULO[c.slug] ?? ''}</span>
                 <span className="lv-veiculo-dados">
                   até {c.maxWeightKg.toLocaleString('pt-BR')} kg · itens de até{' '}
                   {(c.maxItemLengthCm / 100).toLocaleString('pt-BR')} m
-                </span>
-                <span className="lv-preco">
-                  a partir de {formatarCentavos(c.baseFareCents)}
-                  <small>+ {formatarCentavos(c.perKmCents)} por km</small>
                 </span>
               </li>
             ))}
@@ -384,7 +344,13 @@ export default function Home() {
           </Link>
         </div>
         <div className="lv-faixa-arte">
-          <CenaMotorista />
+          <img
+            className="lv-ilustracao"
+            src={ilustracaoLogistica}
+            alt=""
+            width={800}
+            height={406}
+          />
         </div>
       </section>
 

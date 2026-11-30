@@ -42,7 +42,6 @@ vi.mock('./api', () => ({
   },
   pedidos: {
     meus: vi.fn().mockResolvedValue([]),
-    exemplos: vi.fn().mockRejectedValue(new Error('sem exemplos')),
   },
   motoristas: {
     fila: vi.fn().mockResolvedValue([]),

@@ -1,9 +1,5 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { pedidos } from '../../api'
-import { formatarCentavos } from '../../formatos'
 import { useRevelar } from '../../components/publico/useRevelar'
-import type { PriceExample } from '../../types'
 import LayoutPublico from '../LayoutPublico'
 
 const REQUISITOS = [
@@ -40,15 +36,6 @@ function Revelar({ children, className = '' }: { children: React.ReactNode; clas
 
 /** Página "Seja motorista": o que ganha, o que precisa e como é o cadastro. */
 export default function Landing() {
-  const [exemplo, setExemplo] = useState<PriceExample | null>(null)
-
-  useEffect(() => {
-    pedidos
-      .exemplos()
-      .then((e) => setExemplo(e.driver))
-      .catch(() => setExemplo(null))
-  }, [])
-
   return (
     <LayoutPublico>
       <section className="lv-hero lv-hero--motorista">
@@ -79,14 +66,10 @@ export default function Landing() {
             height={800}
             fetchPriority="high"
           />
-          {exemplo?.price && (
-            <div className="lv-flutuante lv-flutuante--ganho">
-              <small>
-                {exemplo.description} · {exemplo.distanceKm} km
-              </small>
-              <strong>Você recebe {formatarCentavos(exemplo.price.driverNetCents)}</strong>
-            </div>
-          )}
+          <div className="lv-flutuante lv-flutuante--ganho">
+            <small>Você escolhe</small>
+            <strong>quando ficar online</strong>
+          </div>
         </div>
       </section>
 
@@ -134,7 +117,7 @@ export default function Landing() {
 
       <section className="lv-secao" aria-labelledby="titulo-ganhos">
         <h2 id="titulo-ganhos" className="lv-titulo-secao">
-          Quanto fica com você
+          Como você recebe
         </h2>
         <Revelar className="lv-ganhos">
           <p>
@@ -142,28 +125,20 @@ export default function Landing() {
             antes de você aceitar, e o repasse sai pelo Pix depois da entrega confirmada com o
             código do cliente.
           </p>
-          {exemplo?.price && (
-            <dl className="lv-ganho-exemplo">
-              <div>
-                <dt>Frete de exemplo</dt>
-                <dd>
-                  {exemplo.description}, {exemplo.distanceKm} km
-                </dd>
-              </div>
-              <div>
-                <dt>O cliente paga</dt>
-                <dd>{formatarCentavos(exemplo.price.totalCents)}</dd>
-              </div>
-              <div>
-                <dt>Taxa do Levaí</dt>
-                <dd>{formatarCentavos(exemplo.price.platformFeeCents)}</dd>
-              </div>
-              <div className="lv-ganho-total">
-                <dt>Você recebe</dt>
-                <dd>{formatarCentavos(exemplo.price.driverNetCents)}</dd>
-              </div>
-            </dl>
-          )}
+          <ul className="lv-ganho-pontos">
+            <li>
+              <strong>Valor fechado antes de aceitar</strong>
+              <span>Você vê a distância, a carga e o quanto recebe, já sem a taxa.</span>
+            </li>
+            <li>
+              <strong>Taxa clara</strong>
+              <span>A parte do Levaí aparece separada em cada frete, sem surpresa.</span>
+            </li>
+            <li>
+              <strong>Pix depois da entrega</strong>
+              <span>O repasse sai quando o cliente confirma com o código de entrega.</span>
+            </li>
+          </ul>
         </Revelar>
       </section>
     </LayoutPublico>
