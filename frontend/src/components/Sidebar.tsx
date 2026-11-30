@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Truck, LayoutDashboard, Package, Radio, LogOut } from 'lucide-react'
+import { Truck, LayoutDashboard, Package, Radio, LogOut, IdCard } from 'lucide-react'
 import Logo from './brand/Logo'
 
 interface SidebarProps {
@@ -15,6 +15,7 @@ export default function Sidebar({ onNavigate, onSair }: SidebarProps = {}) {
     { to: '/operacao/veiculos', label: 'Veículos', icon: Truck },
     { to: '/operacao/entregas', label: 'Entregas', icon: Package },
     { to: '/operacao/telemetria', label: 'Telemetria', icon: Radio },
+    { to: '/operacao/motoristas', label: 'Motoristas', icon: IdCard },
   ]
 
   return (

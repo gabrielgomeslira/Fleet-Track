@@ -40,6 +40,13 @@ vi.mock('./api', () => ({
       .fn()
       .mockResolvedValue({ name: 'Rui', status: 'aprovado', online: false, vehicles: [] }),
   },
+  pedidos: {
+    meus: vi.fn().mockResolvedValue([]),
+    exemplos: vi.fn().mockRejectedValue(new Error('sem exemplos')),
+  },
+  motoristas: {
+    fila: vi.fn().mockResolvedValue([]),
+  },
 }))
 
 const mockStats: DashboardStats = {
@@ -112,6 +119,10 @@ describe('Rotas da Aplicação (T-18)', () => {
       name: 'Operação',
       email: 'operacao@demo.levai',
       role: 'operacao',
+      roles: ['operacao'],
+      phone: null,
+      phoneVerified: false,
+      customerKind: null,
     })
     vi.mocked(marketplace.operationsOverview).mockResolvedValue({
       customers: 3,
@@ -304,6 +315,10 @@ describe('Sessão e papéis (ADR-0022)', () => {
       name: 'Ana',
       email: 'ana@x.com',
       role: 'cliente',
+      roles: ['cliente'],
+      phone: null,
+      phoneVerified: false,
+      customerKind: null,
     })
     window.history.pushState({}, '', '/operacao')
 
@@ -323,6 +338,10 @@ describe('Sessão e papéis (ADR-0022)', () => {
       name: 'Rui',
       email: 'rui@x.com',
       role: 'motorista',
+      roles: ['motorista'],
+      phone: null,
+      phoneVerified: false,
+      customerKind: null,
     })
     window.history.pushState({}, '', '/entrar?voltar=%2Foperacao')
     const user = userEvent.setup()
@@ -358,6 +377,10 @@ describe('Volta depois do login (ADR-0022)', () => {
       name: 'Operação',
       email: 'op@x.com',
       role: 'operacao',
+      roles: ['operacao'],
+      phone: null,
+      phoneVerified: false,
+      customerKind: null,
     })
     window.history.pushState({}, '', '/entrar?voltar=%2Foperacao%2Fveiculos')
     const user = userEvent.setup()

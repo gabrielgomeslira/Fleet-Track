@@ -10,6 +10,14 @@ import type {
   CustomerOverview,
   DriverOverview,
   OperationsOverview,
+  QuoteResponse,
+  Freight,
+  PriceExamples,
+  DriverOnboarding,
+  OnboardingOptions,
+  DriverInQueue,
+  Address,
+  CargoLine,
 } from './types'
 
 const BASE = '/api'
@@ -50,16 +58,23 @@ async function get<T>(path: string): Promise<T> {
  * Escrita na v1: mesma origem (o cookie de sessão vai junto) e o cabeçalho que o backend exige
  * contra CSRF (ADR-0004).
  */
-async function post<T>(path: string, body?: unknown): Promise<T> {
+async function escrever<T>(metodo: 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
+  const formulario = body instanceof FormData
   const res = await fetch(`${BASE}${path}`, {
-    method: 'POST',
+    method: metodo,
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'levai' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    // Com FormData o navegador monta o Content-Type (multipart com boundary) sozinho.
+    headers: formulario
+      ? { 'X-Requested-With': 'levai' }
+      : { 'Content-Type': 'application/json', 'X-Requested-With': 'levai' },
+    body: body === undefined ? undefined : formulario ? body : JSON.stringify(body),
   })
   if (!res.ok) await falha(res)
   return res.status === 204 ? (undefined as T) : res.json()
 }
+
+const post = <T>(path: string, body?: unknown) => escrever<T>('POST', path, body)
+const put = <T>(path: string, body?: unknown) => escrever<T>('PUT', path, body)
 
 export const api = {
   getVehicles: () => get<Vehicle[]>('/vehicles'),
@@ -84,9 +99,134 @@ export const auth = {
     }
   },
   login: (email: string, password: string) => post<Me>('/v1/auth/login', { email, password }),
-  register: (name: string, email: string, password: string, role: Exclude<Role, 'operacao'>) =>
-    post<Me>('/v1/auth/register', { name, email, password, role }),
+  register: (
+    name: string,
+    email: string,
+    password: string,
+    role: Exclude<Role, 'operacao'>,
+    loja?: { cnpj: string; companyName: string },
+  ) =>
+    post<Me>('/v1/auth/register', {
+      name,
+      email,
+      password,
+      role,
+      customerKind: loja ? 'loja' : 'pessoa',
+      cnpj: loja?.cnpj,
+      companyName: loja?.companyName,
+    }),
   logout: () => post<void>('/v1/auth/logout'),
+  addCustomerProfile: (loja?: { cnpj: string; companyName: string }) =>
+    post<Me>('/v1/customer/profile', {
+      customerKind: loja ? 'loja' : 'pessoa',
+      cnpj: loja?.cnpj,
+      companyName: loja?.companyName,
+    }),
+  addDriverProfile: () => post<Me>('/v1/driver/profile'),
+  sendPhoneCode: (phone: string) =>
+    post<{ sentTo: string; expiresInMinutes: number; demoCode?: string }>('/v1/auth/phone/send', {
+      phone,
+    }),
+  verifyPhoneCode: (code: string) => post<Me>('/v1/auth/phone/verify', { code }),
+}
+
+/** O que o servidor recebe para cotar: endereços sem os campos que só a tela usa. */
+function enderecoParaApi(a: Address) {
+  return {
+    cep: a.cep || null,
+    street: a.street,
+    number: a.number,
+    complement: a.complement || null,
+    district: a.district || null,
+    city: a.city,
+    state: a.state,
+    latitude: a.latitude,
+    longitude: a.longitude,
+    placeType: a.placeType,
+    floor: a.placeType === 'predio' ? a.floor : 0,
+    hasElevator: a.placeType === 'predio' ? a.hasElevator : false,
+  }
+}
+
+export interface PedidoDeCotacao {
+  pickup: Address
+  dropoff: Address
+  items: CargoLine[]
+  category: string | null
+  helper: boolean
+  fragile: boolean
+  declaredValueCents: number
+}
+
+export interface Cartao {
+  number: string
+  holderName: string
+  holderCpf: string
+  expMonth: number
+  expYear: number
+  cvv: string
+}
+
+export const pedidos = {
+  cep: (cep: string) =>
+    get<{ cep: string; street: string; district: string; city: string; state: string }>(
+      `/v1/geo/cep/${encodeURIComponent(cep)}`,
+    ),
+  buscarEndereco: (q: string) =>
+    get<{ latitude: number; longitude: number; label: string }>(
+      `/v1/geo/search?q=${encodeURIComponent(q)}`,
+    ),
+  cotar: (p: PedidoDeCotacao) =>
+    post<QuoteResponse>('/v1/quotes', {
+      pickup: enderecoParaApi(p.pickup),
+      dropoff: enderecoParaApi(p.dropoff),
+      items: p.items,
+      category: p.category,
+      helper: p.helper,
+      fragile: p.fragile,
+      declaredValueCents: p.declaredValueCents,
+    }),
+  pedir: (
+    quoteId: string,
+    quoteToken: string,
+    pagamento: { method: 'cartao'; card: Cartao } | { method: 'pix' },
+    fotos: File[],
+  ) => {
+    const form = new FormData()
+    form.append('data', JSON.stringify({ quoteId, quoteToken, payment: pagamento }))
+    fotos.forEach((f) => form.append('photos', f))
+    return post<Freight>('/v1/freights', form)
+  },
+  meus: () => get<Freight[]>('/v1/freights'),
+  frete: (id: string) => get<Freight>(`/v1/freights/${id}`),
+  cancelar: (id: string) => post<Freight>(`/v1/freights/${id}/cancel`),
+  exemplos: () => get<PriceExamples>('/v1/catalog/examples'),
+}
+
+export const motoristas = {
+  opcoes: () => get<OnboardingOptions>('/v1/driver/onboarding/options'),
+  cadastro: () => get<DriverOnboarding>('/v1/driver/onboarding'),
+  dadosPessoais: (d: { cpf: string; birthDate: string; city: string }) =>
+    put<DriverOnboarding>('/v1/driver/onboarding/personal', d),
+  cnh: (d: { number: string; category: string; expiresOn: string; hasEar: boolean }) =>
+    put<DriverOnboarding>('/v1/driver/onboarding/license', d),
+  veiculo: (d: { category: string; plate: string; model: string; year: number }) =>
+    put<DriverOnboarding>('/v1/driver/onboarding/vehicle', d),
+  repasse: (pixKey: string) => put<DriverOnboarding>('/v1/driver/onboarding/payout', { pixKey }),
+  documento: (tipo: string, arquivo: File) => {
+    const form = new FormData()
+    form.append('file', arquivo)
+    return post<DriverOnboarding>(`/v1/driver/onboarding/documents/${tipo}`, form)
+  },
+  enviar: () => post<DriverOnboarding>('/v1/driver/onboarding/submit'),
+  fila: () => get<DriverInQueue[]>('/v1/operations/drivers'),
+  urlDocumento: (userId: string, docId: string) =>
+    `${BASE}/v1/operations/drivers/${userId}/documents/${docId}`,
+  analisar: (userId: string, decision: 'aprovar' | 'corrigir' | 'recusar', note?: string) =>
+    post<{ userId: string; status: string }>(`/v1/operations/drivers/${userId}/review`, {
+      decision,
+      note,
+    }),
 }
 
 export const marketplace = {

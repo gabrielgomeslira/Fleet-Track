@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { auth } from './api'
-import { AREA_DO_PAPEL, AuthContext, useAuth } from './sessao'
+import { AREA_DO_PAPEL, AuthContext, temPapel, useAuth } from './sessao'
 import type { Me, Role } from './types'
 
 /** Guarda a sessão da pessoa (cookie HttpOnly no servidor; aqui só quem ela é e o papel). */
@@ -35,8 +35,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const cadastrar = useCallback(
-    async (nome: string, email: string, senha: string, papel: 'cliente' | 'motorista') => {
-      const eu = await auth.register(nome, email, senha, papel)
+    async (
+      nome: string,
+      email: string,
+      senha: string,
+      papel: 'cliente' | 'motorista',
+      loja?: { cnpj: string; companyName: string },
+    ) => {
+      const eu = await auth.register(nome, email, senha, papel, loja)
       setUsuario(eu)
       return eu
     },
@@ -51,9 +57,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const atualizar = useCallback((eu: Me) => setUsuario(eu), [])
+
   const valor = useMemo(
-    () => ({ usuario, carregando, entrar, cadastrar, sair }),
-    [usuario, carregando, entrar, cadastrar, sair],
+    () => ({ usuario, carregando, entrar, cadastrar, sair, atualizar }),
+    [usuario, carregando, entrar, cadastrar, sair, atualizar],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }
@@ -73,7 +81,7 @@ export function RequireRole({ papel, children }: { papel: Role; children: ReactN
     const voltar = encodeURIComponent(local.pathname + local.search)
     return <Navigate to={`/entrar?voltar=${voltar}`} replace />
   }
-  if (usuario.role !== papel) {
+  if (!temPapel(usuario, papel)) {
     return <Navigate to={AREA_DO_PAPEL[usuario.role]} replace />
   }
   return <>{children}</>

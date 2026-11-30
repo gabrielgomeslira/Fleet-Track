@@ -69,7 +69,13 @@ export interface Me {
   id: string
   name: string
   email: string
+  /** Papel principal (a área aberta por padrão). */
   role: Role
+  /** Todos os perfis da conta: cliente e motorista podem se somar. */
+  roles: Role[]
+  phone: string | null
+  phoneVerified: boolean
+  customerKind: 'pessoa' | 'loja' | null
 }
 
 export interface VehicleCategory {
@@ -117,9 +123,11 @@ export interface CustomerOverview {
   name: string
 }
 
+export type DriverStatus = 'rascunho' | 'em_analise' | 'precisa_corrigir' | 'aprovado' | 'recusado'
+
 export interface DriverOverview {
   name: string
-  status: 'pendente' | 'aprovado' | 'recusado'
+  status: DriverStatus
   online: boolean
   vehicles: { id: string; category: string; plate: string; model: string }[]
 }
@@ -129,4 +137,144 @@ export interface OperationsOverview {
   drivers: number
   driversPending: number
   operators: number
+}
+
+// ---- Pedido (revisão 3) ----
+
+export type PlaceType = 'casa' | 'predio' | 'loja' | 'galpao'
+
+export interface Address {
+  cep: string
+  street: string
+  number: string
+  complement: string
+  district: string
+  city: string
+  state: string
+  latitude: number | null
+  longitude: number | null
+  placeType: PlaceType
+  floor: number
+  hasElevator: boolean
+  /** O cliente conferiu o pino no mapa. */
+  pinConfirmed: boolean
+}
+
+export interface CargoLine {
+  slug: string
+  quantity: number
+  description?: string
+  lengthCm?: number
+  widthCm?: number
+  heightCm?: number
+  weightKg?: number
+}
+
+export interface PriceBreakdown {
+  baseCents: number
+  distanceCents: number
+  subtotalCents: number
+  surgeTenths: number
+  surgedCents: number
+  helperCents: number
+  floorsCents: number
+  totalCents: number
+  platformFeeCents: number
+  driverNetCents: number
+}
+
+export interface QuoteResult {
+  accepted: boolean
+  refusalReason: string | null
+  minCategorySlug: string | null
+  categorySlug: string | null
+  helperRequired: boolean
+  helper: boolean
+  totalWeightKg: number
+  totalVolumeLiters: number
+  maxItemLengthCm: number
+  distanceKm: number
+  floorsWithoutElevator: number
+  price: PriceBreakdown | null
+}
+
+export interface QuoteResponse {
+  id: string
+  token: string
+  expiresAt: string
+  result: QuoteResult
+}
+
+export interface Freight {
+  id: string
+  status: 'buscando_motorista' | 'sem_motorista' | 'cancelado_cliente'
+  createdAt: string
+  cancelledAt: string | null
+  categorySlug: string
+  helper: boolean
+  fragile: boolean
+  declaredValueCents: number
+  distanceMeters: number
+  totalCents: number
+  deliveryCode: string
+  pickup: Address
+  dropoff: Address
+  items: CargoLine[]
+  quote: QuoteResult
+  payment: {
+    method: 'cartao' | 'pix'
+    status: string
+    amountCents: number
+    cardBrand: string | null
+    cardLast4: string | null
+  } | null
+  photoCount: number
+}
+
+export interface PriceExample {
+  description: string
+  distanceKm: number
+  category: string
+  helper: boolean
+  price: PriceBreakdown
+}
+
+export interface PriceExamples {
+  customer: PriceExample
+  store: PriceExample
+  driver: PriceExample
+}
+
+// ---- Cadastro do motorista (revisão 3) ----
+
+export interface DriverOnboarding {
+  status: DriverStatus
+  reviewNote: string | null
+  submittedAt: string | null
+  personal: { cpf: string | null; birthDate: string | null; city: string | null }
+  license: {
+    number: string | null
+    category: string | null
+    expiresOn: string | null
+    hasEar: boolean
+  }
+  vehicle: { category: string; plate: string; model: string; year: number | null } | null
+  payout: { hasPixKey: boolean }
+  documents: { id: string; kind: string; contentType: string; sizeBytes: number }[]
+  missing: string[]
+}
+
+export interface OnboardingOptions {
+  cities: string[]
+  licenseCategories: string[]
+  minimumAge: number
+  maxVehicleAgeYears: number
+  documentKinds: string[]
+}
+
+export interface DriverInQueue {
+  userId: string
+  name: string
+  email: string
+  onboarding: DriverOnboarding
 }
