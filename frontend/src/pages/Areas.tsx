@@ -7,6 +7,7 @@ import type { DriverOverview, DriverStatus, Freight } from '../types'
 import LayoutPublico from './LayoutPublico'
 
 const STATUS_DO_FRETE: Record<Freight['status'], string> = {
+  aguardando_pagamento: 'Aguardando o Pix',
   buscando_motorista: 'Procurando motorista',
   sem_motorista: 'Sem motorista',
   cancelado_cliente: 'Cancelado',

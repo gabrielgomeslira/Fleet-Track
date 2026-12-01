@@ -19,7 +19,7 @@ namespace FleetApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1")]
-public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arquivos arquivos, TimeProvider relogio) : ControllerBase
+public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arquivos arquivos, TimeProvider relogio, IPagamentos pagamentos) : ControllerBase
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -129,7 +129,7 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
     }
 
     /// <summary>
-    /// Cria o frete a partir de uma cotação válida, com o pagamento simulado (cartão reservado ou Pix pago).
+    /// Cria o frete a partir de uma cotação válida, com o pagamento pelo gateway do ambiente (cartão reservado ou Pix a pagar).
     /// Multipart: o campo "data" leva o JSON; os arquivos "photos" são as fotos do item "outro".
     /// </summary>
     [Authorize(Roles = Roles.Customer)]
@@ -194,14 +194,18 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
             ModelState.AddModelError("photos", "Ate 3 fotos.");
         }
 
-        var pagamento = SimularPagamento(pedido.Payment, resultado.Price.TotalCents, agora);
+        var cobranca = Cobrar(pedido.Payment, resultado.Price.TotalCents, agora);
         if (!ModelState.IsValid)
         {
             return ValidationProblem(ModelState);
         }
-        if (pagamento is null)
+        if (cobranca?.Desfecho == Desfecho.Indisponivel)
         {
-            return Problem(statusCode: StatusCodes.Status402PaymentRequired, detail: "Pagamento recusado pelo emissor do cartao (simulado).");
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable, detail: "Pagamento indisponivel no momento. Tente de novo em alguns minutos.");
+        }
+        if (cobranca?.Pagamento is not { } pagamento)
+        {
+            return Problem(statusCode: StatusCodes.Status402PaymentRequired, detail: "Pagamento recusado pelo emissor do cartao.");
         }
 
         var frete = new Freight
@@ -219,7 +223,8 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
             DeclaredValueCents = requisicao.DeclaredValueCents,
             DistanceMeters = (int)Math.Round(resultado.DistanceKm * 1000),
             TotalCents = resultado.Price.TotalCents,
-            Status = FreightStatus.SearchingDriver,
+            // Pix: a busca só começa quando o pagamento entrar.
+            Status = pagamento.Status == PaymentStatus.Pending ? FreightStatus.AwaitingPayment : FreightStatus.SearchingDriver,
             DeliveryCode = RandomNumberGenerator.GetInt32(0, 10_000).ToString("D4"),
             CreatedAt = agora,
             Payment = pagamento,
@@ -249,8 +254,12 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
     public async Task<IActionResult> MyFreights()
     {
         var id = Guid.Parse(usuarios.GetUserId(User)!);
-        var fretes = await db.Freights.AsNoTracking().Include(f => f.Payment)
+        var fretes = await db.Freights.Include(f => f.Payment)
             .Where(f => f.CustomerId == id).OrderByDescending(f => f.CreatedAt).Take(50).ToListAsync();
+        if (fretes.Any(ConferirPix))
+        {
+            await db.SaveChangesAsync();
+        }
         return Ok(fretes.Select(Visao));
     }
 
@@ -258,8 +267,16 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
     [HttpGet("freights/{id:guid}")]
     public async Task<IActionResult> GetFreight(Guid id)
     {
-        var frete = await BuscarDoClienteAsync(id);
-        return frete is null ? Problem(statusCode: StatusCodes.Status404NotFound, detail: "Frete nao encontrado.") : Ok(Visao(frete));
+        var frete = await BuscarDoClienteAsync(id, rastrear: true);
+        if (frete is null)
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Frete nao encontrado.");
+        }
+        if (ConferirPix(frete))
+        {
+            await db.SaveChangesAsync();
+        }
+        return Ok(Visao(frete));
     }
 
     /// <summary>Cancela sem custo enquanto ninguém aceitou: libera a reserva do cartão ou estorna o Pix.</summary>
@@ -272,7 +289,8 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
         {
             return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Frete nao encontrado.");
         }
-        if (frete.Status != FreightStatus.SearchingDriver)
+        ConferirPix(frete);
+        if (frete.Status is not (FreightStatus.SearchingDriver or FreightStatus.AwaitingPayment))
         {
             return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Este frete nao pode mais ser cancelado sem custo.");
         }
@@ -282,7 +300,12 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
         frete.CancelledAt = agora;
         if (frete.Payment is { } pagamento)
         {
-            pagamento.Status = pagamento.Method == PaymentMethod.Pix ? PaymentStatus.Refunded : PaymentStatus.Voided;
+            pagamento.Status = pagamento.Status switch
+            {
+                PaymentStatus.Pending => PaymentStatus.Cancelled,
+                PaymentStatus.Paid => PaymentStatus.Refunded,
+                _ => PaymentStatus.Voided,
+            };
             pagamento.UpdatedAt = agora;
         }
         await db.SaveChangesAsync();
@@ -296,17 +319,24 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
         return rastrear ? await consulta.SingleOrDefaultAsync() : await consulta.AsNoTracking().SingleOrDefaultAsync();
     }
 
-    private Payment? SimularPagamento(PaymentDto pagamento, int valor, DateTime agora)
+    /// <summary>
+    /// Confere os dados do pagamento (formato, validade, CPF) e passa a cobrança ao gateway do ambiente:
+    /// o simulador em dev, um gateway real em prod.
+    /// </summary>
+    private ResultadoDoPagamento? Cobrar(PaymentDto pagamento, int valor, DateTime agora)
     {
         if (!PaymentMethod.All.Contains(pagamento.Method))
         {
             ModelState.AddModelError("payment.method", $"Valores aceitos: {string.Join(", ", PaymentMethod.All)}.");
             return null;
         }
-
+        if (!pagamentos.Disponivel)
+        {
+            return new ResultadoDoPagamento(Desfecho.Indisponivel);
+        }
         if (pagamento.Method == PaymentMethod.Pix)
         {
-            return new Payment { Method = PaymentMethod.Pix, Status = PaymentStatus.Paid, AmountCents = valor, CreatedAt = agora, UpdatedAt = agora };
+            return pagamentos.CobrarPix(valor, agora);
         }
 
         var cartao = pagamento.Card;
@@ -326,17 +356,32 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
         {
             return null;
         }
+        // Nada do número além dos 4 últimos dígitos fica guardado.
+        return pagamentos.ReservarNoCartao(new DadosDoCartao(numero, bandeira!), valor, agora);
+    }
 
-        // Cartão de teste terminado em 0002 simula recusa do emissor. Nada do número além dos 4 últimos fica guardado.
-        if (numero.EndsWith("0002"))
+    /// <summary>Pix pendente que o gateway já confirmou: marca pago e começa a busca. true se mudou.</summary>
+    private bool ConferirPix(Freight frete)
+    {
+        if (frete.Status != FreightStatus.AwaitingPayment || frete.Payment is not { Status: PaymentStatus.Pending } pagamento)
         {
-            return null;
+            return false;
         }
-        return new Payment
+        var agora = relogio.GetUtcNow().UtcDateTime;
+        if (!pagamentos.PixFoiPago(pagamento, agora))
         {
-            Method = PaymentMethod.Card, Status = PaymentStatus.Authorized, AmountCents = valor,
-            CardBrand = bandeira, CardLast4 = numero[^4..], CreatedAt = agora, UpdatedAt = agora,
-        };
+            return false;
+        }
+        MarcarPixPago(frete, agora);
+        return true;
+    }
+
+    /// <summary>Usado também pela barra de dev, que paga o Pix na hora.</summary>
+    internal static void MarcarPixPago(Freight frete, DateTime agora)
+    {
+        frete.Payment!.Status = PaymentStatus.Paid;
+        frete.Payment.UpdatedAt = agora;
+        frete.Status = FreightStatus.SearchingDriver;
     }
 
     private void ValidarEndereco(AddressDto endereco, string campo)
@@ -371,7 +416,12 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
         Dropoff = JsonSerializer.Deserialize<JsonElement>(f.DropoffJson),
         Items = JsonSerializer.Deserialize<JsonElement>(f.ItemsJson),
         Quote = JsonSerializer.Deserialize<JsonElement>(f.BreakdownJson),
-        Payment = f.Payment is null ? null : new { f.Payment.Method, f.Payment.Status, f.Payment.AmountCents, f.Payment.CardBrand, f.Payment.CardLast4 },
+        Payment = f.Payment is null ? null : new
+        {
+            f.Payment.Method, f.Payment.Status, f.Payment.AmountCents, f.Payment.CardBrand, f.Payment.CardLast4,
+            PixCode = f.Payment.Status == PaymentStatus.Pending ? f.Payment.PixCode : null,
+            PixExpiresAt = f.Payment.Status == PaymentStatus.Pending ? f.Payment.PixExpiresAt : null,
+        },
         PhotoCount = f.Photos.Count,
     };
 }

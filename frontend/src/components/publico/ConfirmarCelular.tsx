@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError, auth } from '../../api'
 import { mascararCelular, soDigitos } from '../../pedido/mascaras'
 import type { Me } from '../../types'
 import { FormObrigatorio } from './Obrigatorios'
+import { EVENTO_PREENCHER_CODIGO, avisarCodigoSms, escutar } from '../../dev/eventos'
 
 /**
  * Confirma o celular com um código de 6 dígitos. No estudo o SMS é simulado: o código volta na
@@ -12,9 +13,17 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
   const [celular, setCelular] = useState('')
   const [codigo, setCodigo] = useState('')
   const [enviadoPara, setEnviadoPara] = useState<string | null>(null)
-  const [codigoDemo, setCodigoDemo] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+
+  // Dev: a barra de dev pode preencher o código simulado.
+  useEffect(
+    () =>
+      escutar(EVENTO_PREENCHER_CODIGO, (c) => {
+        if (c) setCodigo(c)
+      }),
+    [],
+  )
 
   async function enviar() {
     setErro(null)
@@ -26,7 +35,7 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
     try {
       const r = await auth.sendPhoneCode(soDigitos(celular))
       setEnviadoPara(r.sentTo)
-      setCodigoDemo(r.demoCode ?? null)
+      if (r.demoCode) avisarCodigoSms(r.demoCode)
       setCodigo('')
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível mandar o código agora.')
@@ -84,11 +93,6 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
     <FormObrigatorio className="lv-subform" aoEnviar={conferir}>
       <h2>Digite o código</h2>
       <p>Mandamos 6 dígitos para {enviadoPara}. O código vale 10 minutos.</p>
-      {codigoDemo && (
-        <p className="lv-demo" role="note">
-          SMS simulado neste projeto de estudo. Seu código: <strong>{codigoDemo}</strong>
-        </p>
-      )}
       <label className="lv-campo" htmlFor="codigo">
         <span>Código</span>
         <input

@@ -21,6 +21,7 @@ vi.mock('./components/FleetMap', () => ({
 }))
 
 vi.mock('./api', () => ({
+  configuracao: vi.fn().mockResolvedValue({ ambiente: 'prod', contas: [], senha: null }),
   api: {
     getVehicles: vi.fn(),
     getDeliveries: vi.fn(),

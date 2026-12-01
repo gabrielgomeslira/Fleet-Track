@@ -24,6 +24,8 @@ services:
     environment:
       ConnectionStrings__Default: ${CONNECTION_STRING}
       # Sem valor padrao "true": ausente = desligado (seguro para producao).
+      # dev = SMS e pagamento simulados e barra de dev no site; prod (padrão) = provedores reais.
+      LEVAI_AMBIENTE: ${LEVAI_AMBIENTE:-prod}
       FLEET_DEMO_MODE: ${FLEET_DEMO_MODE:-false}
       LEVAI_ADMIN_EMAIL: ${LEVAI_ADMIN_EMAIL-}
       LEVAI_ADMIN_PASSWORD: ${LEVAI_ADMIN_PASSWORD-}

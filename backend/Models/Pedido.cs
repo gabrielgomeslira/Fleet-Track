@@ -54,6 +54,8 @@ public class Quote
 /// <summary>Situações do frete. A fase 1 completa as do despacho e da entrega.</summary>
 public static class FreightStatus
 {
+    /// <summary>Pix gerado, esperando o pagamento; a busca só começa depois dele.</summary>
+    public const string AwaitingPayment = "aguardando_pagamento";
     public const string SearchingDriver = "buscando_motorista";
     public const string NoDriver = "sem_motorista";
     public const string CancelledByCustomer = "cancelado_cliente";
@@ -112,15 +114,19 @@ public static class PaymentStatus
 {
     /// <summary>Cartão: valor reservado, cobrado na entrega.</summary>
     public const string Authorized = "reservado";
-    /// <summary>Pix: pago no pedido.</summary>
+    /// <summary>Pix: cobrança gerada, ainda não paga.</summary>
+    public const string Pending = "pendente";
+    /// <summary>Pix: pago.</summary>
     public const string Paid = "pago";
+    /// <summary>Pix: cobrança cancelada antes de ser paga.</summary>
+    public const string Cancelled = "cancelado";
     /// <summary>Cartão: reserva liberada sem cobrança.</summary>
     public const string Voided = "liberado";
     /// <summary>Pix: valor devolvido.</summary>
     public const string Refunded = "estornado";
 }
 
-/// <summary>Pagamento simulado do frete. Do cartão, guarda só a bandeira e os 4 últimos dígitos.</summary>
+/// <summary>Pagamento do frete. Do cartão, guarda só a bandeira e os 4 últimos dígitos.</summary>
 public class Payment
 {
     public Guid Id { get; set; }
@@ -130,6 +136,9 @@ public class Payment
     public int AmountCents { get; set; }
     public string? CardBrand { get; set; }
     public string? CardLast4 { get; set; }
+    /// <summary>Pix: código copia e cola e até quando vale.</summary>
+    public string? PixCode { get; set; }
+    public DateTime? PixExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 

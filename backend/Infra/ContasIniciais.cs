@@ -30,6 +30,9 @@ public static class ContasIniciais
         ("operacao@demo.levai", "Operação da Demo", Roles.Operations),
     ];
 
+    public static string SenhaDemo(IConfiguration configuracao) =>
+        configuracao[VariavelSenhaDemo] is { Length: > 0 } s ? s : SenhaDemoPadrao;
+
     public static async Task GarantirAsync(IServiceProvider servicos, IConfiguration configuracao, bool modoDemo, ILogger log)
     {
         var papeis = servicos.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
@@ -54,7 +57,7 @@ public static class ContasIniciais
 
         if (modoDemo)
         {
-            var senhaDemo = configuracao[VariavelSenhaDemo] is { Length: > 0 } s ? s : SenhaDemoPadrao;
+            var senhaDemo = SenhaDemo(configuracao);
             var criadas = 0;
             foreach (var (emailDemo, nome, papel) in ContasDemo)
             {

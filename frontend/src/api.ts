@@ -166,6 +166,22 @@ export interface Cartao {
   cvv: string
 }
 
+export interface Configuracao {
+  ambiente: 'dev' | 'prod'
+  contas: { email: string; papel: string }[]
+  senha: string | null
+}
+
+/** Ambiente da API: o site é o mesmo em dev e prod; só a barra de dev depende disto. */
+export async function configuracao(): Promise<Configuracao> {
+  const c = await get<Partial<Configuracao>>('/v1/config')
+  return {
+    ambiente: c.ambiente === 'dev' ? 'dev' : 'prod',
+    contas: c.contas ?? [],
+    senha: c.senha ?? null,
+  }
+}
+
 export const pedidos = {
   cep: (cep: string) =>
     get<{ cep: string; street: string; district: string; city: string; state: string }>(
@@ -199,6 +215,8 @@ export const pedidos = {
   meus: () => get<Freight[]>('/v1/freights'),
   frete: (id: string) => get<Freight>(`/v1/freights/${id}`),
   cancelar: (id: string) => post<Freight>(`/v1/freights/${id}/cancel`),
+  /** Só existe em dev (a barra de dev); em prod responde 404. */
+  pagarPixEmDev: (id: string) => post<void>(`/v1/dev/freights/${id}/pix-paid`),
 }
 
 export const motoristas = {
