@@ -122,7 +122,7 @@ export function AreaMotorista() {
                 <strong>
                   {dados.status === 'rascunho'
                     ? 'Termine o cadastro para começar a rodar.'
-                    : 'A operação pediu uma correção no seu cadastro.'}
+                    : 'Nossa equipe pediu uma correção no seu cadastro.'}
                 </strong>
                 <span>São 6 etapas; o que você já salvou continua lá.</span>
                 <Link to="/motoristas/cadastro" className="lv-botao" viewTransition>

@@ -251,7 +251,7 @@ export default function Home() {
             <ul>
               <li>Vê distância, carga e ganho antes de aceitar</li>
               <li>Repasse por Pix depois da entrega</li>
-              <li>Cadastro conferido pela operação</li>
+              <li>Cadastro conferido pela nossa equipe</li>
             </ul>
             <Link to="/motoristas" viewTransition>
               Ver como funciona →

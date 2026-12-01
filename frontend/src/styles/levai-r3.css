@@ -2184,3 +2184,23 @@
     transform: none;
   }
 }
+
+/* Página de créditos */
+.lv-creditos h2 {
+  margin: 24px 0 8px;
+  font-size: 1.125rem;
+}
+
+.lv-creditos ul {
+  padding-left: 20px;
+  color: var(--lv-tinta-suave);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lv-creditos a,
+.lv-rodape-nota a {
+  color: var(--lv-marca);
+  font-weight: 600;
+}

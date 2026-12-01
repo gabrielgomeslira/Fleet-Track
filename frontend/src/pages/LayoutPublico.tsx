@@ -164,9 +164,7 @@ export default function LayoutPublico({
           </ul>
         </div>
         <p className="lv-rodape-nota">
-          Projeto open source de estudo: pagamentos e SMS são simulados. Fotos do Unsplash (Vitaly
-          Gariev, Rifki Kurniawan, Polina Kuzovkova e Claudio Schwarz), ilustrações do unDraw e
-          ícones do Lucide.
+          © {new Date().getFullYear()} Levaí · <Link to="/creditos">Créditos</Link>
         </p>
       </footer>
       {ctaMovel && (

@@ -97,10 +97,7 @@ export default function MapaPino({
 
   if (semMapa) {
     return (
-      <p className="lv-aviso">
-        Este navegador não mostra o mapa. O ponto foi achado pelo endereço: {latitude.toFixed(5)},{' '}
-        {longitude.toFixed(5)}.
-      </p>
+      <p className="lv-aviso">Não foi possível mostrar o mapa. Confira se o endereço está certo.</p>
     )
   }
 
