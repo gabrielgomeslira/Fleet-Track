@@ -13,7 +13,7 @@ function nomeDoCampo(el: Controle): string {
     el.name
   const grupo = el.closest<HTMLElement>('[data-grupo]')?.dataset.grupo
   // Sigla (UF, CPF, CVV) fica como está; o resto começa minúsculo no meio da frase.
-  const sigla = /^[A-Z]{2,}/.test(rotulo)
+  const sigla = /^[A-Z]{2,}(?![a-z])/.test(rotulo)
   const nome = sigla ? rotulo : rotulo.charAt(0).toLowerCase() + rotulo.slice(1)
   return grupo ? `${nome} da ${grupo}` : nome
 }
