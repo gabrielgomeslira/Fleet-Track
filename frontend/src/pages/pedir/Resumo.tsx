@@ -56,7 +56,7 @@ export default function Resumo() {
 
   function continuar() {
     const pronto = temPapel(usuario, 'cliente') && usuario?.phoneVerified
-    navegar(pronto ? '/pedir/pagamento' : '/pedir/conta', { viewTransition: true })
+    navegar(pronto ? '/pedir/pagamento' : '/pedir/conta')
   }
 
   return (
@@ -146,7 +146,7 @@ export default function Resumo() {
         <button
           type="button"
           className="lv-botao lv-botao--contorno"
-          onClick={() => navegar('/pedir/veiculo', { viewTransition: true })}
+          onClick={() => navegar('/pedir/veiculo')}
         >
           Voltar
         </button>

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { ApiError, auth } from '../../api'
 import { mascararCelular, soDigitos } from '../../pedido/mascaras'
 import type { Me } from '../../types'
+import { FormObrigatorio } from './Obrigatorios'
 
 /**
  * Confirma o celular com um código de 6 dígitos. No estudo o SMS é simulado: o código volta na
@@ -16,8 +16,7 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  async function enviar(evento?: FormEvent) {
-    evento?.preventDefault()
+  async function enviar() {
     setErro(null)
     if (soDigitos(celular).length !== 11) {
       setErro('Informe o celular com DDD, por exemplo (11) 91234-5678.')
@@ -36,8 +35,7 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
     }
   }
 
-  async function conferir(evento: FormEvent) {
-    evento.preventDefault()
+  async function conferir() {
     setErro(null)
     setEnviando(true)
     try {
@@ -51,7 +49,7 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
 
   if (!enviadoPara) {
     return (
-      <form className="lv-subform" onSubmit={enviar} noValidate>
+      <FormObrigatorio className="lv-subform" aoEnviar={enviar}>
         <h2>Confirme seu celular</h2>
         <p>
           O motorista fala com você por ele, e é por ele que avisamos quando o frete for aceito.
@@ -64,6 +62,8 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
             inputMode="tel"
             autoComplete="tel-national"
             placeholder="(11) 91234-5678"
+            required
+            minLength={15}
             value={celular}
             onChange={(e) => setCelular(mascararCelular(e.target.value))}
           />
@@ -76,12 +76,12 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
         <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
           {enviando ? 'Enviando...' : 'Mandar código por SMS'}
         </button>
-      </form>
+      </FormObrigatorio>
     )
   }
 
   return (
-    <form className="lv-subform" onSubmit={conferir} noValidate>
+    <FormObrigatorio className="lv-subform" aoEnviar={conferir}>
       <h2>Digite o código</h2>
       <p>Mandamos 6 dígitos para {enviadoPara}. O código vale 10 minutos.</p>
       {codigoDemo && (
@@ -95,6 +95,8 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
           id="codigo"
           inputMode="numeric"
           autoComplete="one-time-code"
+          required
+          minLength={6}
           maxLength={6}
           className="lv-codigo"
           value={codigo}
@@ -116,6 +118,6 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
       <button type="button" className="lv-link-botao" onClick={() => setEnviadoPara(null)}>
         Trocar o número ou mandar de novo
       </button>
-    </form>
+    </FormObrigatorio>
   )
 }

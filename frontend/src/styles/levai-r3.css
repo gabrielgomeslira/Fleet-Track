@@ -39,16 +39,72 @@
 }
 
 /* Etapa nova desliza da direita */
+/* Troca de etapa: só um deslize curto do miolo, sem sumir. A moldura do pedido fica montada. */
 @keyframes lv-etapa {
   from {
-    opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(10px);
   }
 }
 
 .lv-etapa,
 .lv-etapa-entrar {
-  animation: lv-etapa 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: lv-etapa 150ms ease-out;
+}
+
+/* Esqueleto de carregamento: ocupa o mesmo espaço do conteúdo, para nada pular. */
+@keyframes lv-esqueleto {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.lv-esqueleto {
+  min-height: 64px;
+  border: 0 !important;
+  border-radius: 16px;
+  background: var(--lv-fundo-suave);
+  animation: lv-esqueleto 1.2s ease-in-out infinite;
+}
+
+/* Campos obrigatórios: asterisco no rótulo; vermelho só depois de tentar avançar. */
+.lv-campo:has([required]) > span:first-child::after {
+  content: ' *';
+  color: var(--lv-erro);
+}
+
+.lv-form-tentou .lv-campo input:invalid,
+.lv-form-tentou .lv-campo select:invalid,
+.lv-form-tentou .lv-campo textarea:invalid {
+  border-color: var(--lv-erro);
+  background: #fff6f7;
+}
+
+.lv-form-tentou .lv-campo:has(:invalid)::after {
+  content: 'Obrigatório';
+  color: var(--lv-erro);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.lv-form-tentou .lv-campo:has(:invalid) > span:first-child {
+  color: var(--lv-erro);
+}
+
+.lv-form-tentou .lv-pendente {
+  outline: 2px solid var(--lv-erro);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+.lv-faltas {
+  flex-basis: 100%;
+  order: -1;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fde4e7;
+  color: var(--lv-erro);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 /* Cartões sobem um pouco no hover */
@@ -749,8 +805,10 @@
 
 .lv-acoes-direita {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
   margin-left: auto;
 }
 
@@ -2102,6 +2160,7 @@
 
   .lv-etapa,
   .lv-etapa-entrar,
+  .lv-esqueleto,
   .lv-cartao-form,
   .lv-preco-grande strong,
   .lv-menu-movel.aberto {

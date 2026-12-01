@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { ApiError, pedidos } from '../../api'
 import { formatarCentavos } from '../../formatos'
@@ -16,6 +15,7 @@ import { usePedido } from '../../pedido/rascunho'
 import { useValidade } from '../../pedido/useValidade'
 import { temPapel, useAuth } from '../../sessao'
 import Moldura from './Moldura'
+import { FormObrigatorio, ListaDeFaltas } from '../../components/publico/Obrigatorios'
 
 type Metodo = 'cartao' | 'pix'
 
@@ -57,8 +57,7 @@ export default function Pagamento() {
     return null
   }
 
-  async function aoPagar(evento: FormEvent) {
-    evento.preventDefault()
+  async function aoPagar() {
     setErro(null)
     setAviso(null)
     if (metodo === 'cartao') {
@@ -121,7 +120,7 @@ export default function Pagamento() {
       titulo="Pagamento"
       subtitulo="Pagamento simulado neste projeto de estudo: nenhum valor é cobrado de verdade."
     >
-      <form className="lv-pagamento" onSubmit={aoPagar} noValidate>
+      <FormObrigatorio className="lv-pagamento" aoEnviar={aoPagar}>
         <div
           className="lv-escolha lv-escolha--grande"
           role="radiogroup"
@@ -159,6 +158,7 @@ export default function Pagamento() {
                 id="cartao-numero"
                 inputMode="numeric"
                 autoComplete="cc-number"
+                required
                 placeholder="0000 0000 0000 0000"
                 value={numero}
                 onChange={(e) => setNumero(mascararCartao(e.target.value))}
@@ -169,6 +169,7 @@ export default function Pagamento() {
               <input
                 id="cartao-nome"
                 autoComplete="cc-name"
+                required
                 value={titular}
                 onChange={(e) => setTitular(e.target.value.toUpperCase())}
               />
@@ -180,6 +181,8 @@ export default function Pagamento() {
                   id="cartao-cpf"
                   inputMode="numeric"
                   placeholder="000.000.000-00"
+                  required
+                  minLength={14}
                   value={cpf}
                   onChange={(e) => setCpf(mascararCpf(e.target.value))}
                 />
@@ -190,6 +193,8 @@ export default function Pagamento() {
                   id="cartao-validade"
                   inputMode="numeric"
                   autoComplete="cc-exp"
+                  required
+                  minLength={5}
                   placeholder="MM/AA"
                   value={validade}
                   onChange={(e) => setValidade(mascararValidade(e.target.value))}
@@ -201,6 +206,8 @@ export default function Pagamento() {
                   id="cartao-cvv"
                   inputMode="numeric"
                   autoComplete="cc-csc"
+                  required
+                  minLength={3}
                   maxLength={4}
                   value={cvv}
                   onChange={(e) => setCvv(soDigitos(e.target.value).slice(0, 4))}
@@ -239,17 +246,18 @@ export default function Pagamento() {
           <button
             type="button"
             className="lv-botao lv-botao--contorno"
-            onClick={() => navegar('/pedir/resumo', { viewTransition: true })}
+            onClick={() => navegar('/pedir/resumo')}
           >
             Voltar
           </button>
+          <ListaDeFaltas />
           <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
             {enviando
               ? 'Processando...'
               : `${metodo === 'pix' ? 'Pagar com Pix' : 'Reservar no cartão'} ${formatarCentavos(total)}`}
           </button>
         </div>
-      </form>
+      </FormObrigatorio>
     </Moldura>
   )
 }

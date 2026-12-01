@@ -18,6 +18,7 @@ import Entrar from './pages/Entrar'
 import Cadastro from './pages/Cadastro'
 import { AreaCliente, AreaMotorista } from './pages/Areas'
 import { PedidoProvider } from './pedido/PedidoProvider'
+import { PedidoLayout } from './pages/pedir/Moldura'
 import Enderecos from './pages/pedir/Enderecos'
 import Carga from './pages/pedir/Carga'
 import EscolhaDeVeiculo from './pages/pedir/Veiculo'
@@ -190,13 +191,15 @@ export function Rotas() {
         <Route path="/" element={<Home />} />
         <Route path="/entrar" element={<Entrar />} />
         <Route path="/cadastro" element={<Cadastro />} />
-        <Route path="/pedir" element={<Navigate to="/pedir/enderecos" replace />} />
-        <Route path="/pedir/enderecos" element={<Enderecos />} />
-        <Route path="/pedir/carga" element={<Carga />} />
-        <Route path="/pedir/veiculo" element={<EscolhaDeVeiculo />} />
-        <Route path="/pedir/resumo" element={<Resumo />} />
-        <Route path="/pedir/conta" element={<ContaDoPedido />} />
-        <Route path="/pedir/pagamento" element={<Pagamento />} />
+        <Route path="/pedir" element={<PedidoLayout />}>
+          <Route index element={<Navigate to="/pedir/enderecos" replace />} />
+          <Route path="enderecos" element={<Enderecos />} />
+          <Route path="carga" element={<Carga />} />
+          <Route path="veiculo" element={<EscolhaDeVeiculo />} />
+          <Route path="resumo" element={<Resumo />} />
+          <Route path="conta" element={<ContaDoPedido />} />
+          <Route path="pagamento" element={<Pagamento />} />
+        </Route>
         <Route
           path="/frete/:id"
           element={

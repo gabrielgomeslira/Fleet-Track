@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, auth, motoristas } from '../../api'
 import FormConta from '../../components/publico/FormConta'
@@ -8,6 +8,7 @@ import { useCatalogo } from '../../pedido/useCatalogo'
 import { temPapel, useAuth } from '../../sessao'
 import type { DriverOnboarding, OnboardingOptions } from '../../types'
 import LayoutPublico from '../LayoutPublico'
+import { FormObrigatorio, ListaDeFaltas } from '../../components/publico/Obrigatorios'
 
 const ETAPAS = ['Conta', 'Dados pessoais', 'CNH', 'Veículo', 'Pix', 'Revisão'] as const
 
@@ -133,8 +134,7 @@ function FormEtapa({
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
 
-  async function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
+  async function aoEnviar() {
     setErro(null)
     setSalvando(true)
     try {
@@ -154,7 +154,7 @@ function FormEtapa({
   }
 
   return (
-    <form className="lv-subform" onSubmit={aoEnviar} noValidate>
+    <FormObrigatorio className="lv-subform" aoEnviar={aoEnviar}>
       {children}
       {erro && (
         <p className="lv-erro" role="alert">
@@ -170,6 +170,7 @@ function FormEtapa({
           <span />
         )}
         <div className="lv-acoes-direita">
+          <ListaDeFaltas />
           {podePular && (
             <button type="button" className="lv-link-botao" onClick={aoPular}>
               Manter o que já salvei
@@ -180,7 +181,7 @@ function FormEtapa({
           </button>
         </div>
       </div>
-    </form>
+    </FormObrigatorio>
   )
 }
 
@@ -386,6 +387,7 @@ export default function CadastroMotorista() {
                       <span>CPF</span>
                       <input
                         id="mot-cpf"
+                        required
                         inputMode="numeric"
                         placeholder="000.000.000-00"
                         value={cpf}
@@ -396,6 +398,7 @@ export default function CadastroMotorista() {
                       <span>Nascimento</span>
                       <input
                         id="mot-nascimento"
+                        required
                         type="date"
                         value={nascimento}
                         onChange={(e) => setNascimento(e.target.value)}
@@ -438,6 +441,7 @@ export default function CadastroMotorista() {
                       <span>Número da CNH</span>
                       <input
                         id="mot-cnh"
+                        required
                         inputMode="numeric"
                         maxLength={11}
                         placeholder={cadastro.license.number ?? ''}
@@ -463,6 +467,7 @@ export default function CadastroMotorista() {
                       <span>Validade</span>
                       <input
                         id="mot-validade"
+                        required
                         type="date"
                         value={cnh.expiresOn}
                         onChange={(e) => setCnh({ ...cnh, expiresOn: e.target.value })}
@@ -531,6 +536,7 @@ export default function CadastroMotorista() {
                       <span>Placa</span>
                       <input
                         id="mot-placa"
+                        required
                         placeholder="ABC1D23"
                         value={veiculo.plate}
                         onChange={(e) =>
@@ -542,6 +548,7 @@ export default function CadastroMotorista() {
                       <span>Modelo</span>
                       <input
                         id="mot-modelo"
+                        required
                         placeholder="Ex.: Fiat Fiorino"
                         maxLength={100}
                         value={veiculo.model}
@@ -552,6 +559,7 @@ export default function CadastroMotorista() {
                       <span>Ano</span>
                       <input
                         id="mot-ano"
+                        required
                         type="number"
                         min={anoAtual - (opcoes?.maxVehicleAgeYears ?? 15)}
                         max={anoAtual + 1}
@@ -589,6 +597,7 @@ export default function CadastroMotorista() {
                     <span>Chave Pix (seu CPF)</span>
                     <input
                       id="mot-pix"
+                      required
                       inputMode="numeric"
                       placeholder="000.000.000-00"
                       value={pix}
