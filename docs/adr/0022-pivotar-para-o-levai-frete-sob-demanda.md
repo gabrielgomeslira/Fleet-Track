@@ -12,7 +12,7 @@ Altera: o escopo do produto em todos os ADRs; não revoga nenhuma decisão técn
   3. a carga é descrita por um catálogo de itens; medidas só no item "outro";
   4. a foto é obrigatória só no item "outro" e na coleta (tirada pelo motorista);
   5. o preço é fechado antes da viagem, então a distância pela rua (OSRM) entra na fase 2, não na 3.
-- A base técnica atual serve quase toda: .NET 10, EF Core com migrações, PostgreSQL, jobs com advisory lock, telemetria com retenção, mapa MapLibre, modo demo, design system ORRERY (ADR-0021), testes com Postgres real.
+- A base técnica atual serve quase toda: .NET 10, EF Core com migrações, PostgreSQL, jobs com advisory lock, telemetria com retenção, mapa MapLibre, modo demo, design system próprio (ADR-0021), testes com Postgres real.
 
 ## Alternativas
 | Opção | Prós | Contras | Custo de reverter |
@@ -48,4 +48,4 @@ Na fase 0:
 - Decisões pendentes:
   - Renomear o repositório no GitHub (ação do dono).
   - Renomear o projeto `FleetApi` e as variáveis `FLEET_*`.
-  - Cor de marca própria do Levaí ou o violeta do ORRERY.
+  - Cor de marca nova para o Levaí ou o azul Signal do ADR-0021.

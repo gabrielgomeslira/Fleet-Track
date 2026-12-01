@@ -96,7 +96,7 @@ describe('Estilo do Mapa (T-93 / ADR-0016 itens 3 e 4; DS §6)', () => {
     })
   })
 
-  describe('Temas ORRERY Escuro e Claro (ADR-0021)', () => {
+  describe('Temas escuro e claro (ADR-0021)', () => {
     it('os dois temas geram estilos válidos com cores diferentes em conformidade com o DS §6.1', () => {
       const estiloEscuro = estiloMapa(MAP_TOKENS_DARK, configValida)
       const estiloClaro = estiloMapa(MAP_TOKENS_LIGHT, configValida)

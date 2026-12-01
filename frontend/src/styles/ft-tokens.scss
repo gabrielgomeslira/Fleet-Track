@@ -1,8 +1,8 @@
-// Identidade ORRERY (ADR-0021): Midnight, Platinum e um ponto de Signal.
+// Identidade visual (ADR-0021): Midnight, Platinum e um ponto de Signal.
 // Marca: Midnight #0a1020 · Navy ink #1b2540 · Platinum #e9ecf2 · Steel #b7c0d6 · Signal #4a5be0.
 // Os mapas abaixo sobrescrevem os temas Carbon g100 (escuro) e g10 (claro) em carbon.scss.
 
-$ft-orrery-dark: (
+$ft-tema-escuro: (
   background: #0a1020,
   background-hover: #131b30,
   background-active: #1b2540,
@@ -50,7 +50,7 @@ $ft-orrery-dark: (
   button-primary-active: #3241b8,
 );
 
-$ft-orrery-light: (
+$ft-tema-claro: (
   background: #eef1f6,
   background-hover: #e4e8f0,
   background-active: #d5dae5,

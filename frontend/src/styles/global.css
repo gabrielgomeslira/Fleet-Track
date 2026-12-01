@@ -1,4 +1,4 @@
-/* Layout e superfícies FleetTrack na identidade ORRERY (ADR-0021).
+/* Layout e superfícies na identidade visual do ADR-0021.
    Cores, raios e fontes vêm de ft-tokens.scss e legacy-aliases.css. */
 
 * {
@@ -282,7 +282,7 @@ body {
   margin-left: 8px;
 }
 
-/* Regras legadas .badge.* substituídas por StatusBadge (chips ORRERY) */
+/* Regras legadas .badge.* substituídas por StatusBadge (chips em pílula) */
 .badge.em_rota {
   background: var(--ft-chip-info-bg);
   color: var(--ft-chip-info-text);
