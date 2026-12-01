@@ -136,8 +136,8 @@ function FormEndereco({
             }}
           />
         </label>
-        <p className="lv-campo-dica">
-          {buscandoCep ? 'Buscando o CEP...' : 'Com o CEP, a rua e a cidade vêm sozinhas.'}
+        <p className="lv-campo-dica" aria-live="polite">
+          {buscandoCep ? 'Buscando o endereço...' : ''}
         </p>
       </div>
       <div className="lv-campos lv-campos--rua">
@@ -310,7 +310,7 @@ export default function Enderecos() {
     <Moldura
       etapa={0}
       titulo="De onde e para onde?"
-      subtitulo="Comece pelo CEP. Depois confira o ponto exato no mapa: é para lá que o motorista vai."
+      subtitulo="Confira o ponto no mapa: é ali que o motorista vai parar."
     >
       <FormObrigatorio aoEnviar={() => navegar('/pedir/carga')} conferirExtra={pinosFaltando}>
         <div className="lv-enderecos">

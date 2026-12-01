@@ -49,7 +49,7 @@ const SITUACAO: Record<string, { titulo: string; texto: string }> = {
   em_analise: {
     titulo: 'Cadastro em análise',
     texto:
-      'A operação está conferindo seus dados e documentos. Você recebe a resposta aqui, em geral em até 2 dias úteis.',
+      'Nossa equipe está conferindo seus dados e documentos. Você recebe a resposta aqui, em geral em até 2 dias úteis.',
   },
   aprovado: {
     titulo: 'Cadastro aprovado',
@@ -357,7 +357,7 @@ export default function CadastroMotorista() {
             <>
               {cadastro.status === 'precisa_corrigir' && cadastro.reviewNote && (
                 <p className="lv-aviso-forte" role="status">
-                  A operação pediu uma correção: {cadastro.reviewNote}
+                  Nossa equipe pediu uma correção: {cadastro.reviewNote}
                 </p>
               )}
 
@@ -633,7 +633,7 @@ export default function CadastroMotorista() {
                     </>
                   ) : (
                     <p className="lv-etapa-sub">
-                      Tudo preenchido. A operação confere e responde por aqui.
+                      Tudo preenchido. Nossa equipe confere e responde por aqui.
                     </p>
                   )}
                   <dl className="lv-revisao">

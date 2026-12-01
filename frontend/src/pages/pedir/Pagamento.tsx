@@ -118,7 +118,7 @@ export default function Pagamento() {
     <Moldura
       etapa={5}
       titulo="Pagamento"
-      subtitulo="Pagamento simulado neste projeto de estudo: nenhum valor é cobrado de verdade."
+      subtitulo="Escolha como pagar. No cartão, o valor só é cobrado na entrega."
     >
       <FormObrigatorio className="lv-pagamento" aoEnviar={aoPagar}>
         <div
@@ -221,8 +221,8 @@ export default function Pagamento() {
         ) : (
           <div className="lv-pix">
             <p>
-              Ao confirmar, o Pix é dado como pago (simulado) e a busca pelo motorista começa na
-              hora.
+              O pagamento é confirmado na hora. Se nenhum motorista aceitar, o valor volta para
+              você.
             </p>
           </div>
         )}

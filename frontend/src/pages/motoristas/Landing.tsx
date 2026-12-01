@@ -78,7 +78,7 @@ export default function Landing() {
           O que você precisa
         </h2>
         <p className="lv-subtitulo-secao">
-          A operação confere cada cadastro antes de liberar os fretes. É o que dá segurança para
+          Nossa equipe confere cada cadastro antes de liberar os fretes. É o que dá segurança para
           quem pede e para quem leva.
         </p>
         <Revelar className="lv-requisitos">

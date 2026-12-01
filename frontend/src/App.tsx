@@ -16,6 +16,7 @@ import { useAuth } from './sessao'
 import Home from './pages/Home'
 import Entrar from './pages/Entrar'
 import Cadastro from './pages/Cadastro'
+import Creditos from './pages/Creditos'
 import { AreaCliente, AreaMotorista } from './pages/Areas'
 import { PedidoProvider } from './pedido/PedidoProvider'
 import { PedidoLayout } from './pages/pedir/Moldura'
@@ -191,6 +192,7 @@ export function Rotas() {
         <Route path="/" element={<Home />} />
         <Route path="/entrar" element={<Entrar />} />
         <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/creditos" element={<Creditos />} />
         <Route path="/pedir" element={<PedidoLayout />}>
           <Route index element={<Navigate to="/pedir/enderecos" replace />} />
           <Route path="enderecos" element={<Enderecos />} />

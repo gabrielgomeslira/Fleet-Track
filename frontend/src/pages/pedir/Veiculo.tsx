@@ -59,7 +59,7 @@ export default function Veiculo() {
     <Moldura
       etapa={2}
       titulo="Veículo e preço"
-      subtitulo="Pelo peso, volume e tamanho da carga, o Levaí indica o menor veículo que serve. Você pode subir de categoria."
+      subtitulo="Já indicamos o veículo certo para a sua carga. Se preferir, escolha um maior."
     >
       {erro && (
         <p className="lv-erro" role="alert">
@@ -74,10 +74,7 @@ export default function Veiculo() {
       )}
       {resultado && (
         <p className="lv-carga-resumo">
-          {resultado.totalWeightKg.toLocaleString('pt-BR')} kg ·{' '}
-          {resultado.totalVolumeLiters.toLocaleString('pt-BR')} L com folga · maior item{' '}
-          {(resultado.maxItemLengthCm / 100).toLocaleString('pt-BR')} m ·{' '}
-          {resultado.distanceKm.toLocaleString('pt-BR')} km estimados
+          Distância aproximada: {resultado.distanceKm.toLocaleString('pt-BR')} km
         </p>
       )}
       <ul className="lv-opcoes-veiculo">
@@ -140,8 +137,8 @@ export default function Veiculo() {
             <strong>{formatarCentavos(preco.totalCents)}</strong>
             <small>
               {preco.surgeTenths > 10
-                ? `Inclui demanda alta agora (${(preco.surgeTenths / 10).toLocaleString('pt-BR')}x).`
-                : 'Sem acréscimo de demanda agora.'}
+                ? 'Preço mais alto agora: muita procura na região.'
+                : 'Valor fechado: não muda depois.'}
             </small>
           </>
         )}

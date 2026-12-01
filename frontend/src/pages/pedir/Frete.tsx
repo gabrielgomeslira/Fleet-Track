@@ -14,7 +14,7 @@ const TITULO: Record<Freight['status'], string> = {
   cancelado_cliente: 'Frete cancelado',
 }
 
-/** Busca do motorista: anéis de hexágonos crescendo a partir da coleta, como a busca por H3. */
+/** Animação enquanto ninguém aceita (no lugar do mapa, quando ele não pode ser mostrado). */
 function AnimacaoBusca() {
   return (
     <svg className="lv-busca-hex" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
@@ -108,10 +108,7 @@ export default function Frete() {
               {frete.status === 'buscando_motorista' && <AnimacaoBusca />}
               <h1 aria-live="polite">{TITULO[frete.status]}</h1>
               {frete.status === 'buscando_motorista' && (
-                <p>
-                  O pedido foi para os motoristas livres perto da coleta. A busca vai abrindo em
-                  anéis até alguém aceitar. Pode fechar esta página: o frete continua na sua área.
-                </p>
+                <p>Avisamos assim que um motorista aceitar.</p>
               )}
               {frete.status === 'sem_motorista' && (
                 <p>
