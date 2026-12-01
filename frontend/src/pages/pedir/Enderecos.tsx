@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError, pedidos } from '../../api'
 import { enderecoPronto, usePedido } from '../../pedido/rascunho'
+import { FormObrigatorio, ListaDeFaltas } from '../../components/publico/Obrigatorios'
 import { mascararCep, soDigitos } from '../../pedido/mascaras'
 import type { Address, PlaceType } from '../../types'
 import Moldura from './Moldura'
@@ -110,7 +111,10 @@ function FormEndereco({
   const pronto = enderecoPronto(endereco)
 
   return (
-    <fieldset className={`lv-endereco${pronto ? ' lv-endereco--pronto' : ''}`}>
+    <fieldset
+      className={`lv-endereco${pronto ? ' lv-endereco--pronto' : ''}`}
+      data-grupo={titulo.toLowerCase()}
+    >
       <legend>
         <span className="lv-endereco-marca" style={{ background: cor }} aria-hidden="true" />
         {titulo}
@@ -142,6 +146,7 @@ function FormEndereco({
           <input
             id={id('street')}
             autoComplete="address-line1"
+            required
             value={endereco.street}
             onChange={(e) => mudar({ street: e.target.value }, true)}
           />
@@ -151,6 +156,7 @@ function FormEndereco({
           <input
             id={id('number')}
             inputMode="numeric"
+            required
             value={endereco.number}
             onChange={(e) => mudar({ number: e.target.value }, true)}
           />
@@ -180,6 +186,7 @@ function FormEndereco({
             <input
               id={id('city')}
               autoComplete="address-level2"
+              required
               value={endereco.city}
               onChange={(e) => mudar({ city: e.target.value }, true)}
             />
@@ -189,7 +196,9 @@ function FormEndereco({
             <input
               id={id('state')}
               maxLength={2}
+              pattern="[A-Za-z]{2}"
               autoComplete="address-level1"
+              required
               value={endereco.state}
               onChange={(e) => mudar({ state: e.target.value.toUpperCase() }, true)}
             />
@@ -247,15 +256,15 @@ function FormEndereco({
       {endereco.latitude === null || endereco.longitude === null ? (
         <button
           type="button"
-          className="lv-botao lv-botao--contorno"
+          className="lv-botao lv-botao--contorno lv-pendente"
           onClick={localizar}
           disabled={localizando}
         >
           {localizando ? 'Procurando...' : 'Achar no mapa'}
         </button>
       ) : (
-        <div className="lv-endereco-mapa">
-          <Suspense fallback={<p className="lv-aviso">Abrindo o mapa...</p>}>
+        <div className={`lv-endereco-mapa${endereco.pinConfirmed ? '' : ' lv-pendente'}`}>
+          <Suspense fallback={<div className="lv-mapa-pino-mapa lv-esqueleto" />}>
             <MapaPino
               latitude={endereco.latitude}
               longitude={endereco.longitude}
@@ -283,7 +292,19 @@ function FormEndereco({
 export default function Enderecos() {
   const { rascunho, alterar } = usePedido()
   const navegar = useNavigate()
-  const prontos = enderecoPronto(rascunho.pickup) && enderecoPronto(rascunho.dropoff)
+
+  // O que não é campo do formulário: achar o ponto no mapa e confirmá-lo.
+  function pinosFaltando() {
+    const faltas: string[] = []
+    for (const [nome, a] of [
+      ['coleta', rascunho.pickup],
+      ['entrega', rascunho.dropoff],
+    ] as const) {
+      if (a.latitude === null) faltas.push(`achar o ponto da ${nome} no mapa`)
+      else if (!a.pinConfirmed) faltas.push(`confirmar o ponto da ${nome}`)
+    }
+    return faltas
+  }
 
   return (
     <Moldura
@@ -291,35 +312,32 @@ export default function Enderecos() {
       titulo="De onde e para onde?"
       subtitulo="Comece pelo CEP. Depois confira o ponto exato no mapa: é para lá que o motorista vai."
     >
-      <div className="lv-enderecos">
-        <FormEndereco
-          qual="pickup"
-          titulo="Coleta"
-          cor="#4A5BE0"
-          endereco={rascunho.pickup}
-          buscaInicial={rascunho.busca.pickup}
-          aoMudar={(pickup) => alterar({ pickup, quote: null })}
-        />
-        <FormEndereco
-          qual="dropoff"
-          titulo="Entrega"
-          cor="#FF8A3D"
-          endereco={rascunho.dropoff}
-          buscaInicial={rascunho.busca.dropoff}
-          aoMudar={(dropoff) => alterar({ dropoff, quote: null })}
-        />
-      </div>
-      <div className="lv-etapa-acoes">
-        <span />
-        <button
-          type="button"
-          className="lv-botao lv-botao--grande"
-          disabled={!prontos}
-          onClick={() => navegar('/pedir/carga', { viewTransition: true })}
-        >
-          Continuar para a carga
-        </button>
-      </div>
+      <FormObrigatorio aoEnviar={() => navegar('/pedir/carga')} conferirExtra={pinosFaltando}>
+        <div className="lv-enderecos">
+          <FormEndereco
+            qual="pickup"
+            titulo="Coleta"
+            cor="#4A5BE0"
+            endereco={rascunho.pickup}
+            buscaInicial={rascunho.busca.pickup}
+            aoMudar={(pickup) => alterar({ pickup, quote: null })}
+          />
+          <FormEndereco
+            qual="dropoff"
+            titulo="Entrega"
+            cor="#FF8A3D"
+            endereco={rascunho.dropoff}
+            buscaInicial={rascunho.busca.dropoff}
+            aoMudar={(dropoff) => alterar({ dropoff, quote: null })}
+          />
+        </div>
+        <div className="lv-etapa-acoes">
+          <ListaDeFaltas />
+          <button type="submit" className="lv-botao lv-botao--grande">
+            Continuar para a carga
+          </button>
+        </div>
+      </FormObrigatorio>
     </Moldura>
   )
 }

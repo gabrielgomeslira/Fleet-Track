@@ -151,7 +151,7 @@ export default function Veiculo() {
         <button
           type="button"
           className="lv-botao lv-botao--contorno"
-          onClick={() => navegar('/pedir/carga', { viewTransition: true })}
+          onClick={() => navegar('/pedir/carga')}
         >
           Voltar
         </button>
@@ -159,7 +159,7 @@ export default function Veiculo() {
           type="button"
           className="lv-botao lv-botao--grande"
           disabled={!preco || cotando}
-          onClick={() => navegar('/pedir/resumo', { viewTransition: true })}
+          onClick={() => navegar('/pedir/resumo')}
         >
           Revisar o pedido
         </button>

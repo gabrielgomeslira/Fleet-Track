@@ -265,10 +265,58 @@ describe('Pedido sem login até o fim (revisão 3)', () => {
 
     render(<App />)
     await user.type(await screen.findByLabelText(/número do cartão/i), '4111111111111112')
+    await user.type(screen.getByLabelText(/nome no cartão/i), 'Ana Souza')
+    await user.type(screen.getByLabelText(/cpf do titular/i), '52998224725')
+    await user.type(screen.getByLabelText(/validade/i), '1230')
+    await user.type(screen.getByLabelText(/cvv/i), '123')
     await user.click(screen.getByRole('button', { name: /reservar no cartão/i }))
 
     expect(await screen.findByText(/confira o número do cartão/i)).toBeDefined()
     expect(pedidos.pedir).not.toHaveBeenCalled()
+  })
+
+  it('o botão de pagar não fica bloqueado: sem os dados, mostra em vermelho o que falta', async () => {
+    vi.mocked(auth.me).mockResolvedValue(cliente)
+    localStorage.setItem(CHAVE_DO_RASCUNHO, JSON.stringify(rascunhoCompleto()))
+    window.history.pushState({}, '', '/pedir/pagamento')
+    const user = userEvent.setup()
+
+    render(<App />)
+    await user.click(await screen.findByRole('button', { name: /reservar no cartão/i }))
+
+    const faltas = await screen.findByRole('alert')
+    expect(faltas.textContent).toMatch(/número do cartão/i)
+    expect(faltas.textContent).toMatch(/cvv/i)
+    expect(screen.getByLabelText(/número do cartão/i).getAttribute('aria-invalid')).toBe('true')
+    expect(pedidos.pedir).not.toHaveBeenCalled()
+  })
+
+  it('nos endereços, avançar sem o número mostra o campo certo em vermelho', async () => {
+    vi.mocked(auth.me).mockResolvedValue(null)
+    const r = rascunhoCompleto()
+    localStorage.setItem(
+      CHAVE_DO_RASCUNHO,
+      JSON.stringify({ ...r, pickup: { ...r.pickup, number: '' }, quote: null }),
+    )
+    window.history.pushState({}, '', '/pedir/enderecos')
+    const user = userEvent.setup()
+
+    render(<App />)
+    const continuar = await screen.findByRole('button', { name: /continuar para a carga/i })
+    expect((continuar as HTMLButtonElement).disabled).toBe(false)
+    await user.click(continuar)
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/número da coleta/i)
+    const numeros = screen.getAllByLabelText(/número/i)
+    expect(numeros[0].getAttribute('aria-invalid')).toBe('true')
+    expect(numeros[1].getAttribute('aria-invalid')).toBeNull()
+    expect(window.location.pathname).toBe('/pedir/enderecos')
+
+    // Mudar o número muda o lugar: o ponto do mapa precisa ser achado de novo, e a lista diz isso.
+    await user.type(numeros[0], '100')
+    await user.click(continuar)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/achar o ponto da coleta/i)
+    expect(numeros[0].getAttribute('aria-invalid')).toBeNull()
   })
 })
 

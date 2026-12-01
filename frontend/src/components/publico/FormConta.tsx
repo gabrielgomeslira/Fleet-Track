@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { ApiError } from '../../api'
 import { mascararCnpj, soDigitos } from '../../pedido/mascaras'
 import { useAuth } from '../../sessao'
 import type { Me } from '../../types'
+import { FormObrigatorio, ListaDeFaltas } from './Obrigatorios'
 
 const SENHA_MINIMA = 12
 
@@ -35,8 +35,7 @@ export default function FormConta({
   const [enviando, setEnviando] = useState(false)
   const loja = papel === 'cliente' && tipo === 'loja'
 
-  async function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
+  async function aoEnviar() {
     setErro(null)
     setErrosCampo({})
     if (aba === 'criar') {
@@ -83,7 +82,7 @@ export default function FormConta({
     ) : null
 
   return (
-    <form className="lv-subform" onSubmit={aoEnviar} noValidate>
+    <FormObrigatorio className="lv-subform" aoEnviar={aoEnviar}>
       <div className="lv-abas" role="tablist" aria-label="Conta">
         <button
           type="button"
@@ -135,6 +134,7 @@ export default function FormConta({
           <input
             id="conta-nome"
             autoComplete="name"
+            required
             value={nome}
             onChange={(e) => setNome(e.target.value)}
           />
@@ -148,6 +148,7 @@ export default function FormConta({
             <input
               id="conta-empresa"
               autoComplete="organization"
+              required
               value={empresa}
               onChange={(e) => setEmpresa(e.target.value)}
             />
@@ -159,6 +160,8 @@ export default function FormConta({
               id="conta-cnpj"
               inputMode="numeric"
               placeholder="00.000.000/0000-00"
+              required
+              minLength={18}
               value={cnpj}
               onChange={(e) => setCnpj(mascararCnpj(e.target.value))}
             />
@@ -171,6 +174,7 @@ export default function FormConta({
         <input
           id="conta-email"
           type="email"
+          required
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -184,6 +188,8 @@ export default function FormConta({
           id="conta-senha"
           type="password"
           autoComplete={aba === 'criar' ? 'new-password' : 'current-password'}
+          required
+          minLength={aba === 'criar' ? SENHA_MINIMA : undefined}
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
           aria-describedby={errosCampo.password ? 'erro-password' : undefined}
@@ -195,6 +201,7 @@ export default function FormConta({
           {erro}
         </p>
       )}
+      <ListaDeFaltas />
       <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
         {enviando
           ? 'Um momento...'
@@ -202,6 +209,6 @@ export default function FormConta({
             ? 'Criar conta e continuar'
             : 'Entrar e continuar'}
       </button>
-    </form>
+    </FormObrigatorio>
   )
 }
