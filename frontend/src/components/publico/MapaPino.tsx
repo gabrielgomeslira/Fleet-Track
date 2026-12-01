@@ -5,17 +5,9 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { estiloMapa, MAP_TOKENS_LIGHT } from '../mapa/estiloMapa'
 import { carregarConfigMapa, type MapaConfig } from '../mapa/configMapa'
 import { CreditoMapa } from '../mapa/CreditoMapa'
+import { webGlDisponivel } from './webgl'
 
 setWorkerUrl(workerUrl)
-
-function webGlDisponivel(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 /**
  * Mapa pequeno com um pino arrastável: o cliente confere (e corrige) o ponto exato do endereço.
