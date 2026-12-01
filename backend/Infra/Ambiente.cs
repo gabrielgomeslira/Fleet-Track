@@ -1,4 +1,3 @@
-using FleetApi.Data;
 
 namespace FleetApi.Infra;
 
@@ -24,7 +23,7 @@ public static class Ambiente
     /// </summary>
     public static void Conferir(IConfiguration configuracao)
     {
-        if (SeedDemonstracao.Habilitado(configuracao) && !EhDev(configuracao))
+        if (ModoDemo.Habilitado(configuracao) && !EhDev(configuracao))
         {
             throw new ConfiguracaoInvalidaException(
                 $"FLEET_DEMO_MODE=true exige {Variavel}=dev: os dados de exemplo criam contas com senha conhecida.");

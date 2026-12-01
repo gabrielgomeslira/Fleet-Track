@@ -26,7 +26,7 @@ public class ConfigController(IConfiguration configuracao, AppDbContext db, User
         }
 
         // Em dev a barra lista as contas de teste; com o modo demo desligado, elas nem existem.
-        var demo = SeedDemonstracao.Habilitado(configuracao);
+        var demo = ModoDemo.Habilitado(configuracao);
         return Ok(new
         {
             Ambiente = Ambiente.Dev,
