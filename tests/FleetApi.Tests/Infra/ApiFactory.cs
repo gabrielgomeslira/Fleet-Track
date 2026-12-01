@@ -1,4 +1,3 @@
-using FleetApi.Jobs;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,9 +10,6 @@ namespace FleetApi.Tests.Infra;
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
-    /// <summary>Chave so dos testes: com "true", o <see cref="ExpurgoJob"/> continua registrado.</summary>
-    public const string MantemExpurgo = "TESTE_MANTER_EXPURGO";
-
     public const string PadraoConexao = "Host=localhost;Port=5432;Database=fleet_test;Username=postgres";
 
     /// <summary>Pasta das fotos enviadas nos testes, uma por execução.</summary>
@@ -27,8 +23,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", ConexaoDeTeste);
-        // Os testes criam os proprios dados; o seed e o job da subida so entram nos testes que ligam o
-        // modo demo. Fixar "false" evita que um FLEET_DEMO_MODE do ambiente de quem roda interfira.
+        // Os testes criam os proprios dados; as contas e motoristas de exemplo so entram nos testes que
+        // ligam o modo demo. Fixar "false" evita que um FLEET_DEMO_MODE do ambiente de quem roda interfira.
         builder.UseSetting("FLEET_DEMO_MODE", "false");
 
         // Levaí: sem limite apertado nas rotas públicas (os testes fazem muitas cotações do mesmo "IP"),
@@ -41,23 +37,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             servicos.AddHttpClient(FleetApi.Controllers.GeoController.ClienteViaCep).ConfigurePrimaryHttpMessageHandler(() => new ServicosDeEnderecoFalsos());
             servicos.AddHttpClient(FleetApi.Controllers.GeoController.ClientePhoton).ConfigurePrimaryHttpMessageHandler(() => new ServicosDeEnderecoFalsos());
-        });
-
-        // O expurgo roda na subida e apagaria a telemetria que os testes datam de proposito no passado.
-        // Fica de fora, salvo no teste que pede (MantemExpurgo) para provar a ligacao na subida.
-        builder.ConfigureServices((contexto, servicos) =>
-        {
-            if (contexto.Configuration[MantemExpurgo] == "true")
-            {
-                return;
-            }
-
-            foreach (var servico in servicos
-                         .Where(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(ExpurgoJob))
-                         .ToList())
-            {
-                servicos.Remove(servico);
-            }
         });
     }
 }

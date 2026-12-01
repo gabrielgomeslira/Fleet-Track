@@ -246,63 +246,6 @@ namespace FleetApi.Migrations
                     b.ToTable("customer_profiles", (string)null);
                 });
 
-            modelBuilder.Entity("FleetApi.Models.Delivery", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("NOW()");
-
-                    b.Property<DateTime?>("DeliveredAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("delivered_at");
-
-                    b.Property<string>("Destination")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("destination");
-
-                    b.Property<string>("Origin")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("origin");
-
-                    b.Property<string>("RoutePath")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("route_path");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status")
-                        .HasDefaultValueSql("'pendente'");
-
-                    b.Property<Guid>("VehicleId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("vehicle_id");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("VehicleId");
-
-                    b.HasIndex("CreatedAt", "Id")
-                        .IsDescending();
-
-                    b.HasIndex("Status", "CreatedAt")
-                        .IsDescending(false, true);
-
-                    b.ToTable("deliveries", (string)null);
-                });
-
             modelBuilder.Entity("FleetApi.Models.Driver", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -887,48 +830,6 @@ namespace FleetApi.Migrations
                     b.ToTable("quotes", (string)null);
                 });
 
-            modelBuilder.Entity("FleetApi.Models.TelemetryRecord", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<int?>("FuelLevel")
-                        .HasColumnType("integer")
-                        .HasColumnName("fuel_level");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("latitude");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("longitude");
-
-                    b.Property<DateTime>("RecordedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("recorded_at")
-                        .HasDefaultValueSql("NOW()");
-
-                    b.Property<double?>("Speed")
-                        .HasColumnType("double precision")
-                        .HasColumnName("speed");
-
-                    b.Property<Guid>("VehicleId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("vehicle_id");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("VehicleId", "RecordedAt")
-                        .IsUnique()
-                        .IsDescending(false, true);
-
-                    b.ToTable("telemetry_records", (string)null);
-                });
-
             modelBuilder.Entity("FleetApi.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1018,76 +919,6 @@ namespace FleetApi.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("users", (string)null);
-                });
-
-            modelBuilder.Entity("FleetApi.Models.Vehicle", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<string>("DriverName")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)")
-                        .HasColumnName("driver_name");
-
-                    b.Property<int?>("FuelLevel")
-                        .HasColumnType("integer")
-                        .HasColumnName("fuel_level");
-
-                    b.Property<DateTime?>("LastSignalAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_signal_at");
-
-                    b.Property<double?>("Latitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("latitude");
-
-                    b.Property<double?>("Longitude")
-                        .HasColumnType("double precision")
-                        .HasColumnName("longitude");
-
-                    b.Property<string>("Model")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("model");
-
-                    b.Property<string>("Plate")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasColumnName("plate");
-
-                    b.Property<double?>("Speed")
-                        .HasColumnType("double precision")
-                        .HasColumnName("speed");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status")
-                        .HasDefaultValueSql("'parado'");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at")
-                        .HasDefaultValueSql("NOW()");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Plate", "Id");
-
-                    b.ToTable("vehicles", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_vehicles_posicao_com_sinal", "latitude IS NULL OR last_signal_at IS NOT NULL");
-
-                            t.HasCheckConstraint("ck_vehicles_posicao_completa", "(latitude IS NULL) = (longitude IS NULL)");
-                        });
                 });
 
             modelBuilder.Entity("FleetApi.Models.VehicleCategory", b =>
@@ -1373,17 +1204,6 @@ namespace FleetApi.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("FleetApi.Models.Delivery", b =>
-                {
-                    b.HasOne("FleetApi.Models.Vehicle", "Vehicle")
-                        .WithMany("Deliveries")
-                        .HasForeignKey("VehicleId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Vehicle");
-                });
-
             modelBuilder.Entity("FleetApi.Models.Driver", b =>
                 {
                     b.HasOne("FleetApi.Models.User", "User")
@@ -1487,17 +1307,6 @@ namespace FleetApi.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
-            modelBuilder.Entity("FleetApi.Models.TelemetryRecord", b =>
-                {
-                    b.HasOne("FleetApi.Models.Vehicle", "Vehicle")
-                        .WithMany("TelemetryRecords")
-                        .HasForeignKey("VehicleId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
-                    b.Navigation("Vehicle");
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -1561,13 +1370,6 @@ namespace FleetApi.Migrations
                     b.Navigation("Payment");
 
                     b.Navigation("Photos");
-                });
-
-            modelBuilder.Entity("FleetApi.Models.Vehicle", b =>
-                {
-                    b.Navigation("Deliveries");
-
-                    b.Navigation("TelemetryRecords");
                 });
 #pragma warning restore 612, 618
         }

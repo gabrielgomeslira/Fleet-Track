@@ -17,7 +17,7 @@ public sealed class DbFixture : IAsyncLifetime
     /// </summary>
     private static readonly string[] Tabelas =
     [
-        "telemetry_records", "deliveries", "vehicles", "freight_photos", "payments", "freights", "quotes",
+        "freight_photos", "payments", "freights", "quotes",
         "phone_verifications", "customer_profiles", "driver_documents", "driver_vehicles", "drivers",
         "user_roles", "user_claims", "user_logins", "user_tokens", "users",
     ];

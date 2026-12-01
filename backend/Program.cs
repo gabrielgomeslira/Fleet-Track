@@ -1,7 +1,6 @@
 using FleetApi.Controllers;
 using FleetApi.Data;
 using FleetApi.Infra;
-using FleetApi.Jobs;
 using FleetApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -22,17 +21,7 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
         ConexaoBanco.Resolver(sp.GetRequiredService<IConfiguration>()),
         npgsql => npgsql.EnableRetryOnFailure(maxRetryCount: 3)));
 
-// Simulação da frota e seed: só no modo demo (FLEET_DEMO_MODE=true; padrão false). Fora dele o job
-// nem é registrado, então nenhuma posição é alterada, e nada é semeado (ADR-0007).
 builder.Services.AddSingleton(TimeProvider.System);
-if (SimulacaoJob.Habilitado(builder.Configuration))
-{
-    builder.Services.AddHostedService<SimulacaoJob>();
-}
-
-// Expurgo da telemetria (H-12): roda em qualquer modo. No demo preserva o último registro de cada veículo.
-builder.Services.AddSingleton(sp => Retencao.Resolver(sp.GetRequiredService<IConfiguration>()));
-builder.Services.AddHostedService<ExpurgoJob>();
 
 // Contas de pessoas e papéis do Levaí (ADR-0022).
 builder.Services.AdicionarAutenticacao();
@@ -66,18 +55,11 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Falha cedo: sem a configuração do banco ou com a retenção inválida a API nem começa a escutar.
+// Falha cedo: sem a configuração do banco, ou com dados de exemplo fora de dev, a API nem começa a escutar.
 try
 {
     ConexaoBanco.Resolver(app.Configuration);
-    var retencao = Retencao.Resolver(app.Configuration);
     Ambiente.Conferir(app.Configuration);
-    if (retencao.AbaixoDoPiso)
-    {
-        app.Logger.LogWarning(
-            "{Variavel} abaixo do piso de {Piso} h: a janela de 2 h da pagina do veiculo ficara sem dados.",
-            Retencao.Variavel, Retencao.Piso.TotalHours);
-    }
 }
 catch (ConfiguracaoInvalidaException erro)
 {
@@ -95,16 +77,11 @@ try
     var db = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
 
-    if (!somenteMigrar && SeedDemonstracao.Habilitado(app.Configuration))
-    {
-        await SeedDemonstracao.ExecutarAsync(db);
-    }
-
     if (!somenteMigrar)
     {
         await ContasIniciais.GarantirAsync(
-            escopo.ServiceProvider, app.Configuration, SeedDemonstracao.Habilitado(app.Configuration), app.Logger);
-        if (SeedDemonstracao.Habilitado(app.Configuration))
+            escopo.ServiceProvider, app.Configuration, ModoDemo.Habilitado(app.Configuration), app.Logger);
+        if (ModoDemo.Habilitado(app.Configuration))
         {
             await SeedLevai.GarantirAsync(
                 escopo.ServiceProvider.GetRequiredService<UserManager<User>>(), db,
