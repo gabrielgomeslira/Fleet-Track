@@ -6,6 +6,7 @@ import './styles/carbon.scss'
 import './styles/legacy-aliases.css'
 import './styles/global.css'
 import './styles/levai-r3.css'
+import './styles/painel.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

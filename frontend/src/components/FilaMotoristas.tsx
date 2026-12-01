@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, motoristas } from '../api'
 import type { DriverInQueue } from '../types'
+import { CATEGORIA } from '../pages/operacao/rotulos'
 
 const DOCUMENTO: Record<string, string> = {
   cnh_frente: 'CNH (frente)',
@@ -73,7 +74,7 @@ function Cartao({ m, aoDecidir }: { m: DriverInQueue; aoDecidir: () => void }) {
           <dt>Veículo</dt>
           <dd>
             {c.vehicle
-              ? `${c.vehicle.category} · ${c.vehicle.model} · ${c.vehicle.plate} · ${c.vehicle.year}`
+              ? `${CATEGORIA[c.vehicle.category] ?? c.vehicle.category} · ${c.vehicle.model} · ${c.vehicle.plate} · ${c.vehicle.year}`
               : '—'}
           </dd>
         </div>
@@ -156,10 +157,8 @@ export default function FilaMotoristas() {
 
   return (
     <>
-      <h1>Cadastros de motorista</h1>
-      <p className="subtitle">Confira os dados e as fotos antes de liberar os fretes.</p>
       {erro && <p className="fila-erro">Não foi possível carregar a fila.</p>}
-      {!fila && !erro && <p className="subtitle">Carregando...</p>}
+      {!fila && !erro && <div className="lv-painel-esqueleto" aria-hidden="true" />}
       {fila?.length === 0 && <p className="fila-vazia">Nenhum cadastro esperando análise.</p>}
       <div className="fila">
         {fila?.map((m) => (

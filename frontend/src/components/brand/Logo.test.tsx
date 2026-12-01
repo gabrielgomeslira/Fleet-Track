@@ -113,8 +113,8 @@ describe('Identidade Visual Levaí: Logo e Símbolo (T-76 / DS 3.2 §1.1)', () =
     const logo = screen.getByRole('img', { name: 'Levaí' })
     expect(logo).toBeDefined()
 
-    // A sidebar tem o link de veículos que ainda usa o ícone Truck, mas a logo contém o componente Logo
-    const logoContainer = logo.closest('.logo')
+    // A marca fica no topo da barra lateral do painel, com o rótulo "Operação".
+    const logoContainer = logo.closest('.lv-painel-marca')
     expect(logoContainer).not.toBeNull()
   })
 

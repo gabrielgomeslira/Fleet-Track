@@ -136,7 +136,42 @@ export interface OperationsOverview {
   customers: number
   drivers: number
   driversPending: number
+  driversOnline: number
   operators: number
+  freights: {
+    today: number
+    todayValueCents: number
+    cancelledToday: number
+    searching: number
+    awaitingPayment: number
+    noDriver: number
+  }
+}
+
+/** Frete na lista do painel de operação. */
+export interface FreightNaOperacao {
+  id: string
+  status: Freight['status']
+  createdAt: string
+  categorySlug: string
+  helper: boolean
+  totalCents: number
+  distanceMeters: number
+  customer: string
+  pickup: string
+  dropoff: string
+  payment: { method: 'cartao' | 'pix'; status: string } | null
+}
+
+export interface ClienteNaOperacao {
+  id: string
+  name: string
+  email: string
+  createdAt: string
+  phoneVerified: boolean
+  kind: 'pessoa' | 'loja'
+  companyName: string | null
+  freights: number
 }
 
 // ---- Pedido (revisão 3) ----
@@ -279,5 +314,6 @@ export interface DriverInQueue {
   userId: string
   name: string
   email: string
+  online?: boolean
   onboarding: DriverOnboarding
 }

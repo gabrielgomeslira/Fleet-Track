@@ -35,9 +35,9 @@ describe('Configuração do Mapa (T-93 / ADR-0016 itens 2 e 5)', () => {
     })
 
     it('isValidGlyphsUrl aceita templates de glifos HTTPS com placeholders {fontstack} e {range}', () => {
-      expect(
-        isValidGlyphsUrl('https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'),
-      ).toBe(true)
+      expect(isValidGlyphsUrl('https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf')).toBe(
+        true,
+      )
       expect(isValidGlyphsUrl('http://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf')).toBe(
         false,
       )
@@ -47,7 +47,9 @@ describe('Configuração do Mapa (T-93 / ADR-0016 itens 2 e 5)', () => {
     it('isValidGlyphsUrl rejeita templates sem os placeholders obrigatórios, com credenciais ou com variáveis ${...}', () => {
       expect(isValidGlyphsUrl('https://tiles.openfreemap.org/fonts/{fontstack}.pbf')).toBe(false)
       expect(isValidGlyphsUrl('https://tiles.openfreemap.org/fonts/{range}.pbf')).toBe(false)
-      expect(isValidGlyphsUrl('https://tiles.openfreemap.org/fonts/${fontstack}/${range}.pbf')).toBe(false)
+      expect(
+        isValidGlyphsUrl('https://tiles.openfreemap.org/fonts/${fontstack}/${range}.pbf'),
+      ).toBe(false)
       expect(
         isValidGlyphsUrl('https://user:pass@tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'),
       ).toBe(false)
@@ -56,7 +58,8 @@ describe('Configuração do Mapa (T-93 / ADR-0016 itens 2 e 5)', () => {
 
   describe('Sanitização de Créditos do Mapa (SEC-01)', () => {
     it('preserva pares com links HTTPS válidos', () => {
-      const input = 'OpenFreeMap|https://openfreemap.org;© OpenMapTiles|https://www.openmaptiles.org/'
+      const input =
+        'OpenFreeMap|https://openfreemap.org;© OpenMapTiles|https://www.openmaptiles.org/'
       expect(sanitizarCreditoMapa(input)).toBe(input)
     })
 
@@ -221,9 +224,7 @@ describe('Configuração do Mapa (T-93 / ADR-0016 itens 2 e 5)', () => {
 
       expect(config.desligado).toBe(false)
       expect(config.tilejsonUrl).toBe('https://tiles.openfreemap.org/planet')
-      expect(config.glyphsUrl).toBe(
-        'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-      )
+      expect(config.glyphsUrl).toBe('https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf')
       expect(config.styleUrl).toBe('')
       expect(config.credit).toBe(
         'OpenFreeMap|https://openfreemap.org;© OpenMapTiles|https://www.openmaptiles.org/',
