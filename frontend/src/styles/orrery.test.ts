@@ -90,17 +90,10 @@ describe('Identidade ORRERY (ADR-0021)', () => {
   it('nenhum arquivo de estilo ou componente guarda o teal nem o azul legado', () => {
     const arquivos = [
       'src/App.tsx',
-      'src/components/DeliveriesPage.tsx',
-      'src/components/DeliveryChart.tsx',
-      'src/components/FleetMap.tsx',
       'src/components/Sidebar.tsx',
-      'src/components/StatsCards.tsx',
-      'src/components/StatusChart.tsx',
-      'src/components/TelemetryPage.tsx',
-      'src/components/VehiclesPage.tsx',
-      'src/components/mapa/MarcadorVeiculo.ts',
       'src/components/mapa/estiloMapa.ts',
-      'src/theme/useThemeTokens.ts',
+      'src/styles/painel.css',
+      'src/styles/levai-r3.css',
       'src/styles/carbon.scss',
       'src/styles/ft-tokens.scss',
       'src/styles/global.css',
@@ -125,11 +118,6 @@ describe('Identidade ORRERY (ADR-0021)', () => {
     expect(css).toMatch(/\.filter-btn\.active\s*\{[^}]*color:\s*var\(--ft-nav-active-text\);/)
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/)
     expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--cds-focus\)/)
-  })
-
-  it('StatsCards guarda o Signal para um único card de destaque', () => {
-    const conteudo = ler('src/components/StatsCards.tsx')
-    expect(conteudo.match(/destaque: true/g)).toHaveLength(1)
   })
 
   it('overrides.scss mantém texto do botão primário pelos tokens --ft-text-on-interactive', () => {

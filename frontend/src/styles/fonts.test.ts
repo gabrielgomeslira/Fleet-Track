@@ -55,13 +55,9 @@ describe('Configuração de fontes (ADR-0006, ADR-0021)', () => {
 
   it('nenhum componente referencia IBM Plex Sans', () => {
     const arquivos = [
-      'src/components/charts/ChartTooltip.tsx',
-      'src/components/StatusChart.tsx',
-      'src/components/DeliveryChart.tsx',
-      'src/components/TelemetryPage.tsx',
-      'src/components/FleetMap.tsx',
-      'src/components/mapa/MarcadorVeiculo.ts',
       'src/components/brand/Logo.tsx',
+      'src/components/Sidebar.tsx',
+      'src/pages/operacao/Painel.tsx',
       'src/styles/map-theme.scss',
     ]
     for (const rel of arquivos) {

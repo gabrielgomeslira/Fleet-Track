@@ -40,7 +40,11 @@ export function isValidGlyphsUrl(url: unknown): boolean {
   if (typeof url !== 'string') return false
   const trimmed = url.trim()
   if (!trimmed.startsWith('https://')) return false
-  if (!trimmed.includes('{fontstack}') || !trimmed.includes('{range}') || /\$\{.*\}/.test(trimmed)) {
+  if (
+    !trimmed.includes('{fontstack}') ||
+    !trimmed.includes('{range}') ||
+    /\$\{.*\}/.test(trimmed)
+  ) {
     return false
   }
   try {
@@ -158,7 +162,7 @@ export function validarConfigMapa(data: unknown): MapaConfig {
  */
 export async function carregarConfigMapa(
   url = '/config/mapa.json',
-  fetcher: typeof fetch = typeof window !== 'undefined' ? window.fetch.bind(window) : fetch
+  fetcher: typeof fetch = typeof window !== 'undefined' ? window.fetch.bind(window) : fetch,
 ): Promise<MapaConfig> {
   try {
     const response = await fetcher(url)

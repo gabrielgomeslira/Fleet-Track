@@ -1,9 +1,4 @@
 import type {
-  Vehicle,
-  Delivery,
-  DashboardStats,
-  TelemetryRecord,
-  VehicleRoute,
   Me,
   Role,
   Catalog,
@@ -15,6 +10,8 @@ import type {
   DriverOnboarding,
   OnboardingOptions,
   DriverInQueue,
+  FreightNaOperacao,
+  ClienteNaOperacao,
   Address,
   CargoLine,
 } from './types'
@@ -74,18 +71,6 @@ async function escrever<T>(metodo: 'POST' | 'PUT', path: string, body?: unknown)
 
 const post = <T>(path: string, body?: unknown) => escrever<T>('POST', path, body)
 const put = <T>(path: string, body?: unknown) => escrever<T>('PUT', path, body)
-
-export const api = {
-  getVehicles: () => get<Vehicle[]>('/vehicles'),
-  getDeliveries: (status?: string) =>
-    get<Delivery[]>(`/deliveries${status ? `?status=${status}` : ''}`),
-  getStats: () => get<DashboardStats>('/dashboard/stats'),
-  getTelemetry: (vehicleId: string) => get<TelemetryRecord[]>(`/telemetry/${vehicleId}`),
-  getRoute: (vehicleId: string, from: string, to: string) =>
-    get<VehicleRoute>(
-      `/telemetry/${vehicleId}/route?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-    ),
-}
 
 export const auth = {
   /** Sessão atual, ou `null` sem sessão (401). */
@@ -236,6 +221,7 @@ export const motoristas = {
   },
   enviar: () => post<DriverOnboarding>('/v1/driver/onboarding/submit'),
   fila: () => get<DriverInQueue[]>('/v1/operations/drivers'),
+  todos: () => get<DriverInQueue[]>('/v1/operations/drivers?status=todos'),
   urlDocumento: (userId: string, docId: string) =>
     `${BASE}/v1/operations/drivers/${userId}/documents/${docId}`,
   analisar: (userId: string, decision: 'aprovar' | 'corrigir' | 'recusar', note?: string) =>
@@ -250,4 +236,13 @@ export const marketplace = {
   customerOverview: () => get<CustomerOverview>('/v1/customer/overview'),
   driverOverview: () => get<DriverOverview>('/v1/driver/overview'),
   operationsOverview: () => get<OperationsOverview>('/v1/operations/overview'),
+}
+
+/** Listas do painel de operação. */
+export const operacao = {
+  fretes: (status?: string) =>
+    get<FreightNaOperacao[]>(
+      `/v1/operations/freights${status ? `?status=${encodeURIComponent(status)}` : ''}`,
+    ),
+  clientes: () => get<ClienteNaOperacao[]>('/v1/operations/customers'),
 }

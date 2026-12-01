@@ -203,17 +203,20 @@ public class MotoristasController(AppDbContext db, UserManager<User> usuarios, A
 
     // ---- Operação ----
 
+    /// <summary>Valor de <c>status</c> que lista todos os motoristas, em qualquer situação.</summary>
+    public const string Todos = "todos";
+
     [Authorize(Roles = Roles.Operations)]
     [HttpGet("operations/drivers")]
     public async Task<IActionResult> Queue([FromQuery] string status = DriverStatus.InReview)
     {
         var motoristas = await db.Drivers.AsNoTracking()
             .Include(d => d.User).Include(d => d.Vehicles).Include(d => d.Documents)
-            .Where(d => d.Status == status)
+            .Where(d => status == Todos || d.Status == status)
             .OrderBy(d => d.SubmittedAt)
-            .Take(100)
+            .Take(200)
             .ToListAsync();
-        return Ok(motoristas.Select(m => new { m.UserId, m.User.Name, m.User.Email, Onboarding = Visao(m) }));
+        return Ok(motoristas.Select(m => new { m.UserId, m.User.Name, m.User.Email, m.Online, Onboarding = Visao(m) }));
     }
 
     [Authorize(Roles = Roles.Operations)]

@@ -4,67 +4,65 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import Sidebar from './Sidebar'
 
-describe('Sidebar component', () => {
-  it('renderiza os links de navegação para todas as rotas principais', () => {
+describe('Barra lateral do painel de operação', () => {
+  it('leva às quatro telas do Levaí', () => {
     render(
       <MemoryRouter initialEntries={['/operacao']}>
         <Sidebar />
       </MemoryRouter>,
     )
 
-    const dashboardLink = screen.getByRole('link', { name: /dashboard/i })
-    const vehiclesLink = screen.getByRole('link', { name: /veículos/i })
-    const deliveriesLink = screen.getByRole('link', { name: /entregas/i })
-    const telemetryLink = screen.getByRole('link', { name: /telemetria/i })
-
-    expect(dashboardLink).toBeDefined()
-    expect(vehiclesLink).toBeDefined()
-    expect(deliveriesLink).toBeDefined()
-    expect(telemetryLink).toBeDefined()
-
-    expect(dashboardLink.getAttribute('href')).toBe('/operacao')
-    expect(vehiclesLink.getAttribute('href')).toBe('/operacao/veiculos')
-    expect(deliveriesLink.getAttribute('href')).toBe('/operacao/entregas')
-    expect(telemetryLink.getAttribute('href')).toBe('/operacao/telemetria')
-    expect(screen.getByRole('link', { name: /motoristas/i }).getAttribute('href')).toBe(
-      '/operacao/motoristas',
-    )
+    const destinos = {
+      'Visão geral': '/operacao',
+      Fretes: '/operacao/fretes',
+      Motoristas: '/operacao/motoristas',
+      Clientes: '/operacao/clientes',
+    }
+    for (const [nome, href] of Object.entries(destinos)) {
+      expect(screen.getByRole('link', { name: nome }).getAttribute('href')).toBe(href)
+    }
+    expect(screen.queryByRole('link', { name: /telemetria|veículos|entregas/i })).toBeNull()
   })
 
-  it('aplica classe active e aria-current="page" apenas no link correspondente à rota ativa', () => {
+  it('marca só o item da tela aberta', () => {
     render(
-      <MemoryRouter initialEntries={['/operacao/veiculos']}>
+      <MemoryRouter initialEntries={['/operacao/fretes']}>
         <Sidebar />
       </MemoryRouter>,
     )
 
-    const vehiclesLink = screen.getByRole('link', { name: /veículos/i })
-    const dashboardLink = screen.getByRole('link', { name: /dashboard/i })
-    const deliveriesLink = screen.getByRole('link', { name: /entregas/i })
-
-    expect(vehiclesLink.classList.contains('active')).toBe(true)
-    expect(vehiclesLink.getAttribute('aria-current')).toBe('page')
-
-    expect(dashboardLink.classList.contains('active')).toBe(false)
-    expect(dashboardLink.getAttribute('aria-current')).toBeNull()
-
-    expect(deliveriesLink.classList.contains('active')).toBe(false)
-    expect(deliveriesLink.getAttribute('aria-current')).toBeNull()
+    const fretes = screen.getByRole('link', { name: 'Fretes' })
+    const geral = screen.getByRole('link', { name: 'Visão geral' })
+    expect(fretes.classList.contains('active')).toBe(true)
+    expect(fretes.getAttribute('aria-current')).toBe('page')
+    expect(geral.classList.contains('active')).toBe(false)
   })
 
-  it('chama onNavigate ao clicar em um link', async () => {
+  it('chama onNavigate, onSair e a troca de tema', async () => {
     const user = userEvent.setup()
-    const handleNavigate = vi.fn()
+    const aoNavegar = vi.fn()
+    const aoSair = vi.fn()
+    const aoTema = vi.fn()
 
     render(
       <MemoryRouter initialEntries={['/operacao']}>
-        <Sidebar onNavigate={handleNavigate} />
+        <Sidebar
+          onNavigate={aoNavegar}
+          onSair={aoSair}
+          onAlternarTema={aoTema}
+          tema="claro"
+          nome="Ana"
+        />
       </MemoryRouter>,
     )
 
-    const vehiclesLink = screen.getByRole('link', { name: /veículos/i })
-    await user.click(vehiclesLink)
+    await user.click(screen.getByRole('link', { name: 'Clientes' }))
+    await user.click(screen.getByRole('button', { name: /tema escuro/i }))
+    await user.click(screen.getByRole('button', { name: 'Sair' }))
 
-    expect(handleNavigate).toHaveBeenCalledTimes(1)
+    expect(aoNavegar).toHaveBeenCalledTimes(1)
+    expect(aoTema).toHaveBeenCalledTimes(1)
+    expect(aoSair).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Ana')).toBeDefined()
   })
 })

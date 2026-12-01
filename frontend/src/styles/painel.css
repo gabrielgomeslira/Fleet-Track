@@ -1,0 +1,442 @@
+/* Painel de operação no design do Levaí (revisão 4). Usa os mesmos tokens do site (--lv-*, definidos
+   em global.css para .lv-publico e .lv-painel); o tema escuro só troca o valor dos tokens. */
+
+.lv-painel {
+  --lv-cartao: #ffffff;
+  --lv-lateral: #ffffff;
+
+  color-scheme: light;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: var(--lv-fundo-suave);
+  color: var(--lv-tinta);
+  font-family: 'Manrope Variable', Manrope, system-ui, sans-serif;
+}
+
+.lv-painel[data-tema='escuro'] {
+  --lv-fundo: #0f1428;
+  --lv-fundo-suave: #0b0f1f;
+  --lv-tinta: #e9ecf7;
+  --lv-tinta-suave: #9aa3c4;
+  --lv-linha: #232a48;
+  --lv-marca: #7b8bff;
+  --lv-marca-escura: #a3afff;
+  --lv-marca-suave: #1d2550;
+  --lv-laranja-suave: #3a2615;
+  --lv-verde-suave: #12321f;
+  --lv-erro: #ff7a8a;
+  --lv-sombra: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --lv-cartao: #141a33;
+  --lv-lateral: #11162c;
+
+  color-scheme: dark;
+}
+
+.lv-painel :focus-visible {
+  outline: 3px solid var(--lv-marca);
+  outline-offset: 2px;
+}
+
+/* Barra lateral */
+.lv-painel-lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--lv-lateral);
+  border-right: 1px solid var(--lv-linha);
+}
+
+.lv-painel-marca {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 10px;
+}
+
+.lv-painel-marca span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lv-tinta-suave);
+}
+
+.lv-painel-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lv-painel-links a,
+.lv-painel-rodape button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--lv-tinta-suave);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.lv-painel-links a:hover,
+.lv-painel-rodape button:hover {
+  background: var(--lv-fundo-suave);
+  color: var(--lv-tinta);
+}
+
+.lv-painel-links a.active {
+  background: var(--lv-marca-suave);
+  color: var(--lv-marca-escura);
+}
+
+.lv-painel-rodape {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lv-painel-pessoa {
+  padding: 8px 12px 0;
+  font-size: 0.8125rem;
+  color: var(--lv-tinta-suave);
+}
+
+/* Conteúdo */
+.lv-painel-conteudo {
+  padding: 32px 36px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.lv-painel-cabecalho h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.lv-painel-cabecalho p,
+.lv-painel-nota {
+  color: var(--lv-tinta-suave);
+  font-size: 0.9375rem;
+}
+
+.lv-painel-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lv-kpi {
+  padding: 18px 20px;
+  border-radius: var(--lv-raio);
+  background: var(--lv-cartao);
+  border: 1px solid var(--lv-linha);
+  box-shadow: var(--lv-sombra);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--lv-tinta);
+  text-decoration: none;
+}
+
+.lv-kpi span {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--lv-tinta-suave);
+}
+
+.lv-kpi strong {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-kpi small {
+  min-height: 1.2em;
+  color: var(--lv-tinta-suave);
+  font-size: 0.8125rem;
+}
+
+.lv-kpi--atencao {
+  border-color: var(--lv-laranja);
+}
+
+.lv-kpi--alerta {
+  border-color: var(--lv-erro);
+}
+
+a.lv-kpi:hover {
+  border-color: var(--lv-marca);
+}
+
+.lv-painel-cartao {
+  padding: 20px;
+  border-radius: var(--lv-raio);
+  background: var(--lv-cartao);
+  border: 1px solid var(--lv-linha);
+  box-shadow: var(--lv-sombra);
+}
+
+.lv-painel-cartao-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.lv-painel-cartao-topo h2 {
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.lv-painel-cartao-topo a {
+  color: var(--lv-marca);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lv-painel-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lv-painel-filtros button {
+  padding: 8px 14px;
+  border: 1.5px solid var(--lv-linha);
+  border-radius: 999px;
+  background: var(--lv-cartao);
+  color: var(--lv-tinta);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lv-painel-filtros button.ativo {
+  border-color: var(--lv-marca);
+  background: var(--lv-marca-suave);
+  color: var(--lv-marca-escura);
+}
+
+/* Tabelas */
+.lv-painel-tabela-rolagem {
+  overflow-x: auto;
+}
+
+.lv-painel-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.lv-painel-tabela th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lv-tinta-suave);
+  border-bottom: 1px solid var(--lv-linha);
+  white-space: nowrap;
+}
+
+.lv-painel-tabela td {
+  padding: 12px;
+  border-bottom: 1px solid var(--lv-linha);
+  vertical-align: middle;
+}
+
+.lv-painel-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lv-painel-tabela tbody tr:hover td {
+  background: var(--lv-fundo-suave);
+}
+
+.lv-painel-tabela small,
+.lv-painel-seta {
+  color: var(--lv-tinta-suave);
+}
+
+.lv-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lv-painel-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lv-fundo-suave);
+  color: var(--lv-tinta-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lv-painel-tag--buscando_motorista,
+.lv-painel-tag--aguardando_pagamento,
+.lv-painel-tag--em_analise,
+.lv-painel-tag--precisa_corrigir {
+  background: var(--lv-laranja-suave);
+  color: #c05a17;
+}
+
+.lv-painel-tag--aprovado {
+  background: var(--lv-verde-suave);
+  color: var(--lv-verde);
+}
+
+.lv-painel-tag--sem_motorista,
+.lv-painel-tag--recusado {
+  background: color-mix(in srgb, var(--lv-erro) 14%, transparent);
+  color: var(--lv-erro);
+}
+
+.lv-painel-online {
+  color: var(--lv-verde);
+  font-weight: 700;
+}
+
+.lv-painel-esqueleto {
+  height: 160px;
+  border-radius: 14px;
+  background: var(--lv-fundo-suave);
+  animation: lv-esqueleto 1.2s ease-in-out infinite;
+}
+
+.lv-painel-vazio {
+  padding: 24px 4px;
+  color: var(--lv-tinta-suave);
+}
+
+.lv-painel-erro {
+  color: var(--lv-erro);
+  font-weight: 600;
+}
+
+/* Fila de cadastros dentro do painel */
+.lv-painel .fila-cartao {
+  background: var(--lv-cartao);
+  border: 1px solid var(--lv-linha);
+  border-radius: var(--lv-raio);
+  box-shadow: var(--lv-sombra);
+}
+
+.lv-painel .fila-cartao header span,
+.lv-painel .fila-cartao header small,
+.lv-painel .fila-dados dt,
+.lv-painel .fila-docs a,
+.lv-painel .fila-nota,
+.lv-painel .fila-vazia {
+  color: var(--lv-tinta-suave);
+}
+
+.lv-painel .fila-dados dd {
+  color: var(--lv-tinta);
+}
+
+.lv-painel .fila-docs img,
+.lv-painel .fila-nota textarea {
+  background: var(--lv-fundo-suave);
+  border: 1px solid var(--lv-linha);
+  color: var(--lv-tinta);
+  border-radius: 12px;
+}
+
+.lv-painel .fila-botao {
+  border-radius: 999px;
+  border: 1.5px solid var(--lv-linha);
+  background: var(--lv-cartao);
+  color: var(--lv-tinta);
+}
+
+.lv-painel .fila-botao:hover:not(:disabled) {
+  border-color: var(--lv-marca);
+  background: var(--lv-cartao);
+}
+
+.lv-painel .fila-botao--aprovar {
+  background: var(--lv-verde);
+  border-color: var(--lv-verde);
+  color: #ffffff;
+}
+
+.lv-painel .fila-botao--aprovar:hover:not(:disabled) {
+  background: var(--lv-verde);
+  filter: brightness(0.92);
+}
+
+.lv-painel .fila-botao--recusar,
+.lv-painel .fila-erro {
+  color: var(--lv-erro);
+}
+
+/* Telas menores: barra lateral vira uma faixa no topo. */
+@media (max-width: 860px) {
+  .lv-painel {
+    grid-template-columns: 1fr;
+  }
+
+  .lv-painel-lateral {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--lv-linha);
+  }
+
+  .lv-painel-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .lv-painel-rodape {
+    margin: 0 0 0 auto;
+    flex-direction: row;
+  }
+
+  .lv-painel-pessoa {
+    display: none;
+  }
+
+  .lv-painel-conteudo {
+    padding: 20px 16px 40px;
+  }
+
+  .lv-painel-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-painel-esqueleto {
+    animation: none;
+  }
+}

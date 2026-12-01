@@ -599,9 +599,10 @@ body {
   margin: -12px 0 20px;
 }
 
-/* Site público do Levaí: tema claro e amigável, fixo, independente do tema do painel de operação.
-   As cores do Logo e do foco vêm das variáveis Carbon, redefinidas aqui só dentro do site. */
-.lv-publico {
+/* Tokens do Levaí, um conjunto só para o site público e o painel de operação. As cores do Logo e do
+   foco vêm das variáveis Carbon, redefinidas aqui dentro dos dois. */
+.lv-publico,
+.lv-painel {
   --lv-fundo: #ffffff;
   --lv-fundo-suave: #f5f7fc;
   --lv-fundo-quente: #fff5ec;
@@ -623,7 +624,10 @@ body {
   --cds-link-primary: var(--lv-marca);
   --cds-focus: var(--lv-marca);
   --ft-brand-mark: var(--lv-marca);
+}
 
+/* O site fica sempre claro; o painel de operação usa os mesmos tokens e pode escurecer (painel.css). */
+.lv-publico {
   color-scheme: light;
   width: 100%;
   min-height: 100vh;

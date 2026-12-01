@@ -114,7 +114,27 @@ public class MarketplaceController(AppDbContext db, UserManager<User> usuarios) 
             Customers = await Contar(Roles.Customer),
             Drivers = await Contar(Roles.Driver),
             DriversPending = await db.Drivers.CountAsync(d => d.Status == DriverStatus.InReview),
+            DriversOnline = await db.Drivers.CountAsync(d => d.Status == DriverStatus.Approved && d.Online),
             Operators = await Contar(Roles.Operations),
+            Freights = await ResumoDosFretesAsync(),
         });
+    }
+
+    /// <summary>Fretes de hoje (UTC-3, o fuso da cidade atendida) e os que estão em aberto agora.</summary>
+    private async Task<object> ResumoDosFretesAsync()
+    {
+        var fuso = TimeSpan.FromHours(-3);
+        var agora = DateTimeOffset.UtcNow.ToOffset(fuso);
+        var inicioDoDia = new DateTimeOffset(agora.Date, fuso).UtcDateTime;
+        var deHoje = db.Freights.AsNoTracking().Where(f => f.CreatedAt >= inicioDoDia);
+        return new
+        {
+            Today = await deHoje.CountAsync(),
+            TodayValueCents = await deHoje.Where(f => f.Status != FreightStatus.CancelledByCustomer).SumAsync(f => (long)f.TotalCents),
+            CancelledToday = await deHoje.CountAsync(f => f.Status == FreightStatus.CancelledByCustomer),
+            Searching = await db.Freights.CountAsync(f => f.Status == FreightStatus.SearchingDriver),
+            AwaitingPayment = await db.Freights.CountAsync(f => f.Status == FreightStatus.AwaitingPayment),
+            NoDriver = await db.Freights.CountAsync(f => f.Status == FreightStatus.NoDriver && f.CreatedAt >= inicioDoDia),
+        };
     }
 }

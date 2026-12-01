@@ -48,10 +48,7 @@ describe('CreditoMapa (T-81 / ADR-0016 / ODbL 1.0)', () => {
 
     it('não renderiza nada quando desligado for true (fundo desativado por privacidade)', () => {
       const { container } = render(
-        <CreditoMapa
-          credit="OpenFreeMap|https://openfreemap.org"
-          desligado={true}
-        />,
+        <CreditoMapa credit="OpenFreeMap|https://openfreemap.org" desligado={true} />,
       )
 
       expect(container.firstChild).toBeNull()
