@@ -1,6 +1,6 @@
 @use 'maplibre-gl/dist/maplibre-gl.css';
 
-/* Mapa na identidade ORRERY (ADR-0016, ADR-0021): card arredondado, controles em pílula,
+/* Mapa na identidade visual (ADR-0016, ADR-0021): card arredondado, controles em pílula,
    popup com sombra suave. Cores vêm dos tokens --ft-map-* e --cds-* de cada tema. */
 .fleet-map {
   background: var(--cds-layer-01);

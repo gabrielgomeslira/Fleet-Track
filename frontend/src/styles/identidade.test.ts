@@ -37,7 +37,7 @@ function token(tema: 'dark' | 'light', nome: string): string {
 /** Lê uma chave do mapa Sass de tema Carbon em ft-tokens.scss */
 function carbon(tema: 'dark' | 'light', chave: string): string {
   const scss = ler('src/styles/ft-tokens.scss')
-  const nomeMapa = tema === 'dark' ? '$ft-orrery-dark:' : '$ft-orrery-light:'
+  const nomeMapa = tema === 'dark' ? '$ft-tema-escuro:' : '$ft-tema-claro:'
   const inicio = scss.indexOf(nomeMapa)
   const bloco = scss.slice(inicio, scss.indexOf(');', inicio))
   const m = bloco.match(new RegExp(`\\n\\s*${chave}:\\s*(#[0-9a-f]{6}),`))
@@ -45,15 +45,15 @@ function carbon(tema: 'dark' | 'light', chave: string): string {
   return m[1]
 }
 
-describe('Identidade ORRERY (ADR-0021)', () => {
+describe('Identidade visual (ADR-0021)', () => {
   it('ft-tokens.scss traz a paleta da marca e os mapas de tema Carbon', () => {
     const scss = ler('src/styles/ft-tokens.scss')
 
     for (const hex of ['#0a1020', '#1b2540', '#e9ecf2', '#b7c0d6', '#4a5be0']) {
       expect(scss).toContain(hex)
     }
-    expect(scss).toContain('$ft-orrery-dark:')
-    expect(scss).toContain('$ft-orrery-light:')
+    expect(scss).toContain('$ft-tema-escuro:')
+    expect(scss).toContain('$ft-tema-claro:')
     expect(carbon('dark', 'background')).toBe('#0a1020')
     expect(carbon('light', 'background')).toBe('#eef1f6')
     expect(carbon('dark', 'button-primary')).toBe('#4a5be0')
@@ -61,11 +61,11 @@ describe('Identidade ORRERY (ADR-0021)', () => {
     expect(scss).toMatch(/--ft-radius-lg:\s*20px/)
   })
 
-  it('carbon.scss mescla os mapas ORRERY sobre g100 e g10', () => {
+  it('carbon.scss mescla os mapas do tema sobre g100 e g10', () => {
     const conteudo = ler('src/styles/carbon.scss')
 
-    expect(conteudo).toContain('map.merge(themes.$g100, ft-tokens.$ft-orrery-dark)')
-    expect(conteudo).toContain('map.merge(themes.$g10, ft-tokens.$ft-orrery-light)')
+    expect(conteudo).toContain('map.merge(themes.$g100, ft-tokens.$ft-tema-escuro)')
+    expect(conteudo).toContain('map.merge(themes.$g10, ft-tokens.$ft-tema-claro)')
     expect(conteudo).toContain("@use './ft-tokens';")
     expect(conteudo).toContain("@use './overrides';")
   })
