@@ -140,7 +140,7 @@ export function AreaMotorista() {
                   {dados.status === 'aprovado'
                     ? 'Com o cadastro aprovado, você fica online e recebe chamados próximos.'
                     : dados.status === 'em_analise'
-                      ? 'A operação está conferindo seus documentos.'
+                      ? 'Nossa equipe está conferindo seus documentos.'
                       : 'Fale com o suporte para entender a recusa.'}
                 </span>
                 <button type="button" className="lv-botao" disabled>

@@ -1,15 +1,25 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ApiError, pedidos } from '../../api'
 import { formatarCentavos } from '../../formatos'
 import { usePedido } from '../../pedido/rascunho'
+import { raioDaBusca } from '../../pedido/busca'
 import type { Freight } from '../../types'
 import LayoutPublico from '../LayoutPublico'
 
 const INTERVALO_MS = 5000
 
+const MapaBusca = lazy(() => import('../../components/publico/MapaBusca'))
+
+const SITUACAO_DO_PAGAMENTO: Record<string, string> = {
+  reservado: 'reservado no cartão',
+  pago: 'pago',
+  liberado: 'reserva desfeita',
+  estornado: 'devolvido',
+}
+
 const TITULO: Record<Freight['status'], string> = {
-  buscando_motorista: 'Procurando o motorista mais próximo',
+  buscando_motorista: 'Procurando motoristas perto de você',
   sem_motorista: 'Nenhum motorista aceitou desta vez',
   cancelado_cliente: 'Frete cancelado',
 }
@@ -49,6 +59,17 @@ export default function Frete() {
   const [frete, setFrete] = useState<Freight | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [cancelando, setCancelando] = useState(false)
+  const [semMapa, setSemMapa] = useState(false)
+  const [agora, setAgora] = useState(() => Date.now())
+  const aoFalharMapa = useCallback(() => setSemMapa(true), [])
+  const buscando = frete?.status === 'buscando_motorista'
+
+  // O raio depende do tempo desde o pedido: recarregar a página não volta para 1 km.
+  useEffect(() => {
+    if (!buscando) return
+    const t = setInterval(() => setAgora(Date.now()), 5000)
+    return () => clearInterval(t)
+  }, [buscando])
   const local = useLocation()
   const { limpar } = usePedido()
   const concluido = (local.state as { pedidoConcluido?: boolean } | null)?.pedidoConcluido
@@ -95,7 +116,7 @@ export default function Frete() {
 
   return (
     <LayoutPublico>
-      <section className="lv-frete">
+      <section className={`lv-frete${buscando && !semMapa ? ' lv-frete--mapa' : ''}`}>
         {!frete && !erro && <p className="lv-aviso">Carregando o frete...</p>}
         {erro && (
           <p className="lv-erro" role="alert">
@@ -104,9 +125,26 @@ export default function Frete() {
         )}
         {frete && (
           <>
+            {buscando &&
+              !semMapa &&
+              frete.pickup.latitude !== null &&
+              frete.pickup.longitude !== null && (
+                <Suspense fallback={<div className="lv-mapa-busca lv-esqueleto" />}>
+                  <MapaBusca
+                    latitude={frete.pickup.latitude}
+                    longitude={frete.pickup.longitude}
+                    raioKm={raioDaBusca(frete.createdAt, agora)}
+                    aoFalhar={aoFalharMapa}
+                  />
+                </Suspense>
+              )}
             <div className={`lv-frete-topo lv-frete-topo--${frete.status}`}>
-              {frete.status === 'buscando_motorista' && <AnimacaoBusca />}
-              <h1 aria-live="polite">{TITULO[frete.status]}</h1>
+              {buscando && semMapa && <AnimacaoBusca />}
+              <h1 aria-live="polite">
+                {buscando && raioDaBusca(frete.createdAt, agora) >= 3
+                  ? 'Ampliando a busca'
+                  : TITULO[frete.status]}
+              </h1>
               {frete.status === 'buscando_motorista' && (
                 <p>Avisamos assim que um motorista aceitar.</p>
               )}
@@ -139,7 +177,7 @@ export default function Frete() {
                   {frete.payment?.method === 'pix'
                     ? 'Pix'
                     : `${frete.payment?.cardBrand ?? 'Cartão'} final ${frete.payment?.cardLast4 ?? ''}`}{' '}
-                  · {frete.payment?.status}
+                  · {SITUACAO_DO_PAGAMENTO[frete.payment?.status ?? ''] ?? frete.payment?.status}
                 </span>
               </div>
               <div>

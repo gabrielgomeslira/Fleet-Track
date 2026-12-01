@@ -7,11 +7,16 @@ import { destinoDepoisDoLogin } from '../sessao'
 import { esquecerCatalogo } from './useCatalogo'
 import { CHAVE_DO_RASCUNHO, enderecoVazio, rascunhoVazio, ultimaEtapaLiberada } from './rascunho'
 import type { Rascunho } from './rascunho'
+import { raioDaBusca } from './busca'
 import { bandeiraDoCartao, cpfValido, luhnValido, mascararCep, mascararCpf } from './mascaras'
 import type { Catalog, Me, QuoteResponse } from '../types'
 
 vi.mock('../components/publico/MapaPino', () => ({
   default: () => <div data-testid="mapa-pino" />,
+}))
+
+vi.mock('../components/publico/MapaBusca', () => ({
+  default: ({ raioKm }: { raioKm: number }) => <div data-testid="mapa-busca" data-raio={raioKm} />,
 }))
 
 vi.mock('../api', async (importOriginal) => {
@@ -230,6 +235,7 @@ describe('Pedido sem login até o fim (revisão 3)', () => {
     vi.mocked(pedidos.frete).mockResolvedValue({
       id: 'f-1',
       status: 'buscando_motorista',
+      createdAt: new Date().toISOString(),
       totalCents: 3000,
       deliveryCode: '4821',
       distanceMeters: 10000,
@@ -252,7 +258,8 @@ describe('Pedido sem login até o fim (revisão 3)', () => {
 
     await waitFor(() => expect(window.location.pathname).toBe('/frete/f-1'))
     expect(pedidos.pedir).toHaveBeenCalledWith('q-1', 'tok', { method: 'pix' }, [])
-    expect(await screen.findByRole('heading', { name: /procurando o motorista/i })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: /procurando motoristas/i })).toBeDefined()
+    expect((await screen.findByTestId('mapa-busca')).getAttribute('data-raio')).toBe('1')
     expect(screen.getByText('4821')).toBeDefined()
     expect(localStorage.getItem(CHAVE_DO_RASCUNHO)).toBeNull()
   })
@@ -364,6 +371,16 @@ describe('Regras do rascunho e das máscaras', () => {
         [],
       ),
     ).toBe(1)
+  })
+
+  it('o raio da busca cresce com o tempo desde o pedido e para em 5 km', () => {
+    const criado = '2026-12-01T12:00:00Z'
+    const em = (s: number) => new Date(criado).getTime() + s * 1000
+    expect(raioDaBusca(criado, em(0))).toBe(1)
+    expect(raioDaBusca(criado, em(45))).toBe(2)
+    expect(raioDaBusca(criado, em(75))).toBe(3)
+    expect(raioDaBusca(criado, em(600))).toBe(5)
+    expect(raioDaBusca('data inválida')).toBe(1)
   })
 
   it('confere cartão, CPF e bandeira como o servidor', () => {
