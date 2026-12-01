@@ -32,9 +32,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("FLEET_DEMO_MODE", "false");
 
         // Levaí: sem limite apertado nas rotas públicas (os testes fazem muitas cotações do mesmo "IP"),
-        // SMS simulado, fotos numa pasta temporária e CEP/endereço respondidos sem sair para a internet.
+        // fotos numa pasta temporária e CEP/endereço respondidos sem sair para a internet.
         builder.UseSetting("LEVAI_RATE_LIMIT_PER_MINUTE", "100000");
-        builder.UseSetting("LEVAI_SMS_SIMULATED", "true");
+        // Dev: SMS e pagamento simulados. Os testes de prod trocam para "prod".
+        builder.UseSetting("LEVAI_AMBIENTE", "dev");
         builder.UseSetting("LEVAI_UPLOADS_PATH", PastaDeArquivos);
         builder.ConfigureServices(servicos =>
         {

@@ -289,6 +289,7 @@ public class AppDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>, I
             e.Property(p => p.Status).HasMaxLength(20);
             e.Property(p => p.CardBrand).HasMaxLength(20);
             e.Property(p => p.CardLast4).HasMaxLength(4);
+            e.Property(p => p.PixCode).HasMaxLength(300);
             e.Property(p => p.CreatedAt).HasColumnType(TipoInstante);
             e.Property(p => p.UpdatedAt).HasColumnType(TipoInstante);
             e.HasOne(p => p.Freight).WithOne(f => f.Payment).HasForeignKey<Payment>(p => p.FreightId).OnDelete(DeleteBehavior.Cascade);

@@ -19,6 +19,7 @@ const SITUACAO_DO_PAGAMENTO: Record<string, string> = {
 }
 
 const TITULO: Record<Freight['status'], string> = {
+  aguardando_pagamento: 'Falta pagar o Pix',
   buscando_motorista: 'Procurando motoristas perto de você',
   sem_motorista: 'Nenhum motorista aceitou desta vez',
   cancelado_cliente: 'Frete cancelado',
@@ -51,6 +52,44 @@ function AnimacaoBusca() {
       ))}
       <circle cx={120} cy={120} r={14} className="lv-busca-centro" />
     </svg>
+  )
+}
+
+/** Pix pendente: o código copia e cola, com botão de copiar, e até quando ele vale. */
+function PixCopiaECola({ codigo, validoAte }: { codigo: string; validoAte?: string | null }) {
+  const [copiado, setCopiado] = useState(false)
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(codigo)
+      setCopiado(true)
+    } catch {
+      setCopiado(false)
+    }
+  }
+
+  return (
+    <div className="lv-pix-codigo">
+      <p>
+        Copie o código e pague no app do seu banco. Assim que o pagamento entrar, começamos a
+        procurar o motorista.
+      </p>
+      <code>{codigo}</code>
+      <div className="lv-pix-codigo-acoes">
+        <button type="button" className="lv-botao" onClick={copiar}>
+          {copiado ? 'Código copiado' : 'Copiar código Pix'}
+        </button>
+        {validoAte && (
+          <small>
+            Vale até{' '}
+            {new Date(validoAte).toLocaleTimeString('pt-BR', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </small>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -88,7 +127,8 @@ export default function Frete() {
         .then((f) => {
           if (cancelado) return
           setFrete(f)
-          if (f.status === 'buscando_motorista') espera = setTimeout(ler, INTERVALO_MS)
+          if (f.status === 'buscando_motorista' || f.status === 'aguardando_pagamento')
+            espera = setTimeout(ler, f.status === 'aguardando_pagamento' ? 3000 : INTERVALO_MS)
         })
         .catch((e) => {
           if (!cancelado)
@@ -148,6 +188,12 @@ export default function Frete() {
               {frete.status === 'buscando_motorista' && (
                 <p>Avisamos assim que um motorista aceitar.</p>
               )}
+              {frete.status === 'aguardando_pagamento' && frete.payment?.pixCode && (
+                <PixCopiaECola
+                  codigo={frete.payment.pixCode}
+                  validoAte={frete.payment.pixExpiresAt}
+                />
+              )}
               {frete.status === 'sem_motorista' && (
                 <p>
                   {frete.payment?.method === 'pix'
@@ -195,7 +241,8 @@ export default function Frete() {
               <Link to="/cliente" className="lv-botao lv-botao--contorno" viewTransition>
                 Ir para meus fretes
               </Link>
-              {frete.status === 'buscando_motorista' && (
+              {(frete.status === 'buscando_motorista' ||
+                frete.status === 'aguardando_pagamento') && (
                 <button
                   type="button"
                   className="lv-botao lv-botao--perigo"
@@ -205,7 +252,7 @@ export default function Frete() {
                   {cancelando ? 'Cancelando...' : 'Cancelar pedido'}
                 </button>
               )}
-              {frete.status !== 'buscando_motorista' && (
+              {(frete.status === 'sem_motorista' || frete.status === 'cancelado_cliente') && (
                 <Link to="/pedir/enderecos" className="lv-botao" viewTransition>
                   Pedir outro frete
                 </Link>

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
-import { auth, marketplace, pedidos } from '../api'
+import { auth, configuracao, marketplace, pedidos } from '../api'
 import { destinoDepoisDoLogin } from '../sessao'
 import { esquecerCatalogo } from './useCatalogo'
 import { CHAVE_DO_RASCUNHO, enderecoVazio, rascunhoVazio, ultimaEtapaLiberada } from './rascunho'
@@ -23,6 +23,7 @@ vi.mock('../api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../api')>()
   return {
     ApiError: real.ApiError,
+    configuracao: vi.fn(),
     api: { getVehicles: vi.fn(), getDeliveries: vi.fn(), getStats: vi.fn() },
     auth: {
       me: vi.fn(),
@@ -173,6 +174,7 @@ beforeEach(() => {
   localStorage.clear()
   esquecerCatalogo()
   vi.mocked(marketplace.catalog).mockResolvedValue(catalogo)
+  vi.mocked(configuracao).mockResolvedValue({ ambiente: 'prod', contas: [], senha: null })
   vi.mocked(pedidos.meus).mockResolvedValue([])
 })
 
@@ -324,6 +326,39 @@ describe('Pedido sem login até o fim (revisão 3)', () => {
     await user.click(continuar)
     expect((await screen.findByRole('alert')).textContent).toMatch(/achar o ponto da coleta/i)
     expect(numeros[0].getAttribute('aria-invalid')).toBeNull()
+  })
+})
+
+describe('Barra de dev', () => {
+  it('só aparece em dev e preenche o cartão de teste no pagamento', async () => {
+    vi.mocked(configuracao).mockResolvedValue({
+      ambiente: 'dev',
+      contas: [{ email: 'cliente@demo.levai', papel: 'cliente' }],
+      senha: 'senha-demo',
+    })
+    vi.mocked(auth.me).mockResolvedValue(cliente)
+    localStorage.setItem(CHAVE_DO_RASCUNHO, JSON.stringify(rascunhoCompleto()))
+    window.history.pushState({}, '', '/pedir/pagamento')
+    const user = userEvent.setup()
+
+    render(<App />)
+    await user.click(await screen.findByRole('button', { name: 'Dev' }))
+    await user.click(screen.getByRole('button', { name: /cartão aprovado/i }))
+
+    expect((screen.getByLabelText(/número do cartão/i) as HTMLInputElement).value).toBe(
+      '4111 1111 1111 1111',
+    )
+    expect(screen.queryByText(/para testar/i)).toBeNull()
+  })
+
+  it('em prod não existe', async () => {
+    vi.mocked(auth.me).mockResolvedValue(null)
+    window.history.pushState({}, '', '/')
+
+    render(<App />)
+    await screen.findAllByRole('link', { name: 'Seja motorista' })
+
+    expect(screen.queryByRole('button', { name: 'Dev' })).toBeNull()
   })
 })
 

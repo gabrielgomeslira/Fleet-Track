@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using FleetApi.Data;
+using FleetApi.Infra;
 using FleetApi.Marketplace;
 using FleetApi.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -18,7 +19,7 @@ namespace FleetApi.Controllers;
 [Route("api/v1")]
 public class AuthController(
     UserManager<User> usuarios, SignInManager<User> sessoes, RoleManager<IdentityRole<Guid>> papeis, AppDbContext db,
-    IConfiguration configuracao, TimeProvider relogio)
+    IConfiguration configuracao, TimeProvider relogio, IEnvioDeSms sms)
     : ControllerBase
 {
     public const int ValidadeDoCodigoMinutos = 10;
@@ -148,8 +149,8 @@ public class AuthController(
     }
 
     /// <summary>
-    /// Manda um código de 6 dígitos para o celular. Sem provedor de SMS no estudo: com o SMS simulado (modo
-    /// demo ou LEVAI_SMS_SIMULATED=true) o código volta na resposta; sem ele, o envio não está configurado.
+    /// Manda um código de 6 dígitos para o celular pelo provedor do ambiente (<see cref="IEnvioDeSms"/>):
+    /// em dev o envio é simulado e o código volta na resposta; em prod sem provedor, responde 503.
     /// </summary>
     [Authorize]
     [HttpPost("auth/phone/send")]
@@ -161,9 +162,9 @@ public class AuthController(
             ModelState.AddModelError("phone", "Informe um celular com DDD, por exemplo (11) 91234-5678.");
             return ValidationProblem(ModelState);
         }
-        if (!SmsSimulado(configuracao))
+        if (!sms.Disponivel)
         {
-            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable, detail: "Envio de SMS nao configurado nesta instalacao.");
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable, detail: "Envio de SMS indisponivel no momento.");
         }
 
         var usuario = (await usuarios.GetUserAsync(User))!;
@@ -178,8 +179,15 @@ public class AuthController(
             CreatedAt = agora,
         });
         await db.SaveChangesAsync();
+        await sms.EnviarAsync(celular, $"Levai: seu codigo e {codigo}. Vale {ValidadeDoCodigoMinutos} minutos.");
 
-        return Ok(new { SentTo = $"(**) *****-{celular[^4..]}", ExpiresInMinutes = ValidadeDoCodigoMinutos, DemoCode = codigo });
+        // O código só volta na resposta em dev, para a barra de dev do site; em prod, só pelo SMS.
+        return Ok(new
+        {
+            SentTo = $"(**) *****-{celular[^4..]}",
+            ExpiresInMinutes = ValidadeDoCodigoMinutos,
+            DemoCode = Ambiente.EhDev(configuracao) ? codigo : null,
+        });
     }
 
     /// <summary>Confere o código do último envio. Três erros ou 10 minutos invalidam o código.</summary>
@@ -215,12 +223,6 @@ public class AuthController(
         return Ok(await MontarMeAsync(usuario));
     }
 
-    /// <summary>Variável que liga o SMS simulado fora do modo demo (testes e estudo).</summary>
-    public const string VariavelSmsSimulado = "LEVAI_SMS_SIMULATED";
-
-    public static bool SmsSimulado(IConfiguration configuracao) =>
-        SeedDemonstracao.Habilitado(configuracao)
-        || (bool.TryParse(configuracao[VariavelSmsSimulado], out var ligado) && ligado);
 
     private bool ValidarPerfilDeCliente(string? tipo, string? cnpj, string? razaoSocial)
     {

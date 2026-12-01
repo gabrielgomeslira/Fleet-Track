@@ -196,7 +196,7 @@ public sealed class PedidoTests(DbFixture banco) : TesteComBanco(banco)
     }
 
     [Fact]
-    public async Task Pix_e_pago_no_pedido_e_cancelar_antes_do_aceite_estorna()
+    public async Task Pix_fica_pendente_ate_pagar_e_cancelar_depois_do_pagamento_estorna()
     {
         using var c = Cliente();
         var (id, token, _) = await Cotar(c);
@@ -204,10 +204,18 @@ public sealed class PedidoTests(DbFixture banco) : TesteComBanco(banco)
 
         var frete = await Json(await Pedir(c, id, token, new { method = "pix" }));
         var freteId = frete.GetProperty("id").GetGuid();
+        var pago = await c.PostAsync($"/api/v1/dev/freights/{freteId}/pix-paid", null);
+        var depois = await Json(await c.GetAsync($"/api/v1/freights/{freteId}"));
         var cancelado = await Json(await c.PostAsync($"/api/v1/freights/{freteId}/cancel", null));
         var deNovo = await c.PostAsync($"/api/v1/freights/{freteId}/cancel", null);
 
-        Assert.Equal(PaymentStatus.Paid, frete.GetProperty("payment").GetProperty("status").GetString());
+        Assert.Equal(FreightStatus.AwaitingPayment, frete.GetProperty("status").GetString());
+        Assert.Equal(PaymentStatus.Pending, frete.GetProperty("payment").GetProperty("status").GetString());
+        Assert.StartsWith("000201", frete.GetProperty("payment").GetProperty("pixCode").GetString());
+        Assert.Equal(HttpStatusCode.NoContent, pago.StatusCode);
+        Assert.Equal(FreightStatus.SearchingDriver, depois.GetProperty("status").GetString());
+        Assert.Equal(PaymentStatus.Paid, depois.GetProperty("payment").GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, depois.GetProperty("payment").GetProperty("pixCode").ValueKind);
         Assert.Equal(FreightStatus.CancelledByCustomer, cancelado.GetProperty("status").GetString());
         Assert.Equal(PaymentStatus.Refunded, cancelado.GetProperty("payment").GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.Conflict, deNovo.StatusCode);

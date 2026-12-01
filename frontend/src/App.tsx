@@ -19,6 +19,7 @@ import Cadastro from './pages/Cadastro'
 import Creditos from './pages/Creditos'
 import { AreaCliente, AreaMotorista } from './pages/Areas'
 import { PedidoProvider } from './pedido/PedidoProvider'
+import BarraDev from './dev/BarraDev'
 import { PedidoLayout } from './pages/pedir/Moldura'
 import Enderecos from './pages/pedir/Enderecos'
 import Carga from './pages/pedir/Carga'
@@ -248,6 +249,7 @@ export default function App() {
       <AuthProvider>
         <PedidoProvider>
           <Rotas />
+          <BarraDev />
         </PedidoProvider>
       </AuthProvider>
     </BrowserRouter>

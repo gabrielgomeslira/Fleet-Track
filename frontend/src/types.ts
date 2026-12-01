@@ -207,7 +207,7 @@ export interface QuoteResponse {
 
 export interface Freight {
   id: string
-  status: 'buscando_motorista' | 'sem_motorista' | 'cancelado_cliente'
+  status: 'aguardando_pagamento' | 'buscando_motorista' | 'sem_motorista' | 'cancelado_cliente'
   createdAt: string
   cancelledAt: string | null
   categorySlug: string
@@ -227,6 +227,9 @@ export interface Freight {
     amountCents: number
     cardBrand: string | null
     cardLast4: string | null
+    /** Pix pendente: código copia e cola e até quando vale. */
+    pixCode?: string | null
+    pixExpiresAt?: string | null
   } | null
   photoCount: number
 }

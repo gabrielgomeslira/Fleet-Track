@@ -2291,3 +2291,118 @@
     display: none;
   }
 }
+
+/* Pix copia e cola */
+.lv-pix-codigo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.lv-pix-codigo code {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed #bfe8e1;
+  background: #effaf8;
+  color: #0e6b5f;
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
+
+.lv-pix-codigo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lv-pix-codigo-acoes small {
+  color: var(--lv-tinta-suave);
+}
+
+/* Barra de dev: só existe em dev, discreta no canto. */
+.lv-dev {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  font:
+    0.8125rem/1.4 system-ui,
+    sans-serif;
+}
+
+.lv-dev-botao {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #161b33;
+  color: #ffd27a;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(22, 27, 51, 0.3);
+}
+
+.lv-dev-painel {
+  position: absolute;
+  right: 0;
+  bottom: 40px;
+  width: 280px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #161b33;
+  color: #e9ecf7;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(22, 27, 51, 0.35);
+}
+
+.lv-dev-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lv-dev-grupo > span {
+  flex-basis: 100%;
+  color: #9aa3c4;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.lv-dev-grupo button {
+  padding: 4px 10px;
+  border: 1px solid #3a4268;
+  border-radius: 8px;
+  background: #222949;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.lv-dev-grupo button:hover {
+  border-color: #ffd27a;
+}
+
+.lv-dev-grupo code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #0b0f22;
+  color: #ffd27a;
+  letter-spacing: 0.2em;
+}
+
+.lv-dev-aviso {
+  color: #ffd27a;
+}
+
+@media (max-width: 560px) {
+  .lv-dev {
+    bottom: 84px;
+  }
+}

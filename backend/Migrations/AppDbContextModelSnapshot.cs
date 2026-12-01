@@ -670,6 +670,15 @@ namespace FleetApi.Migrations
                         .HasColumnType("character varying(10)")
                         .HasColumnName("method");
 
+                    b.Property<string>("PixCode")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("pix_code");
+
+                    b.Property<DateTime?>("PixExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pix_expires_at");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)

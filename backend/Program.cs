@@ -2,6 +2,8 @@ using FleetApi.Controllers;
 using FleetApi.Data;
 using FleetApi.Infra;
 using FleetApi.Jobs;
+using FleetApi.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +39,8 @@ builder.Services.AdicionarAutenticacao();
 builder.Services.AdicionarLimites(builder.Configuration);
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<Arquivos>();
+// SMS e pagamento: simuladores em dev, provedores reais em prod (LEVAI_AMBIENTE).
+builder.Services.AdicionarProvedores(builder.Configuration);
 // Endereço da frente de loja: ViaCEP (CEP) e Photon/OpenStreetMap (coordenada inicial), pela API.
 builder.Services.AddHttpClient(GeoController.ClienteViaCep, c =>
 {
@@ -67,6 +71,7 @@ try
 {
     ConexaoBanco.Resolver(app.Configuration);
     var retencao = Retencao.Resolver(app.Configuration);
+    Ambiente.Conferir(app.Configuration);
     if (retencao.AbaixoDoPiso)
     {
         app.Logger.LogWarning(
@@ -99,6 +104,13 @@ try
     {
         await ContasIniciais.GarantirAsync(
             escopo.ServiceProvider, app.Configuration, SeedDemonstracao.Habilitado(app.Configuration), app.Logger);
+        if (SeedDemonstracao.Habilitado(app.Configuration))
+        {
+            await SeedLevai.GarantirAsync(
+                escopo.ServiceProvider.GetRequiredService<UserManager<User>>(), db,
+                escopo.ServiceProvider.GetRequiredService<Arquivos>(),
+                ContasIniciais.SenhaDemo(app.Configuration), app.Logger);
+        }
     }
 }
 catch (ConfiguracaoInvalidaException erro)
