@@ -6,7 +6,6 @@ import { auth, marketplace, motoristas, operacao } from './api'
 import type { FreightNaOperacao, Me, OperationsOverview } from './types'
 
 vi.mock('./api', () => ({
-  configuracao: vi.fn().mockResolvedValue({ ambiente: 'prod', contas: [], senha: null }),
   auth: {
     me: vi.fn(),
     login: vi.fn(),

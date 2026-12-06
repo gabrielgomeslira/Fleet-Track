@@ -42,21 +42,6 @@ public sealed class AmbienteTests(DbFixture banco) : TesteComBanco(banco)
     };
 
     [Fact]
-    public async Task Config_diz_o_ambiente_e_so_dev_lista_as_contas_de_teste()
-    {
-        await using var prod = Prod();
-        await using var devComDemo = Banco.Factory.WithWebHostBuilder(b => b.UseSetting("FLEET_DEMO_MODE", "true"));
-
-        var deProd = await Json(await Cliente(prod).GetAsync("/api/v1/config"));
-        var deDev = await Json(await Cliente(devComDemo).GetAsync("/api/v1/config"));
-
-        Assert.Equal("prod", deProd.GetProperty("ambiente").GetString());
-        Assert.False(deProd.TryGetProperty("senha", out _));
-        Assert.Equal("dev", deDev.GetProperty("ambiente").GetString());
-        Assert.Equal(3, deDev.GetProperty("contas").GetArrayLength());
-    }
-
-    [Fact]
     public async Task Em_prod_sem_provedores_o_sms_e_o_pedido_falham_as_claras_e_o_codigo_nunca_volta()
     {
         await using var prod = Prod();
@@ -64,11 +49,9 @@ public sealed class AmbienteTests(DbFixture banco) : TesteComBanco(banco)
         await c.PostAsJsonAsync("/api/v1/auth/register", new { name = "Ana", email = "prod@teste.levai", password = Senha, role = Roles.Customer });
 
         var sms = await c.PostAsJsonAsync("/api/v1/auth/phone/send", new { phone = "(11) 91234-5678" });
-        var atalhoDev = await c.PostAsync($"/api/v1/dev/freights/{Guid.NewGuid()}/pix-paid", null);
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, sms.StatusCode);
         Assert.DoesNotContain("demoCode\":\"", await sms.Content.ReadAsStringAsync());
-        Assert.Equal(HttpStatusCode.NotFound, atalhoDev.StatusCode);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { ApiError, pedidos } from '../../api'
 import { formatarCentavos } from '../../formatos'
@@ -15,8 +15,7 @@ import { usePedido } from '../../pedido/rascunho'
 import { useValidade } from '../../pedido/useValidade'
 import { temPapel, useAuth } from '../../sessao'
 import Moldura from './Moldura'
-import { EVENTO_PREENCHER_CARTAO, escutar } from '../../dev/eventos'
-import { FormObrigatorio, ListaDeFaltas } from '../../components/publico/Obrigatorios'
+import { FormObrigatorio } from '../../components/publico/Obrigatorios'
 
 type Metodo = 'cartao' | 'pix'
 
@@ -34,20 +33,6 @@ export default function Pagamento() {
   const [erro, setErro] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
-
-  // Dev: a barra de dev preenche um cartão de teste aprovado ou recusado (final 0002).
-  useEffect(
-    () =>
-      escutar(EVENTO_PREENCHER_CARTAO, (tipo) => {
-        setMetodo('cartao')
-        setNumero(tipo === 'recusado' ? '4000 0000 0000 0002' : '4111 1111 1111 1111')
-        setTitular('CLIENTE TESTE')
-        setCpf('529.982.247-25')
-        setValidade('12/30')
-        setCvv('123')
-      }),
-    [],
-  )
 
   if (carregando) {
     return <div className="loading">Carregando...</div>
@@ -249,7 +234,6 @@ export default function Pagamento() {
           >
             Voltar
           </button>
-          <ListaDeFaltas />
           <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
             {enviando
               ? 'Processando...'

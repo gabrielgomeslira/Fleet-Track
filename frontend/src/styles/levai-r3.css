@@ -79,13 +79,6 @@
   background: #fff6f7;
 }
 
-.lv-form-tentou .lv-campo:has(:invalid)::after {
-  content: 'Obrigatório';
-  color: var(--lv-erro);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
 .lv-form-tentou .lv-campo:has(:invalid) > span:first-child {
   color: var(--lv-erro);
 }
@@ -94,17 +87,6 @@
   outline: 2px solid var(--lv-erro);
   outline-offset: 3px;
   border-radius: 16px;
-}
-
-.lv-faltas {
-  flex-basis: 100%;
-  order: -1;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #fde4e7;
-  color: var(--lv-erro);
-  font-size: 0.9375rem;
-  font-weight: 600;
 }
 
 /* Cartões sobem um pouco no hover */
@@ -234,11 +216,6 @@
   max-width: 300px;
 }
 
-.lv-rodape-cidade {
-  font-weight: 700;
-  color: var(--lv-tinta) !important;
-}
-
 .lv-rodape-grade nav {
   display: flex;
   flex-direction: column;
@@ -262,47 +239,6 @@
 
 .lv-rodape-grade nav a:hover {
   color: var(--lv-marca);
-}
-
-.lv-rodape-pagamento {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 18px 32px;
-  border-top: 1px solid var(--lv-linha);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.lv-rodape-pagamento > span {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--lv-tinta-suave);
-}
-
-.lv-rodape-pagamento ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-}
-
-.lv-selo-pagamento {
-  padding: 5px 12px;
-  border: 1px solid var(--lv-linha);
-  border-radius: 8px;
-  background: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  color: var(--lv-tinta);
-  letter-spacing: 0.01em;
-}
-
-.lv-selo-pix {
-  color: #0e8a7a;
-  border-color: #bfe8e1;
-  background: #effaf8;
 }
 
 .lv-rodape > .lv-rodape-nota {
@@ -1497,8 +1433,19 @@
   font-size: 1.25rem;
 }
 
-.lv-subform > p {
+.lv-subform > p:not(.lv-erro) {
   color: var(--lv-tinta-suave);
+}
+
+/* Campo recusado pelo servidor (ex.: código errado): o mesmo vermelho dos obrigatórios. */
+.lv-campo input[aria-invalid='true'] {
+  border-color: var(--lv-erro);
+  background: #fff6f7;
+}
+
+.lv-campo input[aria-invalid='true']:focus-visible {
+  border-color: var(--lv-erro);
+  box-shadow: 0 0 0 4px #fde4e7;
 }
 
 .lv-abas {
@@ -2140,7 +2087,6 @@
   }
 
   .lv-rodape-grade,
-  .lv-rodape-pagamento,
   .lv-rodape > .lv-rodape-nota {
     padding-left: 16px;
     padding-right: 16px;
@@ -2323,90 +2269,6 @@
 
 .lv-pix-codigo-acoes small {
   color: var(--lv-tinta-suave);
-}
-
-/* Barra de dev: só existe em dev, discreta no canto. */
-.lv-dev {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 50;
-  font:
-    0.8125rem/1.4 system-ui,
-    sans-serif;
-}
-
-.lv-dev-botao {
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: #161b33;
-  color: #ffd27a;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(22, 27, 51, 0.3);
-}
-
-.lv-dev-painel {
-  position: absolute;
-  right: 0;
-  bottom: 40px;
-  width: 280px;
-  padding: 14px;
-  border-radius: 14px;
-  background: #161b33;
-  color: #e9ecf7;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 12px 32px rgba(22, 27, 51, 0.35);
-}
-
-.lv-dev-grupo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.lv-dev-grupo > span {
-  flex-basis: 100%;
-  color: #9aa3c4;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.lv-dev-grupo button {
-  padding: 4px 10px;
-  border: 1px solid #3a4268;
-  border-radius: 8px;
-  background: #222949;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-.lv-dev-grupo button:hover {
-  border-color: #ffd27a;
-}
-
-.lv-dev-grupo code {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #0b0f22;
-  color: #ffd27a;
-  letter-spacing: 0.2em;
-}
-
-.lv-dev-aviso {
-  color: #ffd27a;
-}
-
-@media (max-width: 560px) {
-  .lv-dev {
-    bottom: 84px;
-  }
 }
 
 /* Sem os subtítulos, o título de seção carrega o espaço até o conteúdo. */

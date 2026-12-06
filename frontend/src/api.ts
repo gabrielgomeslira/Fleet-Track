@@ -35,9 +35,16 @@ async function falha(res: Response): Promise<never> {
   let campos: Record<string, string[]> = {}
   try {
     const corpo = await res.json()
-    if (typeof corpo?.detail === 'string') mensagem = corpo.detail
-    else if (typeof corpo?.title === 'string') mensagem = corpo.title
     if (corpo?.errors && typeof corpo.errors === 'object') campos = corpo.errors
+    // Erro de validação vem com um título genérico em inglês ("One or more validation errors
+    // occurred."): a mensagem útil é a do próprio campo.
+    const primeiroErro = Object.values(campos)
+      .flat()
+      .find((m) => typeof m === 'string')
+    if (typeof corpo?.detail === 'string') mensagem = corpo.detail
+    else if (primeiroErro) mensagem = primeiroErro
+    else if (res.status === 400) mensagem = 'Confira os dados e tente de novo.'
+    else if (typeof corpo?.title === 'string') mensagem = corpo.title
   } catch {
     // corpo vazio ou sem JSON: fica a mensagem com o status
   }
@@ -151,22 +158,6 @@ export interface Cartao {
   cvv: string
 }
 
-export interface Configuracao {
-  ambiente: 'dev' | 'prod'
-  contas: { email: string; papel: string }[]
-  senha: string | null
-}
-
-/** Ambiente da API: o site é o mesmo em dev e prod; só a barra de dev depende disto. */
-export async function configuracao(): Promise<Configuracao> {
-  const c = await get<Partial<Configuracao>>('/v1/config')
-  return {
-    ambiente: c.ambiente === 'dev' ? 'dev' : 'prod',
-    contas: c.contas ?? [],
-    senha: c.senha ?? null,
-  }
-}
-
 export const pedidos = {
   cep: (cep: string) =>
     get<{ cep: string; street: string; district: string; city: string; state: string }>(
@@ -200,8 +191,6 @@ export const pedidos = {
   meus: () => get<Freight[]>('/v1/freights'),
   frete: (id: string) => get<Freight>(`/v1/freights/${id}`),
   cancelar: (id: string) => post<Freight>(`/v1/freights/${id}/cancel`),
-  /** Só existe em dev (a barra de dev); em prod responde 404. */
-  pagarPixEmDev: (id: string) => post<void>(`/v1/dev/freights/${id}/pix-paid`),
 }
 
 export const motoristas = {

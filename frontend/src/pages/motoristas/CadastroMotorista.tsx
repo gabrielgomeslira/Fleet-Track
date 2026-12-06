@@ -8,7 +8,7 @@ import { useCatalogo } from '../../pedido/useCatalogo'
 import { temPapel, useAuth } from '../../sessao'
 import type { DriverOnboarding, OnboardingOptions } from '../../types'
 import LayoutPublico from '../LayoutPublico'
-import { FormObrigatorio, ListaDeFaltas } from '../../components/publico/Obrigatorios'
+import { FormObrigatorio } from '../../components/publico/Obrigatorios'
 
 const ETAPAS = ['Conta', 'Dados pessoais', 'CNH', 'Veículo', 'Pix', 'Revisão'] as const
 
@@ -170,7 +170,6 @@ function FormEtapa({
           <span />
         )}
         <div className="lv-acoes-direita">
-          <ListaDeFaltas />
           {podePular && (
             <button type="button" className="lv-link-botao" onClick={aoPular}>
               Manter o que já salvei

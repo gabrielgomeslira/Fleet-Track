@@ -6,6 +6,8 @@ using FleetApi.Infra;
 using FleetApi.Models;
 using FleetApi.Tests.Infra;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -198,13 +200,16 @@ public sealed class PedidoTests(DbFixture banco) : TesteComBanco(banco)
     [Fact]
     public async Task Pix_fica_pendente_ate_pagar_e_cancelar_depois_do_pagamento_estorna()
     {
-        using var c = Cliente();
+        var relogio = new RelogioManual(DateTimeOffset.UtcNow);
+        await using var fabrica = Banco.Factory.WithWebHostBuilder(b =>
+            b.ConfigureTestServices(servicos => servicos.AddSingleton<TimeProvider>(relogio)));
+        using var c = Cliente(fabrica);
         var (id, token, _) = await Cotar(c);
         await ClienteComCelular(c, "pix@teste.levai");
 
         var frete = await Json(await Pedir(c, id, token, new { method = "pix" }));
         var freteId = frete.GetProperty("id").GetGuid();
-        var pago = await c.PostAsync($"/api/v1/dev/freights/{freteId}/pix-paid", null);
+        relogio.Avancar(TimeSpan.FromSeconds(PagamentoSimulado.SegundosAtePagarPix + 1));
         var depois = await Json(await c.GetAsync($"/api/v1/freights/{freteId}"));
         var cancelado = await Json(await c.PostAsync($"/api/v1/freights/{freteId}/cancel", null));
         var deNovo = await c.PostAsync($"/api/v1/freights/{freteId}/cancel", null);
@@ -212,7 +217,6 @@ public sealed class PedidoTests(DbFixture banco) : TesteComBanco(banco)
         Assert.Equal(FreightStatus.AwaitingPayment, frete.GetProperty("status").GetString());
         Assert.Equal(PaymentStatus.Pending, frete.GetProperty("payment").GetProperty("status").GetString());
         Assert.StartsWith("000201", frete.GetProperty("payment").GetProperty("pixCode").GetString());
-        Assert.Equal(HttpStatusCode.NoContent, pago.StatusCode);
         Assert.Equal(FreightStatus.SearchingDriver, depois.GetProperty("status").GetString());
         Assert.Equal(PaymentStatus.Paid, depois.GetProperty("payment").GetProperty("status").GetString());
         Assert.Equal(JsonValueKind.Null, depois.GetProperty("payment").GetProperty("pixCode").ValueKind);

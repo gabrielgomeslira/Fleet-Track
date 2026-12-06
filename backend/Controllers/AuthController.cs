@@ -181,7 +181,7 @@ public class AuthController(
         await db.SaveChangesAsync();
         await sms.EnviarAsync(celular, $"Levai: seu codigo e {codigo}. Vale {ValidadeDoCodigoMinutos} minutos.");
 
-        // O código só volta na resposta em dev, para a barra de dev do site; em prod, só pelo SMS.
+        // O código só volta na resposta em dev (para os testes automatizados); em prod, só pelo SMS.
         return Ok(new
         {
             SentTo = $"(**) *****-{celular[^4..]}",
@@ -204,14 +204,14 @@ public class AuthController(
 
         if (ultimo is null || ultimo.ExpiresAt <= agora || ultimo.Attempts >= TentativasDoCodigo)
         {
-            return Problem(statusCode: StatusCodes.Status410Gone, detail: "Codigo expirado ou tentativas esgotadas. Peca um novo.");
+            return Problem(statusCode: StatusCodes.Status410Gone, detail: "Código expirado ou tentativas esgotadas. Peça um novo.");
         }
 
         if (!Validacoes.MesmoHash(ultimo.CodeHash, Validacoes.Hash($"{usuario.Id}:{pedido.Code.Trim()}")))
         {
             ultimo.Attempts++;
             await db.SaveChangesAsync();
-            ModelState.AddModelError("code", $"Codigo incorreto. Restam {TentativasDoCodigo - ultimo.Attempts} tentativa(s).");
+            ModelState.AddModelError("code", $"Código incorreto. Restam {TentativasDoCodigo - ultimo.Attempts} tentativa(s).");
             return ValidationProblem(ModelState);
         }
 

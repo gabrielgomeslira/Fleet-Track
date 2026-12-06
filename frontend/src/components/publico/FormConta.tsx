@@ -3,7 +3,7 @@ import { ApiError } from '../../api'
 import { mascararCnpj, soDigitos } from '../../pedido/mascaras'
 import { useAuth } from '../../sessao'
 import type { Me } from '../../types'
-import { FormObrigatorio, ListaDeFaltas } from './Obrigatorios'
+import { FormObrigatorio } from './Obrigatorios'
 
 const SENHA_MINIMA = 12
 
@@ -201,7 +201,6 @@ export default function FormConta({
           {erro}
         </p>
       )}
-      <ListaDeFaltas />
       <button type="submit" className="lv-botao lv-botao--grande" disabled={enviando}>
         {enviando
           ? 'Um momento...'

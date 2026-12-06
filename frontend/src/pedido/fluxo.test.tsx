@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
-import { auth, configuracao, marketplace, pedidos } from '../api'
+import { auth, marketplace, pedidos } from '../api'
 import { destinoDepoisDoLogin } from '../sessao'
 import { esquecerCatalogo } from './useCatalogo'
 import { CHAVE_DO_RASCUNHO, enderecoVazio, rascunhoVazio, ultimaEtapaLiberada } from './rascunho'
@@ -23,7 +23,6 @@ vi.mock('../api', async (importOriginal) => {
   const real = await importOriginal<typeof import('../api')>()
   return {
     ApiError: real.ApiError,
-    configuracao: vi.fn(),
     api: { getVehicles: vi.fn(), getDeliveries: vi.fn(), getStats: vi.fn() },
     auth: {
       me: vi.fn(),
@@ -174,7 +173,6 @@ beforeEach(() => {
   localStorage.clear()
   esquecerCatalogo()
   vi.mocked(marketplace.catalog).mockResolvedValue(catalogo)
-  vi.mocked(configuracao).mockResolvedValue({ ambiente: 'prod', contas: [], senha: null })
   vi.mocked(pedidos.meus).mockResolvedValue([])
 })
 
@@ -293,10 +291,12 @@ describe('Pedido sem login até o fim (revisão 3)', () => {
     render(<App />)
     await user.click(await screen.findByRole('button', { name: /reservar no cartão/i }))
 
-    const faltas = await screen.findByRole('alert')
-    expect(faltas.textContent).toMatch(/número do cartão/i)
-    expect(faltas.textContent).toMatch(/cvv/i)
-    expect(screen.getByLabelText(/número do cartão/i).getAttribute('aria-invalid')).toBe('true')
+    await waitFor(() =>
+      expect(screen.getByLabelText(/número do cartão/i).getAttribute('aria-invalid')).toBe('true'),
+    )
+    expect(screen.getByLabelText(/cvv/i).getAttribute('aria-invalid')).toBe('true')
+    // Só o vermelho nos campos: nenhuma lista de "Falta".
+    expect(screen.queryByText(/falta:/i)).toBeNull()
     expect(pedidos.pedir).not.toHaveBeenCalled()
   })
 
@@ -315,55 +315,25 @@ describe('Pedido sem login até o fim (revisão 3)', () => {
     expect((continuar as HTMLButtonElement).disabled).toBe(false)
     await user.click(continuar)
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/número da coleta/i)
     const numeros = screen.getAllByLabelText(/número/i)
-    expect(numeros[0].getAttribute('aria-invalid')).toBe('true')
+    await waitFor(() => expect(numeros[0].getAttribute('aria-invalid')).toBe('true'))
+    expect(screen.queryByText(/falta:/i)).toBeNull()
     expect(numeros[1].getAttribute('aria-invalid')).toBeNull()
     expect(window.location.pathname).toBe('/pedir/enderecos')
 
-    // Mudar o número muda o lugar: o ponto do mapa precisa ser achado de novo, e a lista diz isso.
+    // Mudar o número muda o lugar: o ponto do mapa precisa ser achado de novo (botão contornado).
     await user.type(numeros[0], '100')
     await user.click(continuar)
-    expect((await screen.findByRole('alert')).textContent).toMatch(/achar o ponto da coleta/i)
-    expect(numeros[0].getAttribute('aria-invalid')).toBeNull()
-  })
-})
-
-describe('Barra de dev', () => {
-  it('só aparece em dev e preenche o cartão de teste no pagamento', async () => {
-    vi.mocked(configuracao).mockResolvedValue({
-      ambiente: 'dev',
-      contas: [{ email: 'cliente@demo.levai', papel: 'cliente' }],
-      senha: 'senha-demo',
-    })
-    vi.mocked(auth.me).mockResolvedValue(cliente)
-    localStorage.setItem(CHAVE_DO_RASCUNHO, JSON.stringify(rascunhoCompleto()))
-    window.history.pushState({}, '', '/pedir/pagamento')
-    const user = userEvent.setup()
-
-    render(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Dev' }))
-    await user.click(screen.getByRole('button', { name: /cartão aprovado/i }))
-
-    expect((screen.getByLabelText(/número do cartão/i) as HTMLInputElement).value).toBe(
-      '4111 1111 1111 1111',
+    await waitFor(() => expect(numeros[0].getAttribute('aria-invalid')).toBeNull())
+    expect(screen.getAllByRole('button', { name: /achar no mapa/i })[0].className).toMatch(
+      /lv-pendente/,
     )
-    expect(screen.queryByText(/para testar/i)).toBeNull()
-  })
-
-  it('em prod não existe', async () => {
-    vi.mocked(auth.me).mockResolvedValue(null)
-    window.history.pushState({}, '', '/')
-
-    render(<App />)
-    await screen.findAllByRole('link', { name: 'Seja motorista' })
-
-    expect(screen.queryByRole('button', { name: 'Dev' })).toBeNull()
+    expect(window.location.pathname).toBe('/pedir/enderecos')
   })
 })
 
 describe('Topo e rodapé do site', () => {
-  it('tem a aba "Seja motorista" e as formas de pagamento no rodapé', async () => {
+  it('tem a aba "Seja motorista" e o rodapé sem cidade nem formas de pagamento', async () => {
     vi.mocked(auth.me).mockResolvedValue(null)
     window.history.pushState({}, '', '/')
 
@@ -371,11 +341,8 @@ describe('Topo e rodapé do site', () => {
 
     const abas = await screen.findAllByRole('link', { name: 'Seja motorista' })
     expect(abas[0].getAttribute('href')).toBe('/motoristas')
-    const pagamentos = screen.getByRole('list', { name: /formas de pagamento/i })
-    for (const meio of ['Visa', 'Mastercard', 'Elo', 'American Express', 'Hipercard', 'Pix']) {
-      expect(within(pagamentos).getByText(meio)).toBeDefined()
-    }
-    expect(within(pagamentos).queryByText(/boleto/i)).toBeNull()
+    expect(screen.queryByRole('list', { name: /formas de pagamento/i })).toBeNull()
+    expect(screen.queryByText(/atendendo são paulo/i)).toBeNull()
   })
 })
 
