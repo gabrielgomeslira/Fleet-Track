@@ -70,10 +70,6 @@ function PixCopiaECola({ codigo, validoAte }: { codigo: string; validoAte?: stri
 
   return (
     <div className="lv-pix-codigo">
-      <p>
-        Copie o código e pague no app do seu banco. Assim que o pagamento entrar, começamos a
-        procurar o motorista.
-      </p>
       <code>{codigo}</code>
       <div className="lv-pix-codigo-acoes">
         <button type="button" className="lv-botao" onClick={copiar}>
@@ -185,9 +181,7 @@ export default function Frete() {
                   ? 'Ampliando a busca'
                   : TITULO[frete.status]}
               </h1>
-              {frete.status === 'buscando_motorista' && (
-                <p>Avisamos assim que um motorista aceitar.</p>
-              )}
+
               {frete.status === 'aguardando_pagamento' && frete.payment?.pixCode && (
                 <PixCopiaECola
                   codigo={frete.payment.pixCode}

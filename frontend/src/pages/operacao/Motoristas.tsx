@@ -72,7 +72,6 @@ export default function Motoristas() {
     <>
       <header className="lv-painel-cabecalho">
         <h1>Motoristas</h1>
-        <p>Confira os dados e as fotos antes de liberar os fretes.</p>
       </header>
       <div className="lv-painel-filtros" role="tablist" aria-label="Motoristas">
         <button

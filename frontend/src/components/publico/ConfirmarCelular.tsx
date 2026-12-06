@@ -60,9 +60,6 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
     return (
       <FormObrigatorio className="lv-subform" aoEnviar={enviar}>
         <h2>Confirme seu celular</h2>
-        <p>
-          O motorista fala com você por ele, e é por ele que avisamos quando o frete for aceito.
-        </p>
         <label className="lv-campo" htmlFor="celular">
           <span>Celular com DDD</span>
           <input

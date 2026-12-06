@@ -307,11 +307,7 @@ export default function Enderecos() {
   }
 
   return (
-    <Moldura
-      etapa={0}
-      titulo="De onde e para onde?"
-      subtitulo="Confira o ponto no mapa: é ali que o motorista vai parar."
-    >
+    <Moldura etapa={0} titulo="De onde e para onde?">
       <FormObrigatorio aoEnviar={() => navegar('/pedir/carga')} conferirExtra={pinosFaltando}>
         <div className="lv-enderecos">
           <FormEndereco

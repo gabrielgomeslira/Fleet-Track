@@ -7,21 +7,18 @@ import LayoutPublico from './LayoutPublico'
 
 type Perfil = 'pessoa' | 'loja' | 'motorista'
 
-const PERFIS: { valor: Perfil; titulo: string; texto: string }[] = [
+const PERFIS: { valor: Perfil; titulo: string }[] = [
   {
     valor: 'pessoa',
     titulo: 'Pedir fretes para mim',
-    texto: 'Mudança, compra grande, móvel usado.',
   },
   {
     valor: 'loja',
     titulo: 'Enviar pela minha loja',
-    texto: 'Conta com CNPJ para entregas do dia a dia.',
   },
   {
     valor: 'motorista',
     titulo: 'Dirigir e fazer fretes',
-    texto: 'Cadastre o veículo e receba chamados perto.',
   },
 ]
 
@@ -54,7 +51,6 @@ export default function Cadastro() {
       <div className="lv-conta">
         <div className="lv-conta-arte">
           <img className="lv-ilustracao" src={ilustracaoConta} alt="" width={790} height={800} />
-          <p>Um login só para tudo: a mesma conta pode pedir fretes e, se quiser, dirigir.</p>
         </div>
         <div className="lv-formulario lv-etapa-entrar" key={perfil ?? 'escolha'}>
           <p className="lv-passo-contador">Etapa {perfil ? 2 : 1} de 2</p>
@@ -72,13 +68,11 @@ export default function Cadastro() {
                     onClick={() => setPerfil(p.valor)}
                   >
                     <strong>{p.titulo}</strong>
-                    <span>{p.texto}</span>
                   </button>
                 ))}
               </div>
               <p className="lv-rodape-form">
-                Só quer um frete agora? <Link to="/pedir/enderecos">Peça sem criar conta</Link>: ela
-                é pedida só no fim.
+                Só quer um frete agora? <Link to="/pedir/enderecos">Peça sem criar conta</Link>
               </p>
             </>
           ) : (

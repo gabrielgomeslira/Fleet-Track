@@ -44,10 +44,6 @@ export default function Landing() {
           <h1>
             Seu veículo parado <span className="lv-destaque">vira renda.</span>
           </h1>
-          <p>
-            Fique online quando quiser e receba fretes perto de você. Antes de aceitar, você vê a
-            distância, a carga e quanto vai receber, já descontada a taxa.
-          </p>
           <div className="lv-hero-acoes">
             <Link to="/motoristas/cadastro" className="lv-botao lv-botao--grande" viewTransition>
               Começar meu cadastro
@@ -66,10 +62,6 @@ export default function Landing() {
             height={800}
             fetchPriority="high"
           />
-          <div className="lv-flutuante lv-flutuante--ganho">
-            <small>Você escolhe</small>
-            <strong>quando ficar online</strong>
-          </div>
         </div>
       </section>
 
@@ -77,10 +69,6 @@ export default function Landing() {
         <h2 id="titulo-requisitos" className="lv-titulo-secao">
           O que você precisa
         </h2>
-        <p className="lv-subtitulo-secao">
-          Nossa equipe confere cada cadastro antes de liberar os fretes. É o que dá segurança para
-          quem pede e para quem leva.
-        </p>
         <Revelar className="lv-requisitos">
           {REQUISITOS.map((r) => (
             <article key={r.titulo} className="lv-requisito">
@@ -95,9 +83,6 @@ export default function Landing() {
         <h2 id="titulo-etapas-motorista" className="lv-titulo-secao">
           Cadastro em 6 etapas
         </h2>
-        <p className="lv-subtitulo-secao">
-          Leva uns 10 minutos. Dá para parar e continuar depois: o que já foi salvo fica guardado.
-        </p>
         <Revelar>
           <ol className="lv-linha-etapas">
             {ETAPAS.map((e, i) => (
@@ -120,11 +105,6 @@ export default function Landing() {
           Como você recebe
         </h2>
         <Revelar className="lv-ganhos">
-          <p>
-            O Levaí fica com uma taxa sobre cada frete, e o resto é seu. O valor aparece fechado
-            antes de você aceitar, e o repasse sai pelo Pix depois da entrega confirmada com o
-            código do cliente.
-          </p>
           <ul className="lv-ganho-pontos">
             <li>
               <strong>Valor fechado antes de aceitar</strong>

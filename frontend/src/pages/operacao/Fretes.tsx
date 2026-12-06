@@ -37,7 +37,6 @@ export default function Fretes() {
     <>
       <header className="lv-painel-cabecalho">
         <h1>Fretes</h1>
-        <p>Os 100 mais recentes.</p>
       </header>
       <div className="lv-painel-filtros" role="group" aria-label="Filtrar por situação">
         {FILTROS.map((f) => (

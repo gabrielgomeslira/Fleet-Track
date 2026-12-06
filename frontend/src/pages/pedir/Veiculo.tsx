@@ -56,11 +56,7 @@ export default function Veiculo() {
   const preco = resultado?.accepted ? resultado.price : null
 
   return (
-    <Moldura
-      etapa={2}
-      titulo="Veículo e preço"
-      subtitulo="Já indicamos o veículo certo para a sua carga. Se preferir, escolha um maior."
-    >
+    <Moldura etapa={2} titulo="Veículo e preço">
       {erro && (
         <p className="lv-erro" role="alert">
           {erro}
@@ -135,11 +131,9 @@ export default function Veiculo() {
           <>
             <span>Preço fechado</span>
             <strong>{formatarCentavos(preco.totalCents)}</strong>
-            <small>
-              {preco.surgeTenths > 10
-                ? 'Preço mais alto agora: muita procura na região.'
-                : 'Valor fechado: não muda depois.'}
-            </small>
+            {preco.surgeTenths > 10 && (
+              <small>Preço mais alto agora: muita procura na região.</small>
+            )}
           </>
         )}
       </div>

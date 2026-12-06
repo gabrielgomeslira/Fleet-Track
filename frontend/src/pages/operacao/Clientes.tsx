@@ -18,7 +18,6 @@ export default function Clientes() {
     <>
       <header className="lv-painel-cabecalho">
         <h1>Clientes</h1>
-        <p>Pessoas e lojas com conta no Levaí.</p>
       </header>
       {erro && (
         <p className="lv-painel-erro" role="alert">
