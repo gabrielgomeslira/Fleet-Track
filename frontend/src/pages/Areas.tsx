@@ -49,9 +49,6 @@ export function AreaCliente() {
         {fretes?.length === 0 && (
           <div className="lv-cartao lv-vazio">
             <strong>Você ainda não pediu nenhum frete.</strong>
-            <span>
-              Quando pedir, ele aparece aqui com a situação, o pagamento e o código de entrega.
-            </span>
           </div>
         )}
         {fretes && fretes.length > 0 && (
@@ -125,7 +122,6 @@ export function AreaMotorista() {
                     ? 'Termine o cadastro para começar a rodar.'
                     : 'Nossa equipe pediu uma correção no seu cadastro.'}
                 </strong>
-                <span>São 6 etapas; o que você já salvou continua lá.</span>
                 <Link to="/motoristas/cadastro" className="lv-botao" viewTransition>
                   {dados.status === 'rascunho' ? 'Continuar cadastro' : 'Corrigir cadastro'}
                 </Link>
@@ -137,13 +133,9 @@ export function AreaMotorista() {
                     ? 'Nenhum veículo cadastrado.'
                     : dados.vehicles.map((v) => `${v.model} · ${v.plate}`).join(', ')}
                 </strong>
-                <span>
-                  {dados.status === 'aprovado'
-                    ? 'Com o cadastro aprovado, você fica online e recebe chamados próximos.'
-                    : dados.status === 'em_analise'
-                      ? 'Nossa equipe está conferindo seus documentos.'
-                      : 'Fale com o suporte para entender a recusa.'}
-                </span>
+                {dados.status === 'recusado' && (
+                  <span>Fale com o suporte para entender a recusa.</span>
+                )}
                 <button type="button" className="lv-botao" disabled>
                   Ficar online (em breve)
                 </button>

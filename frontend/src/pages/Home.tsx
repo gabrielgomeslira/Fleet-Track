@@ -111,9 +111,6 @@ function Calculadora() {
       <button type="submit" className="lv-botao lv-botao--grande">
         Ver preço
       </button>
-      <small className="lv-calc-dica">
-        Use o CEP ou o nome da rua. A conta só é pedida no fim.
-      </small>
     </form>
   )
 }
@@ -159,10 +156,6 @@ export default function Home() {
           <h1>
             Leva aí: seu frete na hora, <span className="lv-destaque">com o veículo certo.</span>
           </h1>
-          <p>
-            De uma caixa a uma geladeira. Diga de onde e para onde, escolha o que vai levar e veja o
-            preço fechado antes de criar conta.
-          </p>
           <Calculadora />
           <ul className="lv-garantias">
             <li>Preço fechado</li>
@@ -172,17 +165,6 @@ export default function Home() {
         </div>
         <div className="lv-hero-arte">
           <img className="lv-ilustracao" src={ilustracaoEntrega} alt="" width={800} height={600} />
-          <div className="lv-flutuante lv-flutuante--motorista" aria-hidden="true">
-            <span className="lv-ponto" />
-            <div>
-              <strong>Motorista a caminho</strong>
-              <small>chega em 6 min</small>
-            </div>
-          </div>
-          <div className="lv-flutuante lv-flutuante--preco" aria-hidden="true">
-            <small>Geladeira · Van</small>
-            <strong>Preço fechado</strong>
-          </div>
         </div>
       </section>
 
@@ -264,7 +246,6 @@ export default function Home() {
         <h2 id="titulo-como" className="lv-titulo-secao">
           Como funciona
         </h2>
-        <p className="lv-subtitulo-secao">Quatro passos, do pedido à entrega.</p>
         <Revelar>
           <ol className="lv-passos">
             {PASSOS.map((p, i) => (
@@ -282,10 +263,6 @@ export default function Home() {
         <h2 id="titulo-veiculos" className="lv-titulo-secao">
           O veículo certo para cada frete
         </h2>
-        <p className="lv-subtitulo-secao">
-          Você não precisa adivinhar: pelo que vai levar, o Levaí já sugere o menor veículo que
-          serve.
-        </p>
         {erro && <p className="lv-aviso">Não foi possível carregar os veículos agora.</p>}
         {!catalogo && !erro && <p className="lv-aviso">Carregando veículos...</p>}
         {catalogo && (
@@ -312,9 +289,6 @@ export default function Home() {
           <h2 id="titulo-itens" className="lv-titulo-secao">
             O que dá para levar
           </h2>
-          <p className="lv-subtitulo-secao">
-            Escolha no catálogo e pronto. Não achou? Use "outro" e informe as medidas.
-          </p>
           <ul className="lv-itens">
             {itensComuns.map((item) => (
               <li key={item.slug}>
@@ -331,10 +305,6 @@ export default function Home() {
       <section className="lv-faixa-motorista" id="motoristas" aria-labelledby="titulo-motoristas">
         <div className="lv-faixa-texto">
           <h2 id="titulo-motoristas">Seu veículo pode render mais</h2>
-          <p>
-            Fique online quando quiser e receba fretes perto de você. Antes de aceitar, você já vê a
-            distância, o trajeto e quanto vai receber.
-          </p>
           <Link
             to="/motoristas"
             className="lv-botao lv-botao--claro lv-botao--grande"

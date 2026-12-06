@@ -60,11 +60,7 @@ export default function Resumo() {
   }
 
   return (
-    <Moldura
-      etapa={3}
-      titulo="Confira o pedido"
-      subtitulo="Tudo certo? O preço fica fechado enquanto a cotação vale."
-    >
+    <Moldura etapa={3} titulo="Confira o pedido">
       <div className="lv-resumo">
         <Endereco titulo="Coleta" a={rascunho.pickup} />
         <Endereco titulo="Entrega" a={rascunho.dropoff} />

@@ -315,10 +315,6 @@ export default function CadastroMotorista() {
           {!usuario && (
             <>
               <h1 id="titulo-etapa">Crie sua conta de motorista</h1>
-              <p className="lv-etapa-sub">
-                Já pede fretes no Levaí? Entre com a mesma conta: o perfil de motorista se soma a
-                ela.
-              </p>
               <FormConta papel="motorista" aoEntrar={() => undefined} />
             </>
           )}
@@ -326,10 +322,6 @@ export default function CadastroMotorista() {
           {usuario && !ehMotorista && (
             <div className="lv-subform">
               <h1 id="titulo-etapa">Some o perfil de motorista</h1>
-              <p>
-                Você já tem conta como cliente. Ative o perfil de motorista: continua um login só, e
-                você pode pedir e fazer fretes.
-              </p>
               <button type="button" className="lv-botao lv-botao--grande" onClick={somarMotorista}>
                 Ativar perfil de motorista
               </button>
@@ -515,8 +507,7 @@ export default function CadastroMotorista() {
                 >
                   <h1 id="titulo-etapa">Seu veículo</h1>
                   <p className="lv-etapa-sub">
-                    Até {opcoes?.maxVehicleAgeYears ?? 15} anos de uso. A categoria define que
-                    fretes você recebe.
+                    Até {opcoes?.maxVehicleAgeYears ?? 15} anos de uso.
                   </p>
                   <div className="lv-escolha" role="radiogroup" aria-label="Categoria do veículo">
                     {(catalogo?.categories ?? []).map((c) => (
@@ -589,10 +580,6 @@ export default function CadastroMotorista() {
                   aoSalvar={async () => aplicar(await motoristas.repasse(soDigitos(pix)))}
                 >
                   <h1 id="titulo-etapa">Para receber</h1>
-                  <p className="lv-etapa-sub">
-                    O repasse cai na chave Pix do seu CPF. Conta de outra pessoa não é aceita:
-                    protege você e evita fraude.
-                  </p>
                   <label className="lv-campo" htmlFor="mot-pix">
                     <span>Chave Pix (seu CPF)</span>
                     <input

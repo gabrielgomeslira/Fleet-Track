@@ -43,7 +43,6 @@ export default function Entrar() {
       <div className="lv-conta">
         <div className="lv-conta-arte">
           <img className="lv-ilustracao" src={ilustracaoConta} alt="" width={790} height={800} />
-          <p>Que bom ter você de volta. Seus fretes e o trajeto de cada um ficam aqui.</p>
         </div>
         <form className="lv-formulario" onSubmit={aoEnviar} noValidate>
           <h1>Entrar</h1>

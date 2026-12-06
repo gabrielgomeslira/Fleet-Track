@@ -130,11 +130,7 @@ export default function Pagamento() {
   }
 
   return (
-    <Moldura
-      etapa={5}
-      titulo="Pagamento"
-      subtitulo="Escolha como pagar. No cartão, o valor só é cobrado na entrega."
-    >
+    <Moldura etapa={5} titulo="Pagamento">
       <FormObrigatorio className="lv-pagamento" aoEnviar={aoPagar}>
         <div
           className="lv-escolha lv-escolha--grande"
@@ -149,7 +145,6 @@ export default function Pagamento() {
               onChange={() => setMetodo('cartao')}
             />
             <strong>Cartão de crédito</strong>
-            <small>O valor fica reservado e só é cobrado na entrega.</small>
           </label>
           <label className={metodo === 'pix' ? 'ativo' : ''}>
             <input
@@ -159,7 +154,6 @@ export default function Pagamento() {
               onChange={() => setMetodo('pix')}
             />
             <strong>Pix</strong>
-            <small>Pago agora. Se ninguém aceitar, o valor volta sozinho.</small>
           </label>
         </div>
 
@@ -230,14 +224,7 @@ export default function Pagamento() {
               </label>
             </div>
           </div>
-        ) : (
-          <div className="lv-pix">
-            <p>
-              Na próxima tela você recebe o código Pix copia e cola. A busca pelo motorista começa
-              assim que o pagamento entrar.
-            </p>
-          </div>
-        )}
+        ) : null}
 
         <p className={`lv-validade${vencida ? ' lv-validade--vencida' : ''}`}>
           {vencida

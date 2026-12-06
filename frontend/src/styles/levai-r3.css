@@ -640,7 +640,9 @@
 
 .lv-ganhos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
+  max-width: 640px;
+  margin: 0 auto;
   gap: 32px;
   align-items: center;
 }
@@ -2405,4 +2407,13 @@
   .lv-dev {
     bottom: 84px;
   }
+}
+
+/* Sem os subtítulos, o título de seção carrega o espaço até o conteúdo. */
+.lv-titulo-secao {
+  margin-bottom: 28px;
+}
+
+.lv-titulo-secao + .lv-subtitulo-secao {
+  margin-top: -20px;
 }

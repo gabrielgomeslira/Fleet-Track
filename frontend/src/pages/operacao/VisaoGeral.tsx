@@ -41,7 +41,6 @@ export default function VisaoGeral() {
     <>
       <header className="lv-painel-cabecalho">
         <h1>Visão geral</h1>
-        <p>Atualiza sozinha a cada 15 segundos.</p>
       </header>
       {erro && (
         <p className="lv-painel-erro" role="alert">

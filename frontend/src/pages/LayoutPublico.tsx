@@ -124,9 +124,6 @@ export default function LayoutPublico({
         <div className="lv-rodape-grade">
           <div className="lv-rodape-marca">
             <Logo width={110} height={24} aria-hidden="true" />
-            <p>
-              Frete sob demanda: o motorista livre mais próximo, com o veículo certo para a carga.
-            </p>
             <p className="lv-rodape-cidade">Atendendo São Paulo - SP</p>
           </div>
           <nav aria-label="Para você">

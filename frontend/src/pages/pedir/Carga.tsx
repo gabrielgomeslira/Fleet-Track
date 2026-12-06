@@ -52,11 +52,7 @@ export default function Carga() {
   const itens = catalogo?.items ?? []
 
   return (
-    <Moldura
-      etapa={1}
-      titulo="O que vai levar?"
-      subtitulo="Escolha no catálogo: o Levaí já sabe o tamanho e o peso de cada item."
-    >
+    <Moldura etapa={1} titulo="O que vai levar?">
       {erro && <p className="lv-erro">Não foi possível carregar o catálogo agora.</p>}
       <FormObrigatorio
         aoEnviar={() => navegar('/pedir/veiculo')}
@@ -182,9 +178,7 @@ export default function Carga() {
                   </li>
                 ))}
               </ul>
-              <small>
-                JPEG, PNG ou WebP de até 5 MB. As fotos ajudam o motorista a se preparar.
-              </small>
+              <small>JPEG, PNG ou WebP de até 5 MB.</small>
             </div>
           </fieldset>
         )}

@@ -38,16 +38,11 @@ export default function Conta() {
     <Moldura
       etapa={4}
       titulo={usuario ? `Quase lá, ${usuario.name.split(' ')[0]}` : 'Falta só a sua conta'}
-      subtitulo="O pedido fica guardado enquanto você entra: nada do que preencheu se perde."
     >
       {!usuario && <FormConta papel="cliente" aoEntrar={() => undefined} />}
       {usuario && !temPapel(usuario, 'cliente') && (
         <div className="lv-subform">
           <h2>Use a mesma conta para pedir fretes</h2>
-          <p>
-            Sua conta é de motorista. Ative o perfil de cliente: continua um login só, e você pode
-            pedir e fazer fretes.
-          </p>
           {erro && (
             <p className="lv-erro" role="alert">
               {erro}
