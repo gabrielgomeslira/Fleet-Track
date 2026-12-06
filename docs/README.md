@@ -6,6 +6,5 @@
 | [adr/0000-template.md](adr/0000-template.md) | Modelo para um ADR novo |
 | [images/](images) | Imagens usadas no README |
 
-Convenções de contribuição, branches, commits e revisão estão em [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 Documentos previstos: `api/openapi.v1.json` (contrato da API), `integracao.md` (guia de integração) e `lgpd.md` (dados pessoais).

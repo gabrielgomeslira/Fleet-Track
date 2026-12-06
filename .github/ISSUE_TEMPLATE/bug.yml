@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Obrigado por relatar. **Não use este formulário para vulnerabilidades de segurança.** Veja o `SECURITY.md`.
+        Obrigado por relatar. **Não use este formulário para vulnerabilidades de segurança.**
         **Não inclua dados pessoais** (nomes de motoristas, e-mails, senhas, chaves de API) em nenhum campo.
   - type: textarea
     id: passos

@@ -44,8 +44,8 @@ public class AppDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>, I
     }
 
     /// <summary>
-    /// Tabelas do Identity e das chaves de proteção em snake_case e em inglês, como o resto do esquema
-    /// (CONTRIBUTING §5.1). Só muda nomes: o comportamento é o do Identity.
+    /// Tabelas do Identity e das chaves de proteção em snake_case e em inglês, como o resto do esquema.
+    /// Só muda nomes: o comportamento é o do Identity.
     /// </summary>
     private static void ConfigurarIdentidade(ModelBuilder modelBuilder)
     {

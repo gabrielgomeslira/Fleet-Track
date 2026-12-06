@@ -9,7 +9,7 @@ public class User : IdentityUser<Guid>
     public DateTime CreatedAt { get; set; }
 }
 
-/// <summary>Papéis do contrato, em português (CONTRIBUTING §5.1): valores, não chaves.</summary>
+/// <summary>Papéis do contrato, em português: valores, não chaves.</summary>
 public static class Roles
 {
     public const string Customer = "cliente";

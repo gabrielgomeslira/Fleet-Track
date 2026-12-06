@@ -6,6 +6,22 @@
 
 </div>
 
+## Telas
+
+![Página inicial](docs/images/home.png)
+
+| Pedido | Procurando motorista |
+|---|---|
+| ![Escolha do veículo e preço](docs/images/pedido.png) | ![Mapa da coleta com a área de busca](docs/images/espera.png) |
+
+| Seja motorista | Painel de operação |
+|---|---|
+| ![Página para motoristas](docs/images/motoristas.png) | ![Visão geral da operação](docs/images/painel.png) |
+
+| Fila de cadastros | No celular |
+|---|---|
+| ![Cadastro de motorista em análise](docs/images/painel-motoristas.png) | <img src="docs/images/espera-celular.png" alt="Procurando motorista no celular" width="260"> |
+
 ## Tecnologias
 
 - **Frontend:** React 19, TypeScript, Vite, React Router, MapLibre GL
@@ -75,6 +91,15 @@ Backend (precisa de um PostgreSQL com um banco terminado em `_test`; veja [tests
 dotnet test
 ```
 
+## Capturas de tela
+
+Com o sistema rodando localmente (modo demo), as imagens acima são geradas por:
+
+```bash
+cd frontend
+npm run capturas
+```
+
 ## Desenvolvimento
 
 Com a API rodando no Docker (porta 5000), o site sobe com recarga automática em http://localhost:5173:
@@ -83,7 +108,3 @@ Com a API rodando no Docker (porta 5000), o site sobe com recarga automática em
 cd frontend
 npm run dev
 ```
-
-## Licença
-
-[MIT](LICENSE)
