@@ -4,7 +4,7 @@ namespace FleetApi.Infra;
 /// <summary>
 /// Em que ambiente a API roda. O código e as telas são os mesmos nos dois; o que muda é quem está do
 /// outro lado (SMS e pagamento simulados em dev, provedores reais em prod) e as facilidades de teste
-/// (endpoints de dev, código do SMS na resposta, barra de dev no site). Padrão: prod.
+/// (código do SMS no log e na resposta). Padrão: prod.
 /// </summary>
 public static class Ambiente
 {

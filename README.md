@@ -50,7 +50,7 @@ Por padrão, o navegador de quem abre o Levaí baixa o mapa de fundo vetorial do
 
 ### Ambiente de dev e contas de exemplo
 
-`LEVAI_AMBIENTE=dev` liga os simuladores de SMS e pagamento e uma barra **Dev** no canto do site: entrar com as contas de teste, preencher um cartão aprovado ou recusado, ver o código do SMS e pagar um Pix pendente na hora. Em `prod` (o padrão) nada disso existe.
+`LEVAI_AMBIENTE=dev` liga os simuladores de SMS e pagamento. O código do SMS sai no log da API (`docker compose logs backend`), o cartão `4111 1111 1111 1111` é aprovado e um terminado em `0002` é recusado, e o Pix entra sozinho em alguns segundos. Em `prod` (o padrão) nada disso existe.
 
 Com `FLEET_DEMO_MODE=true` (que só sobe junto com `LEVAI_AMBIENTE=dev`), a API cria as contas abaixo, quatro motoristas aprovados (um por categoria de veículo) e um cadastro esperando análise. A senha é `levai-demo-2026` (ou o valor de `LEVAI_DEMO_PASSWORD`).
 
@@ -93,7 +93,7 @@ Para parar, use `docker compose down`. Para apagar também os dados, use `docker
 | `BACKEND_PORT` | Porta da API no seu computador | `5000` |
 | `FRONTEND_PORT` | Porta do site no seu computador | `3000` |
 | `CONNECTION_STRING` | Conexão da API com o banco (usa as variáveis acima) | `Host=db;Port=5432;Database=fleetdb;Username=admin;Password=...` |
-| `LEVAI_AMBIENTE` | `dev` = simuladores de SMS e pagamento e barra de dev; `prod` (padrão) = provedores reais | `dev` |
+| `LEVAI_AMBIENTE` | `dev` = simuladores de SMS e pagamento; `prod` (padrão) = provedores reais | `dev` |
 | `FLEET_DEMO_MODE` | `true` cria as contas e os motoristas de exemplo. Só com `LEVAI_AMBIENTE=dev` | `true` |
 | `LEVAI_ADMIN_EMAIL`, `LEVAI_ADMIN_PASSWORD` | Criam na subida a conta de operação (senha com 12+ caracteres) | — |
 | `LEVAI_DEMO_PASSWORD` | Senha das contas de exemplo. Vazia = `levai-demo-2026` | — |
@@ -146,7 +146,6 @@ Todas as rotas respondem JSON, em `/api/v1`. Escritas exigem o cabeçalho `X-Req
 
 | Método | Rota | Quem | O que faz |
 |---|---|---|---|
-| GET | `/config` | todos | Ambiente (`dev` ou `prod`) e, em dev, as contas de teste |
 | POST | `/auth/register`, `/auth/login`, `/auth/logout` | todos | Conta de `cliente` (pessoa ou loja) ou `motorista`; login bloqueia por 15 min após 5 erros |
 | GET | `/auth/me` | com sessão | Quem está logado, os papéis e se o celular foi confirmado |
 | POST | `/auth/phone/send`, `/auth/phone/verify` | com sessão | Código de 6 dígitos por SMS |

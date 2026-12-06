@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ApiError, auth } from '../../api'
 import { mascararCelular, soDigitos } from '../../pedido/mascaras'
 import type { Me } from '../../types'
 import { FormObrigatorio } from './Obrigatorios'
-import { EVENTO_PREENCHER_CODIGO, avisarCodigoSms, escutar } from '../../dev/eventos'
 
 /**
  * Confirma o celular com um código de 6 dígitos. No estudo o SMS é simulado: o código volta na
@@ -15,15 +14,8 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
   const [enviadoPara, setEnviadoPara] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
-
-  // Dev: a barra de dev pode preencher o código simulado.
-  useEffect(
-    () =>
-      escutar(EVENTO_PREENCHER_CODIGO, (c) => {
-        if (c) setCodigo(c)
-      }),
-    [],
-  )
+  const [codigoErrado, setCodigoErrado] = useState(false)
+  const campoDoCodigo = useRef<HTMLInputElement>(null)
 
   async function enviar() {
     setErro(null)
@@ -35,7 +27,6 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
     try {
       const r = await auth.sendPhoneCode(soDigitos(celular))
       setEnviadoPara(r.sentTo)
-      if (r.demoCode) avisarCodigoSms(r.demoCode)
       setCodigo('')
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível mandar o código agora.')
@@ -46,11 +37,17 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
 
   async function conferir() {
     setErro(null)
+    setCodigoErrado(false)
     setEnviando(true)
     try {
       aoConfirmar(await auth.verifyPhoneCode(codigo))
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível conferir o código agora.')
+      // Código recusado: o campo fica vermelho e já selecionado para digitar de novo.
+      if (e instanceof ApiError && e.status === 400) {
+        setCodigoErrado(true)
+        requestAnimationFrame(() => campoDoCodigo.current?.select())
+      }
     } finally {
       setEnviando(false)
     }
@@ -94,6 +91,9 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
         <span>Código</span>
         <input
           id="codigo"
+          ref={campoDoCodigo}
+          aria-invalid={codigoErrado || undefined}
+          aria-describedby={erro ? 'erro-codigo' : undefined}
           inputMode="numeric"
           autoComplete="one-time-code"
           required
@@ -101,11 +101,14 @@ export default function ConfirmarCelular({ aoConfirmar }: { aoConfirmar: (eu: Me
           maxLength={6}
           className="lv-codigo"
           value={codigo}
-          onChange={(e) => setCodigo(soDigitos(e.target.value).slice(0, 6))}
+          onChange={(e) => {
+            setCodigo(soDigitos(e.target.value).slice(0, 6))
+            setCodigoErrado(false)
+          }}
         />
       </label>
       {erro && (
-        <p className="lv-erro" role="alert">
+        <p className="lv-erro" id="erro-codigo" role="alert">
           {erro}
         </p>
       )}

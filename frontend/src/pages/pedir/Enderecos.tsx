@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError, pedidos } from '../../api'
 import { enderecoPronto, usePedido } from '../../pedido/rascunho'
-import { FormObrigatorio, ListaDeFaltas } from '../../components/publico/Obrigatorios'
+import { FormObrigatorio } from '../../components/publico/Obrigatorios'
 import { mascararCep, soDigitos } from '../../pedido/mascaras'
 import type { Address, PlaceType } from '../../types'
 import Moldura from './Moldura'
@@ -328,7 +328,6 @@ export default function Enderecos() {
           />
         </div>
         <div className="lv-etapa-acoes">
-          <ListaDeFaltas />
           <button type="submit" className="lv-botao lv-botao--grande">
             Continuar para a carga
           </button>

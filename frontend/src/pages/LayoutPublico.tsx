@@ -5,15 +5,6 @@ import Logo from '../components/brand/Logo'
 import { AREA_DO_PAPEL, useAuth } from '../sessao'
 
 /** Bandeiras e meios aceitos, em texto (sem logotipos de terceiros). */
-const MEIOS_DE_PAGAMENTO = [
-  'Visa',
-  'Mastercard',
-  'Elo',
-  'American Express',
-  'Hipercard',
-  'Pix',
-] as const
-
 const LINKS = [
   { para: '/#como-funciona', rotulo: 'Como funciona' },
   { para: '/#veiculos', rotulo: 'Veículos' },
@@ -124,7 +115,6 @@ export default function LayoutPublico({
         <div className="lv-rodape-grade">
           <div className="lv-rodape-marca">
             <Logo width={110} height={24} aria-hidden="true" />
-            <p className="lv-rodape-cidade">Atendendo São Paulo - SP</p>
           </div>
           <nav aria-label="Para você">
             <h2>Para você</h2>
@@ -146,19 +136,6 @@ export default function LayoutPublico({
             <a href="/#duvidas">O que não pode ser levado</a>
             <a href="/#duvidas">Cancelamento</a>
           </nav>
-        </div>
-        <div className="lv-rodape-pagamento">
-          <span>Formas de pagamento</span>
-          <ul aria-label="Formas de pagamento aceitas">
-            {MEIOS_DE_PAGAMENTO.map((m) => (
-              <li
-                key={m}
-                className={m === 'Pix' ? 'lv-selo-pagamento lv-selo-pix' : 'lv-selo-pagamento'}
-              >
-                {m}
-              </li>
-            ))}
-          </ul>
         </div>
         <p className="lv-rodape-nota">
           © {new Date().getFullYear()} Levaí · <Link to="/creditos">Créditos</Link>

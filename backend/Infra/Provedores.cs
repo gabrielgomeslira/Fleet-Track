@@ -12,12 +12,16 @@ public interface IEnvioDeSms
     Task EnviarAsync(string celular, string mensagem, CancellationToken ct = default);
 }
 
-/// <summary>Dev: não envia nada; o código volta na resposta e aparece na barra de dev do site.</summary>
-public sealed class SmsSimulado : IEnvioDeSms
+/// <summary>Dev: não envia nada; a mensagem (com o código) sai no log da API.</summary>
+public sealed class SmsSimulado(ILogger<SmsSimulado> log) : IEnvioDeSms
 {
     public bool Disponivel => true;
 
-    public Task EnviarAsync(string celular, string mensagem, CancellationToken ct = default) => Task.CompletedTask;
+    public Task EnviarAsync(string celular, string mensagem, CancellationToken ct = default)
+    {
+        log.LogInformation("SMS simulado para (**) *****-{Final}: {Mensagem}", celular[^4..], mensagem);
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>Prod sem provedor: falha às claras em vez de fingir que mandou.</summary>
@@ -50,7 +54,7 @@ public interface IPagamentos
 
 /// <summary>
 /// Dev: cartão final 0002 é recusado, os demais aprovados; o Pix gera um copia e cola fictício e é
-/// dado como pago <see cref="SegundosAtePagarPix"/> segundos depois (ou na hora, pela barra de dev).
+/// dado como pago <see cref="SegundosAtePagarPix"/> segundos depois.
 /// </summary>
 public sealed class PagamentoSimulado : IPagamentos
 {

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { formatarCentavos } from '../../formatos'
 import { usePedido } from '../../pedido/rascunho'
-import { FormObrigatorio, ListaDeFaltas } from '../../components/publico/Obrigatorios'
+import { FormObrigatorio } from '../../components/publico/Obrigatorios'
 import { useCatalogo } from '../../pedido/useCatalogo'
 import type { CargoLine } from '../../types'
 import Moldura from './Moldura'
@@ -223,7 +223,6 @@ export default function Carga() {
             Voltar
           </button>
           <div className="lv-acoes-direita">
-            <ListaDeFaltas />
             <button type="submit" className="lv-botao lv-botao--grande">
               Ver veículo e preço
             </button>

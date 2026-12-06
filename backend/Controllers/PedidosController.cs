@@ -376,8 +376,7 @@ public class PedidosController(AppDbContext db, UserManager<User> usuarios, Arqu
         return true;
     }
 
-    /// <summary>Usado também pela barra de dev, que paga o Pix na hora.</summary>
-    internal static void MarcarPixPago(Freight frete, DateTime agora)
+    private static void MarcarPixPago(Freight frete, DateTime agora)
     {
         frete.Payment!.Status = PaymentStatus.Paid;
         frete.Payment.UpdatedAt = agora;
